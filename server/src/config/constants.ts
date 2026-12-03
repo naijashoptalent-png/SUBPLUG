@@ -71,6 +71,7 @@ export const SETTING_KEYS = {
   notifications: 'notifications',
   manualFunding: 'manualFunding',
   agentPricing: 'agentPricing',
+  fundingMethods: 'fundingMethods',
 } as const;
 
 /**
@@ -90,6 +91,13 @@ export const DEFAULT_SETTINGS = {
     primaryColor: '#0f766e',
     supportEmail: 'support@example.com',
     supportPhone: '+2348000000000',
+    // Shown in the public website footer. The legal details appear only once
+    // an admin fills them in; they are never guessed.
+    footerDescription:
+      'SubPlug is a secure wallet for everyday payments in Nigeria. Buy airtime and data bundles for MTN, Airtel, Glo and 9mobile, pay prepaid and postpaid electricity bills, and renew DStv, GOtv and StarTimes subscriptions instantly, at great prices.',
+    companyName: '',
+    rcNumber: '',
+    licenceNumber: '',
   },
   support: {
     email: 'support@example.com',
@@ -156,6 +164,12 @@ export const DEFAULT_SETTINGS = {
     emailOnPurchase: true,
     emailOnFunding: true,
     smsOnPurchase: false,
+  },
+  fundingMethods: {
+    // Gateways configured on the server that admins have switched off.
+    // Blocking stops new payments only; money already paid is still credited.
+    blockedGateways: [] as string[],
+    virtualAccountEnabled: true as boolean,
   },
   agentPricing: {
     // Master switch: when off, approved agents pay standard prices.

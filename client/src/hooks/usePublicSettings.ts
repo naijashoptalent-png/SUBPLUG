@@ -10,6 +10,10 @@ export const FALLBACK_SETTINGS: PublicSettings = {
     primaryColor: '#0f766e',
     supportEmail: 'support@example.com',
     supportPhone: '+2348000000000',
+    footerDescription: '',
+    companyName: '',
+    rcNumber: '',
+    licenceNumber: '',
   },
   support: {
     email: 'support@example.com',
@@ -27,6 +31,7 @@ export const FALLBACK_SETTINGS: PublicSettings = {
     paymentSandbox: false,
     paymentGateway: 'unconfigured',
     paymentMethods: [],
+    virtualAccountEnabled: false,
   },
 };
 

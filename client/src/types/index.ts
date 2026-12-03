@@ -586,6 +586,14 @@ export interface PublicSettings {
     primaryColor: string;
     supportEmail: string;
     supportPhone: string;
+    /** Public footer text describing the services offered. */
+    footerDescription?: string;
+    /** Registered company that owns the brand, e.g. "Example Technologies Limited". */
+    companyName?: string;
+    /** CAC registration number, e.g. "RC 1234567". */
+    rcNumber?: string;
+    /** Optional extra permit or licence number. */
+    licenceNumber?: string;
   };
   support: { email: string; phone: string; whatsapp: string; hours: string };
   maintenance: { enabled: boolean; message: string };
@@ -595,6 +603,8 @@ export interface PublicSettings {
     paymentSandbox: boolean;
     paymentGateway: string;
     paymentMethods: PaymentMethod[];
+    /** False when not configured, or paused by an admin. */
+    virtualAccountEnabled?: boolean;
   };
 }
 
@@ -757,6 +767,7 @@ export interface SystemSettings {
   providerRouting: { airtimeProvider: string; dataProvider: string };
   referrals: { enabled: boolean; rewardMinor: number; qualifyingPurchaseMinor: number; maxReferralsPerUser: number };
   notifications: { emailOnPurchase: boolean; emailOnFunding: boolean; smsOnPurchase: boolean };
+  fundingMethods: { blockedGateways: string[]; virtualAccountEnabled: boolean };
   agentPricing: {
     enabled: boolean;
     applicationsOpen: boolean;

@@ -6,6 +6,7 @@ import { buttonStyles } from '@/components/ui/Button';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useAuth } from '@/hooks/useAuth';
 import { usePublicSettings } from '@/hooks/usePublicSettings';
+import type { PublicSettings } from '@/types';
 import { cn } from '@/lib/utils';
 import { WhatsAppButton } from './WhatsAppButton';
 
@@ -187,6 +188,8 @@ export function PublicLayout() {
           </div>
         </div>
 
+        <CompanyStatement branding={settings.branding} />
+
         <div className="border-t border-line">
           <div className="container-page flex flex-col gap-3 py-5 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
             <p>© {new Date().getFullYear()} {settings.branding.name}. All rights reserved.</p>
@@ -198,6 +201,43 @@ export function PublicLayout() {
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+/** "RC 1234567" whether the admin typed "1234567" or "RC 1234567" (or a BN number). */
+function formatRcNumber(value: string) {
+  const trimmed = value.trim();
+  return /^d+$/.test(trimmed) ? `RC ${trimmed}` : trimmed.toUpperCase();
+}
+
+/**
+ * Who runs the platform and what it offers, with the CAC registration so
+ * customers can verify the business. Set in Admin → Settings → Branding.
+ */
+function CompanyStatement({ branding }: { branding: PublicSettings['branding'] }) {
+  const description = branding.footerDescription?.trim();
+  const company = branding.companyName?.trim();
+  const registrations = [
+    branding.rcNumber?.trim() ? formatRcNumber(branding.rcNumber) : null,
+    branding.licenceNumber?.trim() || null,
+  ].filter(Boolean);
+  if (!description && !company && !registrations.length) return null;
+
+  return (
+    <div className="border-t border-line">
+      <div className="container-page py-6 text-sm leading-relaxed text-muted">
+        {company ? (
+          <p>
+            <strong className="font-semibold text-ink">{branding.name}</strong> is owned and operated by{' '}
+            <strong className="font-semibold text-ink">{company}</strong>
+            {registrations.length ? ` (${registrations.join(', ')})` : ''}.
+          </p>
+        ) : registrations.length ? (
+          <p>Registered business: {registrations.join(', ')}.</p>
+        ) : null}
+        {description ? <p className={company || registrations.length ? 'mt-2 max-w-4xl' : 'max-w-4xl'}>{description}</p> : null}
+      </div>
     </div>
   );
 }

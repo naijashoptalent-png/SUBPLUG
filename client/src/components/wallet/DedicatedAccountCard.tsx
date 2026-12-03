@@ -5,9 +5,11 @@ import { Card } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Field';
 import { CopyButton } from '@/components/ui/CopyButton';
 import { useCreateVirtualAccount, useVirtualAccount } from '@/hooks/useWallet';
+import { usePublicSettings } from '@/hooks/usePublicSettings';
 import { getErrorMessage } from '@/lib/errors';
 
 export function DedicatedAccountCard() {
+  const { settings, isLoading: settingsLoading } = usePublicSettings();
   const accountQuery = useVirtualAccount();
   const createAccount = useCreateVirtualAccount();
   const [nin, setNin] = useState('');
@@ -30,6 +32,9 @@ export function DedicatedAccountCard() {
   };
 
   const account = accountQuery.data;
+
+  // Not configured, or paused by an admin in Settings → Funding options.
+  if (settingsLoading || settings.environment.virtualAccountEnabled === false) return null;
 
   return (
     <Card className="relative overflow-hidden border-brand-500/20 bg-gradient-to-r from-brand-500/[0.08] via-raised to-raised">

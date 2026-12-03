@@ -61,6 +61,7 @@ router.post('/transactions/:reference/refund', requireRole('ADMIN'), validate({ 
 router.post('/transactions/:reference/check-status', requireRole('ADMIN'), validate({ params: referenceParamSchema }), controller.checkTransactionStatus);
 router.post('/fundings/:reference/recheck', requireRole('ADMIN'), validate({ params: referenceParamSchema }), controller.recheckFunding);
 router.post('/fundings/:reference/approve-manual', requireRole('ADMIN'), validate({ params: referenceParamSchema }), controller.approveManualFunding);
+router.get('/funding-options', requireRole('ADMIN'), controller.fundingOptions);
 router.get('/coupons', requireRole('ADMIN'), validate({ query: adminReferrersQuerySchema }), controller.listCoupons);
 router.post('/coupons', requireRole('ADMIN'), validate({ body: couponCreateSchema }), controller.createCoupon);
 router.patch('/coupons/:id', requireRole('ADMIN'), validate({ params: idParamSchema, body: couponUpdateSchema }), controller.updateCoupon);

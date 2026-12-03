@@ -6,7 +6,8 @@ import { logger } from '../config/logger';
 import { generateReference } from '../utils/reference';
 import { hashRequestPayload } from '../utils/crypto';
 import { sanitizeProviderPayload } from '../utils/redact';
-import { getPaymentProvider, isPaymentGatewayEnabled } from '../providers/paymentIndex';
+import { getPaymentProvider } from '../providers/paymentIndex';
+import { assertGatewayOffered } from './fundingOptionsService';
 import { PaymentVerificationResult } from '../providers/paymentTypes';
 import { creditWallet } from './walletService';
 import { getSetting } from './settingsService';
@@ -287,9 +288,8 @@ export async function initializeFunding(input: {
     };
   }
 
-  if (!isPaymentGatewayEnabled(gatewayKey)) {
-    throw AppError.badRequest('That payment method is not available.', 'PAYMENT_GATEWAY_UNAVAILABLE');
-  }
+  // Configured on the server and not switched off by an admin.
+  await assertGatewayOffered(gatewayKey);
   const provider = getPaymentProvider(gatewayKey);
   const reference = generateReference('FUND');
   const funding = await WalletFunding.create({

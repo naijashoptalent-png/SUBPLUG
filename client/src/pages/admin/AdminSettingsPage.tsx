@@ -11,7 +11,7 @@ import { Dialog } from '@/components/ui/Dialog';
 import { Input, Textarea } from '@/components/ui/Field';
 import { Switch } from '@/components/ui/Switch';
 import { ErrorState, Skeleton } from '@/components/ui/States';
-import { useAdminSettings, useSaveSetting } from '@/hooks/useAdmin';
+import { useAdminFundingOptions, useAdminSettings, useSaveSetting } from '@/hooks/useAdmin';
 import { formatNaira, parseNairaToMinor } from '@/lib/format';
 import { getErrorMessage } from '@/lib/errors';
 import type { SystemSettings } from '@/types';
@@ -150,6 +150,7 @@ function SectionCard({
 export function AdminSettingsPage() {
   const settingsQuery = useAdminSettings();
   const saveSetting = useSaveSetting();
+  const fundingOptionsQuery = useAdminFundingOptions();
   const [draft, setDraft] = useState<SystemSettings | null>(null);
   const [dirty, setDirty] = useState<Set<SettingKey>>(new Set());
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -340,6 +341,87 @@ export function AdminSettingsPage() {
                 Preview uses the configured colour value.
               </div>
             </div>
+
+            <div className="space-y-4 border-t border-line pt-4">
+              <div>
+                <p className="text-sm font-semibold text-ink">Website footer</p>
+                <p className="text-xs text-muted">
+                  Shown at the bottom of every public page so customers can see who runs the platform and verify your
+                  registration with the CAC.
+                </p>
+              </div>
+              <Textarea
+                label="Service description"
+                rows={4}
+                maxLength={600}
+                value={draft.branding.footerDescription ?? ''}
+                hint={`${(draft.branding.footerDescription ?? '').length} / 600. Describe what customers can buy on the platform.`}
+                onChange={(event) =>
+                  edit('branding', (current) => ({
+                    ...current,
+                    branding: { ...current.branding, footerDescription: event.target.value },
+                  }))
+                }
+              />
+              <Input
+                label="Registered company name"
+                placeholder="As registered with the CAC"
+                maxLength={120}
+                value={draft.branding.companyName ?? ''}
+                onChange={(event) =>
+                  edit('branding', (current) => ({
+                    ...current,
+                    branding: { ...current.branding, companyName: event.target.value },
+                  }))
+                }
+              />
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Input
+                  label="RC number"
+                  placeholder="e.g. 1234567"
+                  hint="Shown as “RC 1234567”. Use the BN prefix for a business name."
+                  maxLength={30}
+                  value={draft.branding.rcNumber ?? ''}
+                  onChange={(event) =>
+                    edit('branding', (current) => ({
+                      ...current,
+                      branding: { ...current.branding, rcNumber: event.target.value },
+                    }))
+                  }
+                />
+                <Input
+                  label="Other licence or permit (optional)"
+                  placeholder="Any other registration number"
+                  maxLength={60}
+                  value={draft.branding.licenceNumber ?? ''}
+                  onChange={(event) =>
+                    edit('branding', (current) => ({
+                      ...current,
+                      branding: { ...current.branding, licenceNumber: event.target.value },
+                    }))
+                  }
+                />
+              </div>
+              {draft.branding.companyName?.trim() ? (
+                <div className="rounded-2xl border border-dashed border-line bg-surface p-4 text-xs leading-relaxed text-muted">
+                  <p className="mb-1 font-semibold uppercase tracking-[0.12em] text-subtle">Footer preview</p>
+                  <p>
+                    <strong className="text-ink">{draft.branding.name}</strong> is owned and operated by{' '}
+                    <strong className="text-ink">{draft.branding.companyName.trim()}</strong>
+                    {(() => {
+                      const rc = draft.branding.rcNumber?.trim();
+                      const parts = [
+                        rc ? (/^\d+$/.test(rc) ? `RC ${rc}` : rc.toUpperCase()) : null,
+                        draft.branding.licenceNumber?.trim() || null,
+                      ].filter(Boolean);
+                      return parts.length ? ` (${parts.join(', ')})` : '';
+                    })()}
+                    .
+                  </p>
+                  {draft.branding.footerDescription?.trim() ? <p className="mt-1">{draft.branding.footerDescription.trim()}</p> : null}
+                </div>
+              ) : null}
+            </div>
           </SectionCard>
 
           <SectionCard
@@ -386,6 +468,93 @@ export function AdminSettingsPage() {
             />
           </SectionCard>
         </div>
+
+        <SectionCard
+          title="Funding options"
+          description="Choose which ways customers can fund their wallets"
+          dirty={dirty.has('fundingMethods')}
+          saving={isSaving('fundingMethods')}
+          onSave={() => requestSave('fundingMethods')}
+          note="Switching an option off stops new payments only. Money a customer already paid is still credited."
+        >
+          {fundingOptionsQuery.isLoading ? (
+            <Skeleton className="h-24 w-full" />
+          ) : (
+            <>
+              {(fundingOptionsQuery.data?.gateways ?? []).map((gateway) => {
+                const blockedList = draft.fundingMethods.blockedGateways ?? [];
+                const allowed = !blockedList.includes(gateway.key);
+                return (
+                  <div key={gateway.key} className="rounded-2xl border border-line p-4">
+                    <Switch
+                      id={`funding-${gateway.key}`}
+                      label={`${gateway.name}${gateway.isSandbox ? ' (test mode)' : ''}`}
+                      description={
+                        allowed
+                          ? 'Customers can pay by card, bank transfer or USSD through this gateway.'
+                          : 'Hidden from customers. New payments through it are refused.'
+                      }
+                      checked={allowed}
+                      onCheckedChange={(checked) =>
+                        edit('fundingMethods', (current) => {
+                          const list = current.fundingMethods.blockedGateways ?? [];
+                          return {
+                            ...current,
+                            fundingMethods: {
+                              ...current.fundingMethods,
+                              blockedGateways: checked
+                                ? list.filter((key) => key !== gateway.key)
+                                : Array.from(new Set([...list, gateway.key])),
+                            },
+                          };
+                        })
+                      }
+                    />
+                  </div>
+                );
+              })}
+              <div className="rounded-2xl border border-line p-4">
+                <Switch
+                  id="funding-virtual-account"
+                  label="Dedicated bank accounts"
+                  description={
+                    fundingOptionsQuery.data?.virtualAccount.configured === false
+                      ? 'Not configured on the server (Flutterwave keys missing), so customers never see this option.'
+                      : 'Each customer gets their own account number to transfer into. When off, account details are hidden; transfers that still arrive are credited.'
+                  }
+                  checked={draft.fundingMethods.virtualAccountEnabled !== false}
+                  disabled={fundingOptionsQuery.data?.virtualAccount.configured === false}
+                  onCheckedChange={(checked) =>
+                    edit('fundingMethods', (current) => ({
+                      ...current,
+                      fundingMethods: { ...current.fundingMethods, virtualAccountEnabled: checked },
+                    }))
+                  }
+                />
+              </div>
+              <div className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line p-4 text-sm">
+                <div>
+                  <p className="font-medium text-ink">Manual bank transfer</p>
+                  <p className="text-xs text-muted">Switched on or off in the Manual bank funding section below.</p>
+                </div>
+                <Badge tone={draft.manualFunding.enabled ? 'success' : 'neutral'}>
+                  {draft.manualFunding.enabled ? 'On' : 'Off'}
+                </Badge>
+              </div>
+              {(() => {
+                const gateways = fundingOptionsQuery.data?.gateways ?? [];
+                const anyGateway = gateways.some((g) => !(draft.fundingMethods.blockedGateways ?? []).includes(g.key));
+                const anyVirtual =
+                  fundingOptionsQuery.data?.virtualAccount.configured && draft.fundingMethods.virtualAccountEnabled !== false;
+                return !anyGateway && !anyVirtual && !draft.manualFunding.enabled ? (
+                  <Alert variant="warning" title="Customers cannot fund their wallets">
+                    Every funding option is off. Turn at least one back on.
+                  </Alert>
+                ) : null;
+              })()}
+            </>
+          )}
+        </SectionCard>
 
         <SectionCard
           title="Manual bank funding"

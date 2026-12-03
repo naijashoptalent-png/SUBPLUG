@@ -4,7 +4,7 @@ import * as catalogueService from '../services/catalogueService';
 import { getPublicSettings, getSetting } from '../services/settingsService';
 import { getVtuProvider, getVtuProviderForService } from '../providers';
 import { env } from '../config/env';
-import { listAvailablePaymentMethods } from '../providers/paymentIndex';
+import { isVirtualAccountOffered, listOfferedPaymentMethods } from '../services/fundingOptionsService';
 import { AppError } from '../utils/AppError';
 import { sendContactMessage } from '../services/emailService';
 import { writeAudit } from '../services/auditService';
@@ -79,8 +79,12 @@ export const validateSmartcard = asyncHandler(async (req: Request, res: Response
 });
 
 export const publicSettings = asyncHandler(async (_req: Request, res: Response) => {
-  const settings = await getPublicSettings();
-  const paymentMethods = listAvailablePaymentMethods();
+  const [settings, paymentMethods, virtualAccountEnabled] = await Promise.all([
+    getPublicSettings(),
+    // Configured gateways minus any an admin has switched off.
+    listOfferedPaymentMethods(),
+    isVirtualAccountOffered(),
+  ]);
   const defaultMethod = paymentMethods.find((method) => method.key === env.PAYMENT_GATEWAY) ?? paymentMethods[0];
   const vtu = getVtuProvider();
   res.json({
@@ -93,6 +97,7 @@ export const publicSettings = asyncHandler(async (_req: Request, res: Response) 
         paymentSandbox: paymentMethods.some((method) => method.isSandbox),
         paymentGateway: defaultMethod?.key ?? 'unconfigured',
         paymentMethods,
+        virtualAccountEnabled,
       },
     },
   });

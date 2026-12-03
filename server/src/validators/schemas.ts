@@ -9,6 +9,7 @@ import {
   SERVICE_TYPES,
   TRANSACTION_STATUSES,
 } from '../config/constants';
+import { PAYMENT_GATEWAY_KEYS } from '../config/paymentGateways';
 
 export const emailSchema = z.string().trim().toLowerCase().email('Enter a valid email address').max(254);
 export const phoneSchema = z
@@ -401,6 +402,40 @@ export const adminAgentReviewSchema = z.object({
   action: z.enum(['APPROVE', 'REJECT', 'SUSPEND', 'REINSTATE']),
   reason: z.string().trim().max(300).optional(),
 });
+
+/** Branding is public, so keep it short and free of markup. */
+export const brandingSettingSchema = z
+  .object({
+    name: z.string().trim().min(2).max(60),
+    tagline: z.string().trim().max(120),
+    primaryColor: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, 'Use a hex colour such as #0f766e'),
+    supportEmail: z.string().trim().max(254),
+    supportPhone: z.string().trim().max(30),
+    footerDescription: z.string().trim().max(600, 'Keep the footer description under 600 characters'),
+    companyName: z.string().trim().max(120),
+    rcNumber: z
+      .string()
+      .trim()
+      .max(30)
+      .regex(/^[A-Za-z0-9 ./-]*$/, 'RC numbers use letters, numbers, spaces, dots, dashes and slashes'),
+    licenceNumber: z
+      .string()
+      .trim()
+      .max(60)
+      .regex(/^[A-Za-z0-9 ./&()-]*$/, 'Licence numbers use letters, numbers and / & . - ( )'),
+  })
+  .partial()
+  .refine((value) => !Object.values(value).some((v) => typeof v === 'string' && /[<>]/.test(v)), {
+    message: 'Branding text cannot contain < or >',
+  });
+
+export const fundingMethodsSettingSchema = z
+  .object({
+    blockedGateways: z.array(z.enum(PAYMENT_GATEWAY_KEYS)).max(10),
+    virtualAccountEnabled: z.boolean(),
+  })
+  .partial()
+  .strict();
 
 export const agentPricingSettingSchema = z
   .object({

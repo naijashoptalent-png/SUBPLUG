@@ -32,7 +32,7 @@ import { notify } from './notificationService';
 import { sendSecurityAlert } from './emailService';
 import { getAllSettings, getSetting, updateSetting } from './settingsService';
 import { SETTING_KEYS } from '../config/constants';
-import { agentPricingSettingSchema } from '../validators/schemas';
+import { agentPricingSettingSchema, brandingSettingSchema, fundingMethodsSettingSchema } from '../validators/schemas';
 import { checkAndConfirmFunding, confirmFunding } from './fundingService';
 import { isServicePurchasable, listAdminPlans, syncCatalogue } from './catalogueService';
 import { supportsTransactions } from '../config/db';
@@ -624,6 +624,18 @@ export async function saveSetting(
       'Use the provider routing endpoint so the catalogue can be synchronized.',
       'USE_PROVIDER_ROUTE_ENDPOINT'
     );
+  }
+  if (key === 'branding') {
+    const parsed = brandingSettingSchema.safeParse(value);
+    if (!parsed.success) {
+      throw AppError.badRequest(parsed.error.issues[0]?.message ?? 'Invalid branding settings', 'INVALID_BRANDING');
+    }
+  }
+  if (key === 'fundingMethods') {
+    const parsed = fundingMethodsSettingSchema.safeParse(value);
+    if (!parsed.success) {
+      throw AppError.badRequest(parsed.error.issues[0]?.message ?? 'Invalid funding options', 'INVALID_FUNDING_OPTIONS');
+    }
   }
   if (key === 'agentPricing') {
     // Prices flow straight into purchases; reject anything malformed.

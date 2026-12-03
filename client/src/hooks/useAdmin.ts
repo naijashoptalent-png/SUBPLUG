@@ -274,6 +274,19 @@ export function useCheckTransactionStatus() {
   });
 }
 
+export interface AdminFundingOptions {
+  gateways: Array<{ key: string; name: string; isSandbox: boolean; blocked: boolean }>;
+  virtualAccount: { configured: boolean; enabled: boolean };
+  manual: { enabled: boolean };
+}
+
+export function useAdminFundingOptions() {
+  return useQuery({
+    queryKey: ['admin', 'funding-options'],
+    queryFn: () => getData<AdminFundingOptions>('/admin/funding-options'),
+  });
+}
+
 export function useRefundTransaction() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -365,6 +378,7 @@ export function useSaveSetting() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.adminSettings });
       void queryClient.invalidateQueries({ queryKey: queryKeys.publicSettings });
       void queryClient.invalidateQueries({ queryKey: queryKeys.manualFundingSettings });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'funding-options'] });
     },
   });
 }

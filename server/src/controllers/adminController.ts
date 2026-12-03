@@ -8,6 +8,7 @@ import * as agentService from '../services/agentService';
 import * as announcementService from '../services/announcementService';
 import * as referralService from '../services/referralService';
 import * as couponService from '../services/couponService';
+import { getAdminFundingOptions } from '../services/fundingOptionsService';
 import { reconcileWallets } from '../services/walletService';
 import { AppError } from '../utils/AppError';
 import { writeAudit } from '../services/auditService';
@@ -93,6 +94,10 @@ export const createAnnouncement = asyncHandler(async (req: Request, res: Respons
 
 export const endAnnouncement = asyncHandler(async (req: Request, res: Response) => {
   res.json({ data: await announcementService.endAnnouncement(staffActor(req), req.params.id, req) });
+});
+
+export const fundingOptions = asyncHandler(async (_req: Request, res: Response) => {
+  res.json({ data: await getAdminFundingOptions() });
 });
 
 export const listCoupons = asyncHandler(async (req: Request, res: Response) => {

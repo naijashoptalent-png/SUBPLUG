@@ -1,6 +1,6 @@
 import { createHmac } from 'crypto';
 import { Request } from 'express';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { env } from '../src/config/env';
 import { LedgerEntry, PaymentEvent, Transaction, WalletFunding } from '../src/models';
 import { reconcileFundings } from '../src/jobs/reconciliationJobs';
@@ -8,7 +8,12 @@ import { listHistory } from '../src/services/purchaseService';
 import { getPaymentProvider } from '../src/providers/paymentIndex';
 import { MockPaymentProvider } from '../src/providers/mockPaymentProvider';
 import { getManualFundingSettings, getPublicSettings, updateSetting } from '../src/services/settingsService';
-import { approveManualFunding } from '../src/services/adminService';
+import { approveManualFunding, saveSetting } from '../src/services/adminService';
+import {
+  assertVirtualAccountOffered,
+  isVirtualAccountOffered,
+  listOfferedPaymentMethods,
+} from '../src/services/fundingOptionsService';
 import {
   confirmFunding,
   createManualFundingRequest,
@@ -517,5 +522,45 @@ describe('payment webhooks', () => {
 
     const event = await PaymentEvent.findOne({ gateway: 'flutterwave' }).lean();
     expect(event?.processingError).toContain('Gateway mismatch');
+  });
+});
+
+describe('admin-controlled funding options', () => {
+  afterEach(async () => {
+    // Settings are cached in memory; restore defaults so later tests are unaffected.
+    await updateSetting('fundingMethods', { blockedGateways: [], virtualAccountEnabled: true }, undefined);
+  });
+
+  it('stops new checkouts on a blocked gateway and hides it from customers', async () => {
+    const user = await createUser();
+    expect((await listOfferedPaymentMethods()).map((m) => m.key)).toContain('mock');
+
+    await updateSetting('fundingMethods', { blockedGateways: ['mock'] }, undefined);
+
+    expect((await listOfferedPaymentMethods()).map((m) => m.key)).not.toContain('mock');
+    await expect(startFunding(String(user._id))).rejects.toMatchObject({ code: 'PAYMENT_METHOD_BLOCKED' });
+  });
+
+  it('still credits a payment that was already made before the block', async () => {
+    const user = await createUser();
+    const funding = await startFunding(String(user._id), 30_000);
+    await updateSetting('fundingMethods', { blockedGateways: ['mock'] }, undefined);
+
+    const result = await simulateSandboxPayment(String(user._id), funding.reference, 'success');
+    expect(result.status).toBe('SUCCESSFUL');
+    expect((await getWallet(String(user._id))).balanceMinor).toBe(30_000);
+  });
+
+  it('pauses dedicated virtual accounts', async () => {
+    await updateSetting('fundingMethods', { virtualAccountEnabled: false }, undefined);
+    expect(await isVirtualAccountOffered()).toBe(false);
+    await expect(assertVirtualAccountOffered()).rejects.toMatchObject({ code: 'VIRTUAL_ACCOUNT_UNAVAILABLE' });
+  });
+
+  it('rejects unknown gateways when an admin saves the setting', async () => {
+    const admin = await createUser({ role: 'ADMIN' });
+    await expect(
+      saveSetting({ id: String(admin._id), name: 'Admin', role: 'ADMIN' }, 'fundingMethods', { blockedGateways: ['bitcoin'] }, fakeReq)
+    ).rejects.toMatchObject({ code: 'INVALID_FUNDING_OPTIONS' });
   });
 });
