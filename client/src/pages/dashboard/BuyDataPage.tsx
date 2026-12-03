@@ -25,7 +25,8 @@ import { dataFormSchema, type DataForm } from '@/lib/schemas';
 import { formatNaira } from '@/lib/format';
 import { getErrorMessage } from '@/lib/errors';
 import { newIdempotencyKey } from '@/lib/utils';
-import type { Transaction } from '@/types';
+import { CouponField } from '@/components/purchase/CouponField';
+import type { CouponPreview, Transaction } from '@/types';
 
 const networks = [
   { code: 'MTN', label: 'MTN', accent: 'text-amber-600 dark:text-amber-400' },
@@ -39,6 +40,7 @@ export function BuyDataPage() {
   const [receipt, setReceipt] = useState<Transaction | null>(null);
   const [activeCategory, setActiveCategory] = useState('ALL');
   const idempotencyKey = useRef(newIdempotencyKey('data'));
+  const [coupon, setCoupon] = useState<CouponPreview | null>(null);
   const walletQuery = useWallet();
   const { isBalanceHidden } = useBalanceVisibility();
   const purchase = usePurchaseData();
@@ -74,7 +76,7 @@ export function BuyDataPage() {
 
   useEffect(() => {
     idempotencyKey.current = newIdempotencyKey('data');
-  }, [network, phone, selectedPlanId]);
+  }, [network, phone, selectedPlanId, coupon?.code]);
 
   useEffect(() => {
     if (activeCategory !== 'ALL' && !categories.some((category) => category.code === activeCategory)) {
@@ -105,7 +107,9 @@ export function BuyDataPage() {
         phone: values.phone,
         providerPlanId: values.providerPlanId,
         idempotencyKey: idempotencyKey.current,
+        couponCode: coupon?.code,
       });
+      setCoupon(null);
       setReceipt(transaction);
       toast.success(transaction.duplicate ? 'This purchase was already processed' : 'Data purchase submitted');
       form.reset({ network: values.network, phone: values.phone, providerPlanId: '' });
@@ -266,6 +270,11 @@ export function BuyDataPage() {
                         <span className="mt-3 flex items-center justify-between gap-2">
                           <span className="text-base font-semibold text-brand-800 dark:text-brand-200">
                             {formatNaira(plan.priceMinor)}
+                            {plan.standardPriceMinor && plan.standardPriceMinor > plan.priceMinor ? (
+                              <s className="ml-1.5 text-[11px] font-medium text-subtle" title="Standard price">
+                                {formatNaira(plan.standardPriceMinor)}
+                              </s>
+                            ) : null}
                           </span>
                           {plan.isSandbox ? (
                             <span className="text-[9px] font-bold uppercase tracking-wider text-warning">Sandbox</span>
@@ -281,11 +290,19 @@ export function BuyDataPage() {
               ) : null}
             </div>
 
+            <CouponField service="DATA" orderMinor={selectedPlan?.priceMinor ?? 0} value={coupon} onChange={setCoupon} />
+
             <div className="rounded-2xl border border-line bg-surface p-4">
+              {coupon ? (
+                <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                  <span className="text-muted">Coupon {coupon.code}</span>
+                  <span className="font-semibold text-success">− {formatNaira(coupon.discountMinor)}</span>
+                </div>
+              ) : null}
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm text-muted">Total to pay</span>
                 <span className="text-lg font-semibold text-brand-800 dark:text-brand-200">
-                  {selectedPlan ? formatNaira(selectedPlan.priceMinor) : '—'}
+                  {selectedPlan ? formatNaira(coupon ? coupon.payableMinor : selectedPlan.priceMinor) : '—'}
                 </span>
               </div>
               <div className="mt-1.5 flex items-center justify-between gap-3 text-[11px] text-subtle">

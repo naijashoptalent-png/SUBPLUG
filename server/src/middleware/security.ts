@@ -3,12 +3,12 @@ import helmet from 'helmet';
 import hpp from 'hpp';
 import compression from 'compression';
 import { Express } from 'express';
-import { corsOrigins, isProduction } from '../config/env';
+import { isAllowedOrigin, isProduction } from '../config/env';
 import { AppError } from '../utils/AppError';
 
 const corsOptions: CorsOptions = {
   origin(origin, callback) {
-    if (!origin || corsOrigins.includes(origin)) return callback(null, true);
+    if (!origin || isAllowedOrigin(origin)) return callback(null, true);
     return callback(new AppError(403, 'CORS_ORIGIN_DENIED', 'This origin is not allowed to access the API'));
   },
   credentials: true,

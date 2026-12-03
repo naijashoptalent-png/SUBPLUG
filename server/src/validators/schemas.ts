@@ -1,5 +1,14 @@
 import { z } from 'zod';
-import { FUNDING_STATUSES, NETWORKS, SERVICE_TYPES, TRANSACTION_STATUSES } from '../config/constants';
+import {
+  AGENT_STATUSES,
+  AGENT_VOLUME_BANDS,
+  FUNDING_STATUSES,
+  HISTORY_KINDS,
+  HISTORY_STATUSES,
+  NETWORKS,
+  SERVICE_TYPES,
+  TRANSACTION_STATUSES,
+} from '../config/constants';
 
 export const emailSchema = z.string().trim().toLowerCase().email('Enter a valid email address').max(254);
 export const phoneSchema = z
@@ -103,16 +112,26 @@ export const manualFundingSchema = z.object({
   transferReference: z.string().trim().min(3).max(100),
 });
 
+/** Optional checkout coupon; checked against the coupon's rules at purchase time. */
+const couponCodeSchema = z
+  .string()
+  .trim()
+  .max(30)
+  .regex(/^[A-Za-z0-9-]*$/, 'Coupon codes use letters, numbers and dashes')
+  .optional();
+
 export const airtimePurchaseSchema = z.object({
   network: z.enum(NETWORKS),
   phone: phoneSchema,
   amountMinor: amountMinorSchema,
+  couponCode: couponCodeSchema,
 });
 
 export const dataPurchaseSchema = z.object({
   network: z.enum(NETWORKS),
   phone: phoneSchema,
   providerPlanId: z.string().trim().min(2).max(100),
+  couponCode: couponCodeSchema,
 });
 
 export const electricityPurchaseSchema = z.object({
@@ -120,13 +139,59 @@ export const electricityPurchaseSchema = z.object({
   meterNumber: z.string().trim().regex(/^\d{10,13}$/, 'Meter number must be 10–13 digits'),
   meterType: z.enum(['PREPAID', 'POSTPAID']),
   amountMinor: amountMinorSchema,
+  couponCode: couponCodeSchema,
 });
 
 export const cablePurchaseSchema = z.object({
   cableProvider: z.string().trim().toUpperCase().min(2).max(20),
   smartcardNumber: z.string().trim().regex(/^\d{8,12}$/, 'Smartcard number must be 8–12 digits'),
   providerPlanId: z.string().trim().min(2).max(100),
+  couponCode: couponCodeSchema,
 });
+
+export const couponCheckSchema = z.object({
+  code: z.string().trim().min(2).max(30),
+  service: z.enum(SERVICE_TYPES),
+  amountMinor: amountMinorSchema,
+});
+
+const couponFields = {
+  description: z.string().trim().max(200).optional().or(z.literal('')),
+  discountType: z.enum(['PERCENT', 'FIXED']),
+  discountValue: z.number().int().positive(),
+  maxDiscountMinor: z.number().int().positive().nullable().optional(),
+  minOrderMinor: z.number().int().min(0).optional(),
+  services: z.array(z.enum(SERVICE_TYPES)).max(4).optional(),
+  maxRedemptions: z.number().int().positive().nullable().optional(),
+  perUserLimit: z.number().int().min(1).max(100).optional(),
+  startsAt: z.string().datetime().nullable().optional(),
+  expiresAt: z.string().datetime().nullable().optional(),
+  active: z.boolean().optional(),
+};
+
+export const couponCreateSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(3, 'Codes need at least 3 characters')
+    .max(30)
+    .regex(/^[A-Za-z0-9-]+$/, 'Use letters, numbers and dashes only'),
+  ...couponFields,
+});
+
+export const couponUpdateSchema = z.object(couponFields).partial();
+
+export const bulkPurchaseSchema = z
+  .object({
+    service: z.enum(['AIRTIME', 'DATA']),
+    network: z.enum(NETWORKS),
+    providerPlanId: z.string().trim().min(2).max(100).optional(),
+    amountMinor: amountMinorSchema.optional(),
+    phones: z.array(phoneSchema).min(1, 'Add at least one phone number').max(100, 'Up to 100 numbers per bulk order'),
+  })
+  .refine((value) => (value.service === 'DATA' ? Boolean(value.providerPlanId) : Boolean(value.amountMinor)), {
+    message: 'Choose a data plan or an airtime amount',
+  });
 
 export const meterValidationSchema = z.object({
   disco: z.string().trim().toUpperCase().min(2).max(20),
@@ -148,6 +213,16 @@ export const transactionQuerySchema = z.object({
   ...pagination,
   service: z.enum(SERVICE_TYPES).optional(),
   status: z.enum(TRANSACTION_STATUSES).optional(),
+  search: z.string().trim().max(100).optional(),
+  from: z.string().datetime().optional(),
+  to: z.string().datetime().optional(),
+});
+
+export const historyQuerySchema = z.object({
+  ...pagination,
+  kind: z.enum(HISTORY_KINDS).optional(),
+  service: z.enum(SERVICE_TYPES).optional(),
+  status: z.enum(HISTORY_STATUSES).optional(),
   search: z.string().trim().max(100).optional(),
   from: z.string().datetime().optional(),
   to: z.string().datetime().optional(),
@@ -210,6 +285,36 @@ export const adminRejectReviewSchema = z.object({
   reason: z.string().trim().min(10).max(300),
 });
 
+export const announcementSchema = z.object({
+  title: z.string().trim().min(3, 'Title is too short').max(120),
+  body: z.string().trim().min(5, 'Message is too short').max(2000),
+  audience: z.enum(['ALL', 'CUSTOMERS', 'AGENTS', 'STAFF']),
+  tone: z.enum(['INFO', 'SUCCESS', 'WARNING', 'CRITICAL']).default('INFO'),
+  link: z.string().trim().max(300).optional().or(z.literal('')),
+  linkLabel: z.string().trim().max(40).optional().or(z.literal('')),
+  sendInApp: z.boolean().default(true),
+  showBanner: z.boolean().default(false),
+  bannerEndsAt: z.string().datetime().optional().or(z.literal('')),
+  sendEmail: z.boolean().default(false),
+});
+
+export const adminReferralsQuerySchema = z.object({
+  ...pagination,
+  status: z.enum(['PENDING', 'QUALIFIED', 'REWARDED', 'REJECTED']).optional(),
+  search: z.string().trim().max(100).optional(),
+  referrerId: objectIdSchema.optional(),
+});
+
+export const adminReferrersQuerySchema = z.object({
+  ...pagination,
+  search: z.string().trim().max(100).optional(),
+});
+
+export const adminRefundSchema = z.object({
+  reason: z.string().trim().min(5, 'Give a reason of at least 5 characters').max(300),
+  confirmNotDelivered: z.boolean().optional(),
+});
+
 export const adminFundingQuerySchema = z.object({
   ...pagination,
   status: z.enum(FUNDING_STATUSES).optional(),
@@ -265,6 +370,48 @@ export const adminTransactionQuerySchema = transactionQuerySchema.extend({
   userId: z.string().trim().max(30).optional(),
   provider: z.string().trim().max(50).optional(),
 });
+
+export const adminHistoryQuerySchema = historyQuerySchema.extend({
+  userId: z.string().trim().max(30).optional(),
+  provider: z.string().trim().max(50).optional(),
+});
+
+export const agentApplicationSchema = z.object({
+  businessName: z.string().trim().min(2, 'Enter your business or trading name').max(100),
+  businessPhone: z
+    .string()
+    .trim()
+    .max(20)
+    .regex(/^(\+?[0-9\s()-]{10,20})?$/, 'Enter a valid phone number')
+    .optional()
+    .or(z.literal('')),
+  location: z.string().trim().min(2, 'Enter your city and state').max(100),
+  expectedMonthlyVolume: z.enum(AGENT_VOLUME_BANDS),
+  note: z.string().trim().max(500).optional().or(z.literal('')),
+  acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Accept the agent terms to continue' }) }),
+});
+
+export const adminAgentsQuerySchema = z.object({
+  ...pagination,
+  status: z.enum(AGENT_STATUSES).optional(),
+  search: z.string().trim().max(100).optional(),
+});
+
+export const adminAgentReviewSchema = z.object({
+  action: z.enum(['APPROVE', 'REJECT', 'SUSPEND', 'REINSTATE']),
+  reason: z.string().trim().max(300).optional(),
+});
+
+export const agentPricingSettingSchema = z
+  .object({
+    enabled: z.boolean(),
+    applicationsOpen: z.boolean(),
+    dataDiscountPercent: z.number().min(0).max(50),
+    cableDiscountPercent: z.number().min(0).max(50),
+    waiveFees: z.boolean(),
+  })
+  .partial()
+  .strict();
 
 export const referenceParamSchema = z.object({
   reference: z.string().trim().min(5).max(100),

@@ -1,7 +1,7 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getData, postData } from '@/lib/api';
 import { queryKeys } from '@/lib/queryClient';
-import type { DashboardSummary, Pagination, Transaction } from '@/types';
+import type { DashboardSummary, HistoryItem, HistoryKind, Pagination, Transaction } from '@/types';
 
 export interface PurchaseFilters {
   [key: string]: unknown;
@@ -39,6 +39,29 @@ export function usePurchases(filters: PurchaseFilters) {
   });
 }
 
+export interface HistoryFilters extends PurchaseFilters {
+  kind?: HistoryKind;
+}
+
+/** Purchases and wallet fundings, newest first, in one paginated feed. */
+export function useHistory(filters: HistoryFilters) {
+  return useQuery({
+    queryKey: queryKeys.history(filters),
+    queryFn: () =>
+      getData<{ items: HistoryItem[]; pagination: Pagination }>('/purchases/history', {
+        page: filters.page,
+        limit: filters.limit ?? 20,
+        ...(filters.kind ? { kind: filters.kind } : {}),
+        ...(filters.service ? { service: filters.service } : {}),
+        ...(filters.status ? { status: filters.status } : {}),
+        ...(filters.search ? { search: filters.search } : {}),
+        ...(filters.from ? { from: filters.from } : {}),
+        ...(filters.to ? { to: filters.to } : {}),
+      }),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function usePurchase(reference: string | undefined) {
   return useQuery({
     queryKey: queryKeys.purchase(reference ?? ''),
@@ -53,7 +76,11 @@ export function usePurchase(reference: string | undefined) {
 
 interface PurchaseInput {
   idempotencyKey: string;
+  /** Optional checkout coupon. */
+  couponCode?: string;
 }
+
+const withCoupon = (input: PurchaseInput) => (input.couponCode ? { couponCode: input.couponCode } : {});
 
 export function usePurchaseAirtime() {
   const queryClient = useQueryClient();
@@ -61,7 +88,7 @@ export function usePurchaseAirtime() {
     mutationFn: (input: PurchaseInput & { network: string; phone: string; amountMinor: number }) =>
       postData<Transaction>(
         '/purchases/airtime',
-        { network: input.network, phone: input.phone, amountMinor: input.amountMinor },
+        { network: input.network, phone: input.phone, amountMinor: input.amountMinor, ...withCoupon(input) },
         { 'Idempotency-Key': input.idempotencyKey }
       ),
     onSuccess: () => invalidatePurchaseData(queryClient),
@@ -74,7 +101,7 @@ export function usePurchaseData() {
     mutationFn: (input: PurchaseInput & { network: string; phone: string; providerPlanId: string }) =>
       postData<Transaction>(
         '/purchases/data',
-        { network: input.network, phone: input.phone, providerPlanId: input.providerPlanId },
+        { network: input.network, phone: input.phone, providerPlanId: input.providerPlanId, ...withCoupon(input) },
         { 'Idempotency-Key': input.idempotencyKey }
       ),
     onSuccess: () => invalidatePurchaseData(queryClient),
@@ -99,6 +126,7 @@ export function usePurchaseElectricity() {
           meterNumber: input.meterNumber,
           meterType: input.meterType,
           amountMinor: input.amountMinor,
+          ...withCoupon(input),
         },
         { 'Idempotency-Key': input.idempotencyKey }
       ),
@@ -116,6 +144,7 @@ export function usePurchaseCable() {
           cableProvider: input.cableProvider,
           smartcardNumber: input.smartcardNumber,
           providerPlanId: input.providerPlanId,
+          ...withCoupon(input),
         },
         { 'Idempotency-Key': input.idempotencyKey }
       ),

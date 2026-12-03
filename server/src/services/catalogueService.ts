@@ -11,6 +11,7 @@ import { AppError } from '../utils/AppError';
 import { getSetting } from './settingsService';
 import { logger } from '../config/logger';
 import { percentOf } from '../utils/money';
+import { agentPrice, PricingContext } from './pricingTier';
 import { ServiceType } from '../config/constants';
 import { Types } from 'mongoose';
 import {
@@ -113,7 +114,17 @@ function resolveDataPlanCategory(plan: {
   return normaliseDataPlanCategory(legacySuffix);
 }
 
-export async function listDataPlans(network?: string) {
+/**
+ * `priceMinor` is always what this caller will be charged. For an approved
+ * agent it is the agent price and `standardPriceMinor` keeps the customer
+ * price for comparison, so existing screens show the right amount unchanged.
+ */
+function tieredPrice(sellingMinor: number, costMinor: number, percent: number, pricing?: PricingContext) {
+  if (!pricing || pricing.tier !== 'AGENT') return { priceMinor: sellingMinor };
+  return { priceMinor: agentPrice(sellingMinor, costMinor, percent), standardPriceMinor: sellingMinor };
+}
+
+export async function listDataPlans(network?: string, pricing?: PricingContext) {
   // Match the service card: if the routed DATA provider is not certified for
   // live purchases, do not expose a staged catalogue to customers.
   if (!isServicePurchasable('DATA')) return [];
@@ -139,7 +150,7 @@ export async function listDataPlans(network?: string) {
       validity: plan.validity,
       category: category.code,
       categoryLabel: category.label,
-      priceMinor: plan.sellingPriceMinor,
+      ...tieredPrice(plan.sellingPriceMinor, plan.costMinor, pricing?.dataDiscountPercent ?? 0, pricing),
       isSandbox: plan.isSandbox,
       available: plan.enabled,
     };
@@ -182,7 +193,7 @@ export async function listCableProviders() {
   }));
 }
 
-export async function listCablePackages(network: string) {
+export async function listCablePackages(network: string, pricing?: PricingContext) {
   if (!isServicePurchasable('CABLE')) return [];
   const packages = await ServicePlan.find({
     service: 'CABLE',
@@ -199,7 +210,7 @@ export async function listCablePackages(network: string) {
     network: p.network,
     name: p.name,
     validity: p.validity,
-    priceMinor: p.sellingPriceMinor,
+    ...tieredPrice(p.sellingPriceMinor, p.costMinor, pricing?.cableDiscountPercent ?? 0, pricing),
     isSandbox: p.isSandbox,
   }));
 }
@@ -280,7 +291,7 @@ export function effectiveAirtimeDiscountPercent(isSandbox: boolean, configuredPe
   return isSandbox ? configuredPercent : 0;
 }
 
-export async function quoteAirtime(network: string, faceValueMinor: number) {
+export async function quoteAirtime(network: string, faceValueMinor: number, pricing?: PricingContext) {
   const networks = await getNetworks();
   const normalised = network.toUpperCase();
   if (!networks.some((n) => n.code === normalised)) {
@@ -303,8 +314,12 @@ export async function quoteAirtime(network: string, faceValueMinor: number) {
   // fund the difference, so discounts remain a sandbox-only promotion.
   const percent = effectiveAirtimeDiscountPercent(provider.isSandbox, configuredPercent);
   const discountMinor = percentOf(faceValueMinor, percent);
-  const feeMinor = percentOf(faceValueMinor - discountMinor, discounts.serviceFeePercent);
+  const standardFeeMinor = percentOf(faceValueMinor - discountMinor, discounts.serviceFeePercent);
+  // Agents never get an extra airtime discount (it would be platform-funded),
+  // but the service fee is platform margin and may be waived for them.
+  const feeMinor = pricing?.tier === 'AGENT' && pricing.waiveFees ? 0 : standardFeeMinor;
   return {
+    waivedFeeMinor: standardFeeMinor - feeMinor,
     network: normalised,
     faceValueMinor,
     discountPercent: percent,

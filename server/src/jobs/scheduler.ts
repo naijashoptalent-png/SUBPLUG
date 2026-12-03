@@ -5,6 +5,14 @@ import { logger } from '../config/logger';
 import { loadProviderRouting } from '../providers';
 import { syncCatalogue } from '../services/catalogueService';
 import { runReconciliationCycle, runWalletDriftCheck } from './reconciliationJobs';
+import { processAnnouncementEmails } from '../services/announcementService';
+import { processBulkOrder } from '../services/bulkService';
+
+/** Picks up bulk orders a stopped process left unfinished. */
+const BULK_RESUME_INTERVAL_MS = 15_000;
+
+/** Queued announcement emails go out in small batches on this cadence. */
+const ANNOUNCEMENT_EMAIL_INTERVAL_MS = 20_000;
 
 let timers: NodeJS.Timeout[] = [];
 let queue: Queue | null = null;
@@ -14,6 +22,12 @@ let redis: IORedis | null = null;
 async function execute(jobName: string) {
   if (jobName === 'wallet-drift') {
     return runWalletDriftCheck();
+  }
+  if (jobName === 'bulk-orders') {
+    return processBulkOrder();
+  }
+  if (jobName === 'announcement-email') {
+    return processAnnouncementEmails();
   }
   if (jobName === 'routing-refresh') {
     return loadProviderRouting();
@@ -87,6 +101,26 @@ async function startBullMq() {
       jobId: 'routing-refresh-repeat',
     }
   );
+  await queue.add(
+    'bulk-orders',
+    {},
+    {
+      repeat: { every: BULK_RESUME_INTERVAL_MS },
+      removeOnComplete: 5,
+      removeOnFail: 20,
+      jobId: 'bulk-orders-repeat',
+    }
+  );
+  await queue.add(
+    'announcement-email',
+    {},
+    {
+      repeat: { every: ANNOUNCEMENT_EMAIL_INTERVAL_MS },
+      removeOnComplete: 5,
+      removeOnFail: 20,
+      jobId: 'announcement-email-repeat',
+    }
+  );
   logger.info(
     { redis: env.REDIS_URL.replace(/\/\/.*@/, '//***@'), catalogueSyncIntervalMs: env.CATALOGUE_SYNC_INTERVAL_MS },
     'BullMQ scheduler started'
@@ -131,7 +165,17 @@ export async function startScheduler() {
     );
   }, 15_000);
   routingTimer.unref();
-  timers = [initial, reconcileTimer, driftTimer, catalogueTimer, routingTimer];
+  const announcementTimer = setInterval(() => {
+    processAnnouncementEmails().catch((error) =>
+      logger.error({ err: error }, 'Announcement email batch failed')
+    );
+  }, ANNOUNCEMENT_EMAIL_INTERVAL_MS);
+  announcementTimer.unref();
+  const bulkTimer = setInterval(() => {
+    processBulkOrder().catch((error) => logger.error({ err: error }, 'Bulk order resume failed'));
+  }, BULK_RESUME_INTERVAL_MS);
+  bulkTimer.unref();
+  timers = [initial, reconcileTimer, driftTimer, catalogueTimer, routingTimer, announcementTimer, bulkTimer];
   logger.info(
     { intervalMs: env.RECONCILE_INTERVAL_MS, catalogueSyncIntervalMs: env.CATALOGUE_SYNC_INTERVAL_MS },
     'In-process reconciliation scheduler started'

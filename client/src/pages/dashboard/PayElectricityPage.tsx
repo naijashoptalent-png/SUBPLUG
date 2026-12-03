@@ -25,7 +25,8 @@ import { electricityFormSchema, type ElectricityForm } from '@/lib/schemas';
 import { formatNaira, parseNairaToMinor } from '@/lib/format';
 import { getErrorMessage } from '@/lib/errors';
 import { newIdempotencyKey } from '@/lib/utils';
-import type { Transaction } from '@/types';
+import { CouponField } from '@/components/purchase/CouponField';
+import type { CouponPreview, Transaction } from '@/types';
 
 const amountPresets = [1000, 2000, 5000, 10000, 20000];
 
@@ -35,6 +36,7 @@ export function PayElectricityPage() {
   const [validation, setValidation] = useState<MeterValidation | null>(null);
   const [receipt, setReceipt] = useState<Transaction | null>(null);
   const idempotencyKey = useRef(newIdempotencyKey('elec'));
+  const [coupon, setCoupon] = useState<CouponPreview | null>(null);
 
   const servicesQuery = useServices();
   const providersQuery = useElectricityProviders();
@@ -61,7 +63,7 @@ export function PayElectricityPage() {
 
   useEffect(() => {
     idempotencyKey.current = newIdempotencyKey('elec');
-  }, [disco, meterNumber, meterType, amount]);
+  }, [disco, meterNumber, meterType, amount, coupon?.code]);
 
   const verify = async () => {
     setValidationError(null);
@@ -97,7 +99,9 @@ export function PayElectricityPage() {
         meterType: values.meterType,
         amountMinor: parseNairaToMinor(values.amount) ?? 0,
         idempotencyKey: idempotencyKey.current,
+        couponCode: coupon?.code,
       });
+      setCoupon(null);
       setReceipt(transaction);
       toast.success(transaction.duplicate ? 'This payment was already processed' : 'Electricity payment submitted');
       setValidation(null);
@@ -279,6 +283,8 @@ export function PayElectricityPage() {
               </div>
             </div>
 
+            <CouponField service="ELECTRICITY" orderMinor={amountMinor > 0 ? amountMinor + feeMinor : 0} value={coupon} onChange={setCoupon} />
+
             <div className="rounded-2xl border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-muted">Meter value</span>
@@ -288,10 +294,16 @@ export function PayElectricityPage() {
                 <span className="text-muted">Service fee</span>
                 <span className="font-semibold">{formatNaira(feeMinor)}</span>
               </div>
+              {coupon ? (
+                <div className="mt-2 flex items-center justify-between gap-3 text-sm">
+                  <span className="text-muted">Coupon {coupon.code}</span>
+                  <span className="font-semibold text-success">− {formatNaira(coupon.discountMinor)}</span>
+                </div>
+              ) : null}
               <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2 text-sm">
                 <span className="font-medium">Total to pay</span>
                 <span className="text-lg font-semibold text-brand-800 dark:text-brand-200">
-                  {formatNaira(amountMinor + feeMinor)}
+                  {formatNaira(coupon ? coupon.payableMinor : amountMinor + feeMinor)}
                 </span>
               </div>
             </div>

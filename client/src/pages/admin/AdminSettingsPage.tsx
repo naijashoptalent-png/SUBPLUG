@@ -799,6 +799,92 @@ export function AdminSettingsPage() {
             </div>
           </SectionCard>
         </div>
+
+        <div id="agent-pricing" className="grid scroll-mt-24 gap-5 xl:grid-cols-2">
+          <SectionCard
+            title="Agent pricing"
+            description="Prices for approved reseller agents. Review applications under Operations → Agents."
+            dirty={dirty.has('agentPricing')}
+            saving={isSaving('agentPricing')}
+            onSave={() => requestSave('agentPricing')}
+            note="An agent price never goes below provider cost."
+          >
+            <div className="rounded-2xl border border-line p-4">
+              <Switch
+                id="agent-pricing-enabled"
+                label="Apply agent prices"
+                description="When off, approved agents pay standard prices until it is switched back on."
+                checked={draft.agentPricing.enabled}
+                onCheckedChange={(checked) =>
+                  edit('agentPricing', (current) => ({
+                    ...current,
+                    agentPricing: { ...current.agentPricing, enabled: checked },
+                  }))
+                }
+              />
+            </div>
+            <div className="rounded-2xl border border-line p-4">
+              <Switch
+                id="agent-applications-open"
+                label="Accept new applications"
+                description="Customers can apply from their dashboard while this is on."
+                checked={draft.agentPricing.applicationsOpen}
+                onCheckedChange={(checked) =>
+                  edit('agentPricing', (current) => ({
+                    ...current,
+                    agentPricing: { ...current.agentPricing, applicationsOpen: checked },
+                  }))
+                }
+              />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <NumericField
+                label="Data discount (%)"
+                value={draft.agentPricing.dataDiscountPercent}
+                min={0}
+                max={50}
+                hint={`Data markup is currently ${draft.pricing.dataMarkupPercent}%.`}
+                onChange={(value) =>
+                  edit('agentPricing', (current) => ({
+                    ...current,
+                    agentPricing: { ...current.agentPricing, dataDiscountPercent: value },
+                  }))
+                }
+              />
+              <NumericField
+                label="Cable discount (%)"
+                value={draft.agentPricing.cableDiscountPercent}
+                min={0}
+                max={50}
+                hint={`Cable markup is currently ${draft.pricing.cableMarkupPercent}%.`}
+                onChange={(value) =>
+                  edit('agentPricing', (current) => ({
+                    ...current,
+                    agentPricing: { ...current.agentPricing, cableDiscountPercent: value },
+                  }))
+                }
+              />
+            </div>
+            <div className="rounded-2xl border border-line p-4">
+              <Switch
+                id="agent-waive-fees"
+                label="Waive fees for agents"
+                description="No airtime service fee, electricity fee or cable fee for approved agents."
+                checked={draft.agentPricing.waiveFees}
+                onCheckedChange={(checked) =>
+                  edit('agentPricing', (current) => ({
+                    ...current,
+                    agentPricing: { ...current.agentPricing, waiveFees: checked },
+                  }))
+                }
+              />
+            </div>
+            <p className="text-[11px] leading-5 text-subtle">
+              Airtime has no agent discount: the live provider bills airtime at face value, so any discount would come
+              out of your margin.
+            </p>
+          </SectionCard>
+        </div>
       </div>
 
       <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-line bg-raised px-4 py-3 text-[11px] leading-5 text-muted">

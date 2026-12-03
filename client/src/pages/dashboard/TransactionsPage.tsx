@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/Field';
 import { Pagination } from '@/components/ui/Pagination';
 import { ErrorState, Skeleton } from '@/components/ui/States';
 import { TransactionTable } from '@/components/dashboard/TransactionTable';
-import { usePurchases } from '@/hooks/usePurchases';
+import { useHistory } from '@/hooks/usePurchases';
 import { SERVICE_LABELS } from '@/lib/format';
 
 const statuses = [
@@ -19,7 +19,11 @@ const statuses = [
   { value: 'FAILED', label: 'Failed' },
   { value: 'REQUIRES_REVIEW', label: 'In review' },
   { value: 'REFUNDED', label: 'Refunded' },
+  { value: 'ABANDONED', label: 'Abandoned' },
 ];
+
+/** Value of the type filter that selects wallet fundings instead of a service. */
+const FUNDING_TYPE = 'FUNDING';
 
 function toIsoStart(date: string) {
   return date ? new Date(`${date}T00:00:00`).toISOString() : undefined;
@@ -37,10 +41,10 @@ export function TransactionsPage() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
 
-  const purchasesQuery = usePurchases({
+  const historyQuery = useHistory({
     page,
     limit: 20,
-    ...(service ? { service } : {}),
+    ...(service === FUNDING_TYPE ? { kind: FUNDING_TYPE } : service ? { service } : {}),
     ...(status ? { status } : {}),
     ...(search.trim() ? { search: search.trim() } : {}),
     ...(from ? { from: toIsoStart(from) } : {}),
@@ -67,7 +71,7 @@ export function TransactionsPage() {
       <PageHeader
         eyebrow="Activity"
         title="Transactions"
-        description="Search purchases, trace fulfilment statuses, and open a receipt for any order."
+        description="Purchases and wallet top-ups in one place. Trace any status and open a receipt."
         actions={
           <Link to="/dashboard/support" className={buttonStyles('outline', 'sm')}>
             Dispute a transaction
@@ -80,7 +84,7 @@ export function TransactionsPage() {
           <div className="grid gap-2 md:grid-cols-2 xl:grid-cols-[1.4fr_0.8fr_0.8fr_0.8fr_0.8fr_auto]">
             <Input
               aria-label="Search transactions"
-              placeholder="Search reference or recipient"
+              placeholder="Search reference, recipient or transfer ref"
               leading={<Search className="h-4 w-4" />}
               value={search}
               onChange={(event) => {
@@ -89,7 +93,7 @@ export function TransactionsPage() {
               }}
             />
             <select
-              aria-label="Filter by service"
+              aria-label="Filter by type"
               className="field py-2.5 text-sm"
               value={service}
               onChange={(event) => {
@@ -97,7 +101,8 @@ export function TransactionsPage() {
                 setPage(1);
               }}
             >
-              <option value="">All services</option>
+              <option value="">All activity</option>
+              <option value={FUNDING_TYPE}>Wallet funding</option>
               {Object.entries(SERVICE_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>
                   {label}
@@ -155,30 +160,30 @@ export function TransactionsPage() {
           </div>
         </div>
 
-        {purchasesQuery.isLoading && !purchasesQuery.data ? (
+        {historyQuery.isLoading && !historyQuery.data ? (
           <div className="space-y-3 p-5">
             {Array.from({ length: 6 }).map((_, index) => (
               <Skeleton key={index} className="h-14 w-full" />
             ))}
           </div>
-        ) : purchasesQuery.isError ? (
+        ) : historyQuery.isError ? (
           <ErrorState
             title="Transactions could not load"
             description="Try adjusting the filters or refreshing."
-            onRetry={() => void purchasesQuery.refetch()}
+            onRetry={() => void historyQuery.refetch()}
           />
         ) : (
           <>
             <TransactionTable
-              transactions={purchasesQuery.data?.transactions ?? []}
+              transactions={historyQuery.data?.items ?? []}
               emptyTitle={hasFilters ? 'No transactions match these filters' : 'No transactions yet'}
               emptyDescription={
                 hasFilters
                   ? 'Try a different date range, status, or search term.'
-                  : 'Buy airtime or data, pay a bill, and the receipt will appear here.'
+                  : 'Fund your wallet, buy airtime or data, or pay a bill, and it will appear here.'
               }
             />
-            <Pagination pagination={purchasesQuery.data?.pagination} onPageChange={setPage} />
+            <Pagination pagination={historyQuery.data?.pagination} onPageChange={setPage} />
           </>
         )}
       </Card>

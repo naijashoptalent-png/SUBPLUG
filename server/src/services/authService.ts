@@ -61,6 +61,7 @@ interface UserLike {
   referralCode: string;
   createdAt?: Date;
   lastLoginAt?: Date | null;
+  agent?: { status?: string } | null;
 }
 
 function publicUser(user: UserLike) {
@@ -75,6 +76,7 @@ function publicUser(user: UserLike) {
     phoneVerified: Boolean(user.phoneVerifiedAt),
     twoFactorEnabled: user.twoFactorEnabled,
     referralCode: user.referralCode,
+    agentStatus: user.agent?.status ?? 'NONE',
     createdAt: user.createdAt,
     lastLoginAt: user.lastLoginAt,
   };

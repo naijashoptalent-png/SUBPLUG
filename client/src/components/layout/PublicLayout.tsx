@@ -7,6 +7,7 @@ import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { useAuth } from '@/hooks/useAuth';
 import { usePublicSettings } from '@/hooks/usePublicSettings';
 import { cn } from '@/lib/utils';
+import { WhatsAppButton } from './WhatsAppButton';
 
 const navigation = [
   { to: '/services', label: 'Services' },
@@ -135,6 +136,7 @@ export function PublicLayout() {
       <main id="main" className="flex-1">
         <Outlet />
       </main>
+      <WhatsAppButton className="bottom-6" />
 
       <footer className="border-t border-line/80 bg-raised/80">
         <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">

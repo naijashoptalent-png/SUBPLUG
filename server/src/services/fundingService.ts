@@ -17,6 +17,9 @@ import { paginationMeta } from '../utils/pagination';
 import { formatNaira } from '../utils/money';
 import { FlutterwaveProvider } from '../providers/flutterwaveProvider';
 
+/** Manual bank transfers are confirmed by an administrator, never a gateway. */
+export const MANUAL_GATEWAY = 'manual';
+
 function gatewayForFunding(funding: { gateway: string }) {
   return getPaymentProvider(funding.gateway);
 }
@@ -540,6 +543,18 @@ export async function verifyFundingWithGateway(
   if (funding.status === 'SUCCESSFUL') {
     return { status: 'SUCCESSFUL' as const, reference, alreadyProcessed: true };
   }
+  // A manual bank transfer has no gateway to ask; only an administrator can
+  // confirm it. Report its current state instead of failing the lookup.
+  if (funding.gateway === MANUAL_GATEWAY) {
+    return {
+      status: funding.status,
+      reference,
+      message:
+        funding.status === 'PENDING'
+          ? 'Your transfer is awaiting confirmation. Your wallet is credited as soon as it is approved.'
+          : undefined,
+    };
+  }
   const provider = gatewayForFunding(funding);
   const verification = await provider.verify(reference);
   return confirmFunding(reference, verification, source);
@@ -670,6 +685,10 @@ export async function handlePaymentWebhook(
 export async function reconcilePendingFundings(limit = 25) {
   const pending = await WalletFunding.find({
     status: 'PENDING',
+    // Manual transfers wait for an administrator. Including them would fail
+    // every cycle and, once enough pile up, crowd gateway fundings out of
+    // the batch entirely.
+    gateway: { $ne: MANUAL_GATEWAY },
     createdAt: { $lte: new Date(Date.now() - 2 * 60 * 1000) },
   })
     .sort({ createdAt: 1 })

@@ -7,6 +7,7 @@ import {
   ClipboardCheck,
   RotateCw,
   ShieldAlert,
+  Undo2,
   XCircle,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -25,6 +26,7 @@ import {
   useAdminTransaction,
   useApproveTransaction,
   useCheckTransactionStatus,
+  useRefundTransaction,
   useRejectTransaction,
 } from '@/hooks/useAdmin';
 import { useAuth } from '@/hooks/useAuth';
@@ -39,6 +41,10 @@ export function AdminTransactionDetailPage() {
   const approve = useApproveTransaction();
   const reject = useRejectTransaction();
   const checkStatus = useCheckTransactionStatus();
+  const refund = useRefundTransaction();
+  const [refundOpen, setRefundOpen] = useState(false);
+  const [refundReason, setRefundReason] = useState('');
+  const [confirmNotDelivered, setConfirmNotDelivered] = useState(false);
   const [approveOpen, setApproveOpen] = useState(false);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -71,6 +77,42 @@ export function AdminTransactionDetailPage() {
 
   const canReview = isAdmin && transaction.status === 'REQUIRES_REVIEW';
   const canCheck = isAdmin && ['PENDING', 'PROCESSING'].includes(transaction.status);
+  // A held order that never reached the provider already has "Reject & refund".
+  const heldBeforeProvider = transaction.status === 'REQUIRES_REVIEW' && !transaction.sentToProvider;
+  const canRefund =
+    isAdmin &&
+    !transaction.refundedAt &&
+    transaction.status !== 'REFUNDED' &&
+    !heldBeforeProvider;
+  // The provider may still deliver (or already did): demand an explicit check.
+  const refundNeedsConfirmation =
+    transaction.status === 'SUCCESSFUL' ||
+    (Boolean(transaction.sentToProvider) && transaction.status !== 'FAILED' && transaction.status !== 'REVERSED');
+
+  const handleRefund = async () => {
+    setActionError(null);
+    if (refundReason.trim().length < 5) {
+      setActionError('Give a reason of at least 5 characters. The customer sees it in their history.');
+      return;
+    }
+    if (refundNeedsConfirmation && !confirmNotDelivered) {
+      setActionError('Tick the confirmation once you have checked with the provider.');
+      return;
+    }
+    try {
+      const updated = await refund.mutateAsync({
+        reference: transaction.reference,
+        reason: refundReason.trim(),
+        confirmNotDelivered: refundNeedsConfirmation ? confirmNotDelivered : undefined,
+      });
+      toast.success(`${formatNaira(updated.refundedAmountMinor ?? transaction.payableMinor)} returned to the customer's wallet`);
+      setRefundOpen(false);
+      setRefundReason('');
+      setConfirmNotDelivered(false);
+    } catch (err) {
+      setActionError(getErrorMessage(err));
+    }
+  };
   const history = [...transaction.statusHistory].sort((a, b) => new Date(a.at).getTime() - new Date(b.at).getTime());
 
   const handleApprove = async () => {
@@ -142,7 +184,21 @@ export function AdminTransactionDetailPage() {
                 Check provider
               </Button>
             ) : null}
-            {canReview ? (
+            {canRefund ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setActionError(null);
+                  setConfirmNotDelivered(false);
+                  setRefundOpen(true);
+                }}
+                leftIcon={<Undo2 className="h-3.5 w-3.5 text-danger" />}
+              >
+                Refund customer
+              </Button>
+            ) : null}
+            {canReview && heldBeforeProvider ? (
               <>
                 <Button
                   variant="outline"
@@ -345,6 +401,78 @@ export function AdminTransactionDetailPage() {
             value={reason}
             onChange={(event) => setReason(event.target.value)}
           />
+        </div>
+      </Dialog>
+
+      <Dialog
+        open={refundOpen}
+        onOpenChange={(open) => {
+          if (refund.isPending) return;
+          setRefundOpen(open);
+          if (!open) setActionError(null);
+        }}
+        title="Refund this customer?"
+        description={`Returns the amount charged for ${transaction.reference} to the customer's wallet. This cannot be undone and happens only once.`}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setRefundOpen(false)} disabled={refund.isPending}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              onClick={() => void handleRefund()}
+              isLoading={refund.isPending}
+              disabled={refundNeedsConfirmation && !confirmNotDelivered}
+            >
+              Refund {formatNaira(transaction.payableMinor)}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4 text-sm">
+          {actionError ? <Alert variant="danger">{actionError}</Alert> : null}
+          <div className="rounded-2xl border border-line bg-surface px-4 py-3">
+            <div className="flex justify-between gap-3">
+              <span className="text-muted">Amount to return</span>
+              <span className="font-semibold text-ink">{formatNaira(transaction.payableMinor)}</span>
+            </div>
+            <div className="mt-1 flex justify-between gap-3">
+              <span className="text-muted">Current status</span>
+              <StatusBadge status={transaction.status} />
+            </div>
+            <p className="mt-2 text-[11px] text-subtle">
+              The exact amount debited from the wallet is returned, taken from the ledger.
+            </p>
+          </div>
+          {transaction.status === 'SUCCESSFUL' ? (
+            <Alert variant="warning" title="This order is marked successful">
+              It will be recorded as <strong>reversed</strong>. Only refund if the customer did not receive the value.
+            </Alert>
+          ) : refundNeedsConfirmation ? (
+            <Alert variant="warning" title="This order reached the provider">
+              The provider may still deliver it. Check its status with the provider first, otherwise the customer could get
+              both the value and the refund.
+            </Alert>
+          ) : null}
+          <Textarea
+            label="Reason (shown in the customer's history)"
+            rows={3}
+            maxLength={300}
+            placeholder="e.g. Provider confirmed the airtime was not delivered."
+            value={refundReason}
+            onChange={(event) => setRefundReason(event.target.value)}
+          />
+          {refundNeedsConfirmation ? (
+            <label className="flex items-start gap-2.5 rounded-2xl border border-line p-3 text-xs text-ink">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 accent-current"
+                checked={confirmNotDelivered}
+                onChange={(event) => setConfirmNotDelivered(event.target.checked)}
+              />
+              I confirmed with the provider that this order was not delivered to the recipient.
+            </label>
+          ) : null}
         </div>
       </Dialog>
     </>

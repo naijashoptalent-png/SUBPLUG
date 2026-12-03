@@ -57,3 +57,15 @@ export function percentChange(current: number, previous: number) {
   if (previous === 0) return current === 0 ? 0 : 100;
   return ((current - previous) / previous) * 100;
 }
+
+/**
+ * wa.me link for a support number saved in any common Nigerian format
+ * (0803…, 803…, +234 803…, 234803…). Returns undefined when unset or invalid.
+ */
+export function whatsappLink(phone: string | null | undefined, message?: string) {
+  let digits = (phone ?? '').replace(/\D/g, '');
+  if (digits.length === 11 && digits.startsWith('0')) digits = `234${digits.slice(1)}`;
+  else if (digits.length === 10 && /^[789]/.test(digits)) digits = `234${digits}`;
+  if (digits.length < 10 || digits.length > 15) return undefined;
+  return `https://wa.me/${digits}${message ? `?text=${encodeURIComponent(message)}` : ''}`;
+}

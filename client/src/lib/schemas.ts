@@ -141,6 +141,30 @@ export const supportTicketSchema = z.object({
 });
 export type SupportTicketForm = z.infer<typeof supportTicketSchema>;
 
+export const AGENT_VOLUME_OPTIONS = [
+  { value: 'UNDER_50K', label: 'Under ₦50,000 a month' },
+  { value: '50K_TO_200K', label: '₦50,000 – ₦200,000 a month' },
+  { value: '200K_TO_1M', label: '₦200,000 – ₦1,000,000 a month' },
+  { value: 'OVER_1M', label: 'Over ₦1,000,000 a month' },
+] as const;
+
+export const agentApplicationSchema = z.object({
+  businessName: z.string().trim().min(2, 'Enter your business or trading name').max(100),
+  businessPhone: z
+    .string()
+    .trim()
+    .max(20)
+    .regex(/^(\+?[0-9\s()-]{10,20})?$/, 'Enter a valid phone number')
+    .optional(),
+  location: z.string().trim().min(2, 'Enter your city and state').max(100),
+  expectedMonthlyVolume: z.enum(['UNDER_50K', '50K_TO_200K', '200K_TO_1M', 'OVER_1M'], {
+    errorMap: () => ({ message: 'Choose your expected monthly sales' }),
+  }),
+  note: z.string().trim().max(500, 'Keep this under 500 characters').optional(),
+  acceptTerms: z.boolean().refine((value) => value, { message: 'Accept the agent terms to continue' }),
+});
+export type AgentApplicationForm = z.infer<typeof agentApplicationSchema>;
+
 export const contactSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter your name').max(100),
   email: emailSchema,

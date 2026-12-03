@@ -9,6 +9,7 @@ import type {
   AdminUserDetail,
   AuditLog,
   Funding,
+  HistoryItem,
   Pagination,
   ProviderInfo,
   ProviderRouteSwitchResult,
@@ -85,6 +86,20 @@ export function useAdminTransactions(params: AdminTableParams) {
   });
 }
 
+/** Purchases and wallet fundings across customers, newest first. */
+export function useAdminHistory(params: AdminTableParams & { kind?: 'PURCHASE' | 'FUNDING' }) {
+  return useQuery({
+    // Nested under 'admin', 'transactions' so review actions refresh it too.
+    queryKey: [...queryKeys.adminTransactions(params), 'history'] as const,
+    queryFn: () =>
+      getData<{ items: HistoryItem[]; pagination: Pagination }>(
+        '/admin/history',
+        compact({ ...params, limit: params.limit ?? 20 })
+      ),
+    placeholderData: keepPreviousData,
+  });
+}
+
 export function useAdminTransaction(reference: string | undefined) {
   return useQuery({
     queryKey: queryKeys.adminTransaction(reference ?? ''),
@@ -102,6 +117,10 @@ export function useAdminFundings(params: AdminTableParams) {
         compact({ ...params, limit: params.limit ?? 20 })
       ),
     placeholderData: keepPreviousData,
+    // Customers submit manual transfers at any time; keep the queue current
+    // without the admin having to leave and reopen the page.
+    refetchInterval: 15_000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -255,6 +274,23 @@ export function useCheckTransactionStatus() {
   });
 }
 
+export function useRefundTransaction() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { reference: string; reason: string; confirmNotDelivered?: boolean }) =>
+      postData<Transaction>(`/admin/transactions/${input.reference}/refund`, {
+        reason: input.reason,
+        ...(input.confirmNotDelivered ? { confirmNotDelivered: true } : {}),
+      }),
+    onSuccess: (data, input) => {
+      queryClient.setQueryData(queryKeys.adminTransaction(input.reference), data);
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'transactions'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] });
+    },
+  });
+}
+
 export function useRecheckFunding() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -273,6 +309,8 @@ export function useApproveManualFunding() {
       postData(`/admin/fundings/${reference}/approve-manual`),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ['admin', 'fundings'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'transactions'] });
+      void queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
       void queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] });
       void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
     },

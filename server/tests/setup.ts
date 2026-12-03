@@ -1,5 +1,9 @@
 import { afterAll, afterEach, beforeAll } from 'vitest';
 import {
+  Announcement,
+  BulkOrder,
+  Coupon,
+  CouponRedemption,
   AuditLog,
   LedgerEntry,
   Notification,
@@ -23,6 +27,10 @@ if (!process.env.MONGODB_URI?.includes('_test')) {
 
 async function cleanup() {
   await Promise.all([
+    Announcement.deleteMany({}),
+    BulkOrder.deleteMany({}),
+    Coupon.deleteMany({}),
+    CouponRedemption.deleteMany({}),
     Notification.deleteMany({}),
     Session.deleteMany({}),
     SupportTicket.deleteMany({}),

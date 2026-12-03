@@ -346,6 +346,9 @@ export function AdminUserDetailPage() {
                 <Link to={`/admin/fundings?userId=${data.user.id}`} className={buttonStyles('outline', 'sm')}>
                   Fundings
                 </Link>
+                <Link to={`/admin/referrals?referrerId=${data.user.id}`} className={buttonStyles('outline', 'sm')}>
+                  Referrals
+                </Link>
               </div>
             </div>
           </Card>

@@ -9,6 +9,7 @@ import { AppError } from '../utils/AppError';
 import { sendContactMessage } from '../services/emailService';
 import { writeAudit } from '../services/auditService';
 import { sanitiseCustomerCopy } from '../utils/customerCopy';
+import { resolvePricing } from '../services/agentService';
 
 export const listServices = asyncHandler(async (_req: Request, res: Response) => {
   const services = await catalogueService.listServices();
@@ -21,14 +22,24 @@ export const getNetworks = asyncHandler(async (_req: Request, res: Response) => 
   res.json({ data: await catalogueService.getNetworks() });
 });
 
+/**
+ * Prices for whoever is asking. Per-user prices must never be stored by a
+ * shared cache, so any identified response is marked private.
+ */
+async function callerPricing(req: Request, res: Response) {
+  if (req.user) res.setHeader('Cache-Control', 'private, no-store');
+  return resolvePricing(req.user?.id);
+}
+
 export const getDataPlans = asyncHandler(async (req: Request, res: Response) => {
   const network = typeof req.query.network === 'string' ? req.query.network : undefined;
-  res.json({ data: await catalogueService.listDataPlans(network) });
+  res.json({ data: await catalogueService.listDataPlans(network, await callerPricing(req, res)) });
 });
 
-export const getElectricityProviders = asyncHandler(async (_req: Request, res: Response) => {
-  const pricing = await getSetting('pricing');
-  res.json({ data: { providers: await catalogueService.listElectricityProviders(), feeMinor: pricing.electricityFeeMinor } });
+export const getElectricityProviders = asyncHandler(async (req: Request, res: Response) => {
+  const [pricing, tier] = await Promise.all([getSetting('pricing'), callerPricing(req, res)]);
+  const feeMinor = tier.tier === 'AGENT' && tier.waiveFees ? 0 : pricing.electricityFeeMinor;
+  res.json({ data: { providers: await catalogueService.listElectricityProviders(), feeMinor } });
 });
 
 export const getCableProviders = asyncHandler(async (_req: Request, res: Response) => {
@@ -38,13 +49,13 @@ export const getCableProviders = asyncHandler(async (_req: Request, res: Respons
 export const getCablePackages = asyncHandler(async (req: Request, res: Response) => {
   const network = String(req.query.network ?? '');
   if (!network) throw AppError.badRequest('network query parameter is required');
-  res.json({ data: await catalogueService.listCablePackages(network) });
+  res.json({ data: await catalogueService.listCablePackages(network, await callerPricing(req, res)) });
 });
 
 export const quoteAirtime = asyncHandler(async (req: Request, res: Response) => {
   const network = String(req.query.network ?? '');
   const amountMinor = Number(req.query.amountMinor ?? 0);
-  const quote = await catalogueService.quoteAirtime(network, amountMinor);
+  const quote = await catalogueService.quoteAirtime(network, amountMinor, await callerPricing(req, res));
   res.json({ data: quote });
 });
 

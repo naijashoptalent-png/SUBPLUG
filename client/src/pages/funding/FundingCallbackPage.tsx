@@ -80,6 +80,10 @@ export function FundingCallbackPage() {
             />
           </Card>
         ) : (
+          (() => {
+          // A manual bank transfer is confirmed by our team, not a gateway.
+          const awaitingApproval = funding.gateway === 'manual' && funding.status === 'PENDING';
+          return (
           <Card className="overflow-hidden">
             <div className="px-5 py-8 text-center sm:px-8">
               {funding.status === 'SUCCESSFUL' ? (
@@ -103,7 +107,9 @@ export function FundingCallbackPage() {
                     ? 'Payment failed'
                     : funding.status === 'REQUIRES_REVIEW'
                       ? 'Payment under review'
-                      : 'Payment pending'}
+                      : awaitingApproval
+                        ? 'Transfer awaiting confirmation'
+                        : 'Payment pending'}
               </h1>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">
                 {funding.status === 'SUCCESSFUL'
@@ -112,7 +118,9 @@ export function FundingCallbackPage() {
                     ? 'The gateway did not confirm this payment. No wallet credit was made.'
                     : funding.status === 'REQUIRES_REVIEW'
                       ? 'The result needs a manual check before any credit is made. Support can see the funding reference.'
-                      : 'We have not received a verified result yet. This can take a moment. Use the check button below.'}
+                      : awaitingApproval
+                        ? 'We received your transfer details. Your wallet is credited as soon as our team confirms the payment.'
+                        : 'We have not received a verified result yet. This can take a moment. Use the check button below.'}
               </p>
 
               <p className="mt-5 font-display text-3xl font-semibold tracking-tight">
@@ -138,7 +146,7 @@ export function FundingCallbackPage() {
                   </span>
                 </div>
                 <div className="mt-2 flex items-center justify-between gap-3">
-                  <span className="text-xs text-muted">Gateway</span>
+                  <span className="text-xs text-muted">{funding.gateway === 'manual' ? 'Method' : 'Gateway'}</span>
                   <span className="text-[11px] font-medium">{formatPaymentGateway(funding.gateway)}</span>
                 </div>
                 {funding.failureReason ? (
@@ -150,7 +158,15 @@ export function FundingCallbackPage() {
               </div>
 
               <div className="mx-auto mt-6 flex max-w-md flex-col gap-2 sm:flex-row">
-                {funding.status === 'PENDING' || funding.status === 'REQUIRES_REVIEW' ? (
+                {awaitingApproval ? (
+                  <Link
+                    to="/dashboard/transactions"
+                    className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950"
+                  >
+                    Transaction history
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </Link>
+                ) : funding.status === 'PENDING' || funding.status === 'REQUIRES_REVIEW' ? (
                   <Button
                     className="flex-1"
                     onClick={() => void handleVerify()}
@@ -183,6 +199,8 @@ export function FundingCallbackPage() {
               </p>
             </div>
           </Card>
+          );
+          })()
         )}
       </main>
     </div>

@@ -7,6 +7,8 @@ import supportRoutes from './supportRoutes';
 import notificationRoutes from './notificationRoutes';
 import referralRoutes from './referralRoutes';
 import adminRoutes from './adminRoutes';
+import agentRoutes from './agentRoutes';
+import announcementRoutes from './announcementRoutes';
 import webhookRoutes from './webhookRoutes';
 
 const router = Router();
@@ -28,6 +30,8 @@ router.use('/purchases', purchaseRoutes);
 router.use('/support', supportRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/referrals', referralRoutes);
+router.use('/agent', agentRoutes);
+router.use('/announcements', announcementRoutes);
 router.use('/admin', adminRoutes);
 router.use('/webhooks', webhookRoutes);
 

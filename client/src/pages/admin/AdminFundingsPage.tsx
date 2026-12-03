@@ -13,7 +13,7 @@ import { Pagination } from '@/components/ui/Pagination';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
 import { useAdminFundings, useApproveManualFunding, useRecheckFunding } from '@/hooks/useAdmin';
 import { useAuth } from '@/hooks/useAuth';
-import { formatDateTime, formatNaira, formatRelative } from '@/lib/format';
+import { formatDateTime, formatNaira, formatPaymentGateway, formatRelative } from '@/lib/format';
 import { getErrorMessage } from '@/lib/errors';
 import type { Funding, FundingStatus } from '@/types';
 
@@ -29,7 +29,7 @@ export function AdminFundingsPage() {
   const { isAdmin } = useAuth();
   const [searchParams] = useSearchParams();
   const [page, setPage] = useState(1);
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(searchParams.get('search') ?? '');
   const [status, setStatus] = useState(searchParams.get('status') ?? '');
   const [userId, setUserId] = useState(searchParams.get('userId') ?? '');
   const [selected, setSelected] = useState<Funding | null>(null);
@@ -82,7 +82,7 @@ export function AdminFundingsPage() {
       <PageHeader
         eyebrow="Operations"
         title="Wallet fundings"
-        description="Every gateway funding attempt, including uncredited and review cases. Rechecking asks the gateway for the authoritative status; it never marks an unverified payment as successful."
+        description="Every funding attempt (gateway payments and manual bank transfers), including uncredited and review cases. This list refreshes on its own. Rechecking asks the gateway for the authoritative status; it never marks an unverified payment as successful."
       />
 
       <Card className="mt-6 overflow-hidden">
@@ -197,7 +197,7 @@ export function AdminFundingsPage() {
                           {funding.isSandbox ? <Badge tone="warning">Sandbox</Badge> : null}
                         </div>
                       </td>
-                      <td className="text-xs capitalize text-muted">{funding.gateway}</td>
+                      <td className="text-xs text-muted">{formatPaymentGateway(funding.gateway)}</td>
                       <td className="whitespace-nowrap text-xs text-muted">
                         {funding.createdAt ? formatRelative(funding.createdAt) : '—'}
                       </td>
@@ -296,7 +296,7 @@ export function AdminFundingsPage() {
                 { label: 'Reference', value: <span className="font-mono text-xs">{selected.reference}</span> },
                 { label: 'Amount', value: formatNaira(selected.amountMinor), mono: false },
                 { label: 'Status', value: <StatusBadge status={selected.status} /> },
-                { label: 'Gateway', value: selected.gateway },
+                { label: 'Gateway', value: formatPaymentGateway(selected.gateway) },
                 { label: 'Gateway reference', value: <span className="font-mono text-xs">{selected.gatewayReference ?? '—'}</span> },
                 ...(selected.gateway === 'manual'
                   ? [

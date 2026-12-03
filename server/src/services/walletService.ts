@@ -8,6 +8,7 @@ import { runInTransaction } from '../utils/transactionRunner';
 import { LedgerType } from '../config/constants';
 import { logger } from '../config/logger';
 import { paginationMeta } from '../utils/pagination';
+import { releaseCouponForTransaction } from './couponService';
 
 interface LedgerInput {
   userId: string;
@@ -214,31 +215,74 @@ export async function debitWallet(input: LedgerInput) {
   return postLedger(input, 'DEBIT');
 }
 
-export async function refundTransaction(transactionId: string, reason: string): Promise<void> {
+/**
+ * Returns a purchase's wallet debit to the customer, exactly once.
+ *
+ * The refund amount is taken from the ledger debit, never from the order
+ * total, so a refund can only ever give back money that actually left the
+ * wallet. An order that failed before it was charged is settled with a zero
+ * refund instead, so the retry job stops picking it up.
+ *
+ * FAILED orders become REFUNDED. REVERSED orders (a confirmed success that
+ * was later found undelivered) keep their status and record the refund.
+ */
+export async function refundTransaction(
+  transactionId: string,
+  reason: string,
+  options: { actorId?: string } = {}
+): Promise<{ refundedMinor: number; alreadyRefunded: boolean }> {
   const transaction = await Transaction.findById(transactionId);
   if (!transaction) throw AppError.notFound('Transaction not found');
-  if (transaction.refundedAt) return; // refund already recorded — idempotent no-op
-  if (transaction.status !== 'FAILED') {
-    throw AppError.conflict('Only confirmed failed transactions can be refunded', 'REFUND_NOT_ALLOWED');
+  if (transaction.refundedAt) {
+    return { refundedMinor: transaction.refundedAmountMinor ?? 0, alreadyRefunded: true };
+  }
+  if (transaction.status !== 'FAILED' && transaction.status !== 'REVERSED') {
+    throw AppError.conflict('Only failed or reversed transactions can be refunded', 'REFUND_NOT_ALLOWED');
+  }
+
+  const debit = await LedgerEntry.findOne({ transactionId: transaction._id, type: 'PURCHASE_DEBIT' }).lean();
+  const now = new Date();
+  if (!debit) {
+    await Transaction.updateOne(
+      { _id: transaction._id, refundedAt: null },
+      {
+        $set: { refundedAt: now, refundedAmountMinor: 0 },
+        $push: {
+          statusHistory: {
+            status: transaction.status,
+            at: now,
+            reason: 'No wallet debit was recorded for this order, so there is nothing to refund',
+            actorId: options.actorId ?? null,
+          },
+        },
+      }
+    );
+    logger.warn({ reference: transaction.reference }, 'Refund skipped: transaction has no wallet debit');
+    return { refundedMinor: 0, alreadyRefunded: false };
   }
 
   await creditWallet({
     userId: String(transaction.userId),
-    amountMinor: transaction.payableMinor,
+    amountMinor: debit.amountMinor,
     type: 'REFUND',
     idempotencyKey: `refund:${String(transaction._id)}`,
     description: `Refund for ${transaction.reference}`,
     transactionId: String(transaction._id),
+    createdBy: options.actorId,
     metadata: { reason },
   });
 
+  const nextStatus = transaction.status === 'FAILED' ? 'REFUNDED' : transaction.status;
   await Transaction.updateOne(
     { _id: transaction._id, refundedAt: null },
     {
-      $set: { refundedAt: new Date(), refundedAmountMinor: transaction.payableMinor, status: 'REFUNDED' },
-      $push: { statusHistory: { status: 'REFUNDED', at: new Date(), reason } },
+      $set: { refundedAt: now, refundedAmountMinor: debit.amountMinor, status: nextStatus },
+      $push: { statusHistory: { status: nextStatus, at: now, reason, actorId: options.actorId ?? null } },
     }
   );
+  // A refunded order should not cost the customer their coupon use.
+  await releaseCouponForTransaction(String(transaction._id), 'Order refunded');
+  return { refundedMinor: debit.amountMinor, alreadyRefunded: false };
 }
 
 /**

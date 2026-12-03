@@ -24,7 +24,8 @@ import { cableFormSchema, type CableForm } from '@/lib/schemas';
 import { formatNaira } from '@/lib/format';
 import { getErrorMessage } from '@/lib/errors';
 import { newIdempotencyKey } from '@/lib/utils';
-import type { Transaction } from '@/types';
+import { CouponField } from '@/components/purchase/CouponField';
+import type { CouponPreview, Transaction } from '@/types';
 
 export function PayCablePage() {
   const [error, setError] = useState<string | null>(null);
@@ -32,6 +33,7 @@ export function PayCablePage() {
   const [validation, setValidation] = useState<MeterValidation | null>(null);
   const [receipt, setReceipt] = useState<Transaction | null>(null);
   const idempotencyKey = useRef(newIdempotencyKey('cable'));
+  const [coupon, setCoupon] = useState<CouponPreview | null>(null);
 
   const servicesQuery = useServices();
   const providersQuery = useCableProviders();
@@ -59,7 +61,7 @@ export function PayCablePage() {
 
   useEffect(() => {
     idempotencyKey.current = newIdempotencyKey('cable');
-  }, [cableProvider, smartcardNumber, providerPlanId]);
+  }, [cableProvider, smartcardNumber, providerPlanId, coupon?.code]);
 
   const verify = async () => {
     setValidationError(null);
@@ -97,7 +99,9 @@ export function PayCablePage() {
         smartcardNumber: values.smartcardNumber,
         providerPlanId: values.providerPlanId,
         idempotencyKey: idempotencyKey.current,
+        couponCode: coupon?.code,
       });
+      setCoupon(null);
       setReceipt(transaction);
       toast.success(transaction.duplicate ? 'This subscription was already processed' : 'Cable subscription submitted');
       setValidation(null);
@@ -277,8 +281,13 @@ export function PayCablePage() {
                           <p className="truncate text-sm font-semibold">{pkg.name}</p>
                           <p className="mt-0.5 text-[11px] text-muted">{pkg.validity ?? 'Provider-defined duration'}</p>
                         </div>
-                        <p className="shrink-0 text-sm font-semibold text-brand-800 dark:text-brand-200">
+                        <p className="shrink-0 text-right text-sm font-semibold text-brand-800 dark:text-brand-200">
                           {formatNaira(pkg.priceMinor)}
+                          {pkg.standardPriceMinor && pkg.standardPriceMinor > pkg.priceMinor ? (
+                            <s className="block text-[10px] font-medium text-subtle" title="Standard price">
+                              {formatNaira(pkg.standardPriceMinor)}
+                            </s>
+                          ) : null}
                         </p>
                       </button>
                     );
@@ -290,6 +299,8 @@ export function PayCablePage() {
               ) : null}
             </div>
 
+            <CouponField service="CABLE" orderMinor={selectedPackage?.priceMinor ?? 0} value={coupon} onChange={setCoupon} />
+
             <div className="rounded-2xl border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-muted">Package price</span>
@@ -297,10 +308,16 @@ export function PayCablePage() {
                   {selectedPackage ? formatNaira(selectedPackage.priceMinor) : '—'}
                 </span>
               </div>
+              {coupon ? (
+                <div className="mt-2 flex items-center justify-between gap-3 text-sm">
+                  <span className="text-muted">Coupon {coupon.code}</span>
+                  <span className="font-semibold text-success">− {formatNaira(coupon.discountMinor)}</span>
+                </div>
+              ) : null}
               <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2">
                 <span className="text-sm font-medium">Total to pay</span>
                 <span className="text-lg font-semibold text-brand-800 dark:text-brand-200">
-                  {selectedPackage ? formatNaira(selectedPackage.priceMinor) : '—'}
+                  {selectedPackage ? formatNaira(coupon ? coupon.payableMinor : selectedPackage.priceMinor) : '—'}
                 </span>
               </div>
             </div>

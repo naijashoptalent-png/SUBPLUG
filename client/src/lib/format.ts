@@ -121,6 +121,7 @@ export const PAYMENT_GATEWAY_LABELS: Record<string, string> = {
   mock: 'Sandbox gateway',
   paystack: 'Paystack',
   flutterwave: 'Flutterwave',
+  manual: 'Bank transfer',
 };
 
 export function formatPaymentGateway(key: string | null | undefined) {

@@ -10,12 +10,7 @@ import { useCreateManualFunding, useManualFundingSettings } from '@/hooks/useWal
 import { usePublicSettings } from '@/hooks/usePublicSettings';
 import { getErrorMessage } from '@/lib/errors';
 import { formatNaira, parseNairaToMinor } from '@/lib/format';
-import { newIdempotencyKey } from '@/lib/utils';
-
-function whatsappUrl(phone: string, message: string) {
-  const digits = phone.replace(/\D/g, '');
-  return digits ? `https://wa.me/${digits}?text=${encodeURIComponent(message)}` : undefined;
-}
+import { newIdempotencyKey, whatsappLink } from '@/lib/utils';
 
 export function ManualFundingCard({
   embedded = false,
@@ -78,7 +73,7 @@ export function ManualFundingCard({
   const contactMessage = requestReference
     ? `I made a manual wallet transfer. Request reference: ${requestReference}. Transfer reference: ${transferReference}. Amount: ${amount} NGN.`
     : 'I need help with a manual wallet transfer.';
-  const whatsapp = whatsappUrl(settings.support.whatsapp, contactMessage);
+  const whatsapp = whatsappLink(settings.support.whatsapp, contactMessage);
 
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();

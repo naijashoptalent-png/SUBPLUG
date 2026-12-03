@@ -76,8 +76,10 @@ export function useFunding(reference: string | undefined) {
     queryFn: () => getData<Funding>(`/wallet/funding/${reference}`),
     enabled: Boolean(reference),
     refetchInterval: (query) => {
-      const status = query.state.data?.status;
-      return status === 'PENDING' ? 4000 : false;
+      const funding = query.state.data;
+      if (funding?.status !== 'PENDING') return false;
+      // A manual transfer waits for a person, not a gateway; poll gently.
+      return funding.gateway === 'manual' ? 30_000 : 4000;
     },
   });
 }
@@ -96,6 +98,7 @@ export function useInitializeFunding() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
       void queryClient.invalidateQueries({ queryKey: ['wallet', 'fundings'] });
+      void queryClient.invalidateQueries({ queryKey: ['purchases', 'history'] });
     },
   });
 }
@@ -123,6 +126,7 @@ export function useCreateManualFunding() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
       void queryClient.invalidateQueries({ queryKey: ['wallet', 'fundings'] });
+      void queryClient.invalidateQueries({ queryKey: ['purchases', 'history'] });
     },
   });
 }
@@ -138,6 +142,7 @@ export function useVerifyFunding() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.funding(reference) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
       void queryClient.invalidateQueries({ queryKey: ['wallet', 'fundings'] });
+      void queryClient.invalidateQueries({ queryKey: ['purchases', 'history'] });
     },
   });
 }
@@ -154,6 +159,7 @@ export function useSimulateFunding() {
       void queryClient.invalidateQueries({ queryKey: queryKeys.funding(input.reference) });
       void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
       void queryClient.invalidateQueries({ queryKey: ['wallet', 'fundings'] });
+      void queryClient.invalidateQueries({ queryKey: ['purchases', 'history'] });
     },
   });
 }

@@ -1,5 +1,5 @@
 import { Schema, model, Document, Types } from 'mongoose';
-import { ROLES, Role } from '../config/constants';
+import { AGENT_STATUSES, AGENT_VOLUME_BANDS, AgentStatus, AgentVolumeBand, ROLES, Role } from '../config/constants';
 
 export type UserStatus = 'ACTIVE' | 'SUSPENDED' | 'CLOSED';
 
@@ -34,6 +34,19 @@ export interface IUser extends Document {
     orderReference?: string;
     providerReference?: string;
     createdAt?: Date;
+  } | null;
+  agent?: {
+    status: AgentStatus;
+    businessName?: string;
+    businessPhone?: string;
+    location?: string;
+    expectedMonthlyVolume?: AgentVolumeBand;
+    note?: string;
+    appliedAt?: Date;
+    reviewedAt?: Date;
+    reviewedBy?: Types.ObjectId;
+    approvedAt?: Date;
+    decisionReason?: string;
   } | null;
   createdAt: Date;
   updatedAt: Date;
@@ -79,11 +92,32 @@ const userSchema = new Schema<IUser>(
       ),
       default: undefined,
     },
+    // Reseller agent tier. Absent on most accounts, which means NONE.
+    agent: {
+      type: new Schema(
+        {
+          status: { type: String, enum: AGENT_STATUSES, required: true },
+          businessName: { type: String, trim: true, maxlength: 100 },
+          businessPhone: { type: String, trim: true, maxlength: 20 },
+          location: { type: String, trim: true, maxlength: 100 },
+          expectedMonthlyVolume: { type: String, enum: AGENT_VOLUME_BANDS },
+          note: { type: String, trim: true, maxlength: 500 },
+          appliedAt: { type: Date },
+          reviewedAt: { type: Date },
+          reviewedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+          approvedAt: { type: Date },
+          decisionReason: { type: String, trim: true, maxlength: 300 },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
   },
   { timestamps: true }
 );
 
 userSchema.index({ status: 1, createdAt: -1 });
+userSchema.index({ 'agent.status': 1, 'agent.appliedAt': -1 }, { sparse: true });
 userSchema.index({ fullName: 'text', email: 'text', phone: 'text' });
 
 userSchema.set('toJSON', {

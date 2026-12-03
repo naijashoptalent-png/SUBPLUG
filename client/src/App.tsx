@@ -36,6 +36,8 @@ const PayCablePage = lazy(() => import('@/pages/dashboard/PayCablePage').then((m
 const TransactionsPage = lazy(() => import('@/pages/dashboard/TransactionsPage').then((m) => ({ default: m.TransactionsPage })));
 const TransactionDetailPage = lazy(() => import('@/pages/dashboard/TransactionDetailPage').then((m) => ({ default: m.TransactionDetailPage })));
 const ReferralsPage = lazy(() => import('@/pages/dashboard/ReferralsPage').then((m) => ({ default: m.ReferralsPage })));
+const BulkPurchasePage = lazy(() => import('@/pages/dashboard/BulkPurchasePage').then((m) => ({ default: m.BulkPurchasePage })));
+const AgentPage = lazy(() => import('@/pages/dashboard/AgentPage').then((m) => ({ default: m.AgentPage })));
 const SupportPage = lazy(() => import('@/pages/dashboard/SupportPage').then((m) => ({ default: m.SupportPage })));
 const SupportTicketPage = lazy(() => import('@/pages/dashboard/SupportTicketPage').then((m) => ({ default: m.SupportTicketPage })));
 const NotificationsPage = lazy(() => import('@/pages/dashboard/NotificationsPage').then((m) => ({ default: m.NotificationsPage })));
@@ -47,6 +49,12 @@ const AdminUserDetailPage = lazy(() => import('@/pages/admin/AdminUserDetailPage
 const AdminTransactionsPage = lazy(() => import('@/pages/admin/AdminTransactionsPage').then((m) => ({ default: m.AdminTransactionsPage })));
 const AdminTransactionDetailPage = lazy(() => import('@/pages/admin/AdminTransactionDetailPage').then((m) => ({ default: m.AdminTransactionDetailPage })));
 const AdminFundingsPage = lazy(() => import('@/pages/admin/AdminFundingsPage').then((m) => ({ default: m.AdminFundingsPage })));
+const AdminAgentsPage = lazy(() => import('@/pages/admin/AdminAgentsPage').then((m) => ({ default: m.AdminAgentsPage })));
+const AdminCouponsPage = lazy(() => import('@/pages/admin/AdminCouponsPage').then((m) => ({ default: m.AdminCouponsPage })));
+const AdminReferralsPage = lazy(() => import('@/pages/admin/AdminReferralsPage').then((m) => ({ default: m.AdminReferralsPage })));
+const AdminAnnouncementsPage = lazy(() =>
+  import('@/pages/admin/AdminAnnouncementsPage').then((m) => ({ default: m.AdminAnnouncementsPage }))
+);
 const AdminPlansPage = lazy(() => import('@/pages/admin/AdminPlansPage').then((m) => ({ default: m.AdminPlansPage })));
 const AdminProvidersPage = lazy(() => import('@/pages/admin/AdminProvidersPage').then((m) => ({ default: m.AdminProvidersPage })));
 const AdminReconciliationPage = lazy(() => import('@/pages/admin/AdminReconciliationPage').then((m) => ({ default: m.AdminReconciliationPage })));
@@ -108,9 +116,11 @@ export default function App() {
             <Route path="/dashboard/data" element={<BuyDataPage />} />
             <Route path="/dashboard/electricity" element={<PayElectricityPage />} />
             <Route path="/dashboard/cable" element={<PayCablePage />} />
+            <Route path="/dashboard/bulk" element={<BulkPurchasePage />} />
             <Route path="/dashboard/transactions" element={<TransactionsPage />} />
             <Route path="/dashboard/transactions/:reference" element={<TransactionDetailPage />} />
             <Route path="/dashboard/referrals" element={<ReferralsPage />} />
+            <Route path="/dashboard/agent" element={<AgentPage />} />
             <Route path="/dashboard/support" element={<SupportPage />} />
             <Route path="/dashboard/support/:id" element={<SupportTicketPage />} />
             <Route path="/dashboard/notifications" element={<NotificationsPage />} />
@@ -126,6 +136,8 @@ export default function App() {
             <Route path="/admin/transactions" element={<AdminTransactionsPage />} />
             <Route path="/admin/transactions/:reference" element={<AdminTransactionDetailPage />} />
             <Route path="/admin/fundings" element={<AdminFundingsPage />} />
+            <Route path="/admin/agents" element={<AdminAgentsPage />} />
+            <Route path="/admin/referrals" element={<AdminReferralsPage />} />
             <Route path="/admin/plans" element={<AdminPlansPage />} />
             <Route path="/admin/providers" element={<AdminProvidersPage />} />
             <Route path="/admin/reconciliation" element={<AdminReconciliationPage />} />
@@ -133,6 +145,8 @@ export default function App() {
             <Route path="/admin/support/:id" element={<AdminSupportTicketPage />} />
             <Route element={<ProtectedRoute roles={['ADMIN']} />}>
               <Route path="/admin/audit" element={<AdminAuditPage />} />
+              <Route path="/admin/announcements" element={<AdminAnnouncementsPage />} />
+              <Route path="/admin/coupons" element={<AdminCouponsPage />} />
               <Route path="/admin/settings" element={<AdminSettingsPage />} />
             </Route>
           </Route>

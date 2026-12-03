@@ -502,6 +502,11 @@ All purchase routes require authentication, a verified email, and CSRF on `POST`
 | --- | --- | --- |
 | `GET` | `/purchases` | Paginated transaction list |
 | `GET` | `/purchases/summary` | Dashboard summary |
+| `POST` | `/purchases/coupons/check` | `{ code, service, amountMinor }`: preview a coupon's discount at checkout. Nothing is reserved; the coupon is re-checked when the order is placed |
+| `POST` | `/purchases/bulk` | `Idempotency-Key` required. `{ service: AIRTIME \| DATA, network, providerPlanId? , amountMinor?, phones[] }` (up to 100, duplicates removed). Rejected up front if any number is invalid or the wallet cannot cover the total. Each number becomes its own purchase; processing runs in the background and resumes after a restart without double-charging |
+| `GET` | `/purchases/bulk` | The caller's bulk orders |
+| `GET` | `/purchases/bulk/:reference` | Live progress: per-number outcome (`WAITING`, `IN_PROGRESS`, `SUCCESSFUL`, `FAILED`), transaction references, and the amount charged after refunds |
+| `GET` | `/purchases/history` | Purchases and wallet fundings (gateway, virtual-account and manual transfers) in one feed, newest first. Accepts `page`, `limit`, `kind` (`PURCHASE` or `FUNDING`), `service`, `status`, `search`, `from` and `to`. Each item carries `kind`. |
 | `GET` | `/purchases/:reference` | Own transaction detail |
 | `POST` | `/purchases/airtime` | Buy airtime |
 | `POST` | `/purchases/data` | Buy a data bundle |
@@ -643,6 +648,27 @@ Referral rewards are granted only after the referred customer completes a qualif
 
 ---
 
+`GET /announcements/active` (signed in) returns up to three live banners for the caller's audience.
+
+## 7a. Reseller agents
+
+An agent is a customer whose agent tier an administrator has approved. It is not a separate login role, so every customer-scoped permission still applies. Approved agents are charged agent prices automatically on every purchase:
+
+- **Data and cable:** `agentPricing.dataDiscountPercent` / `cableDiscountPercent` off the selling price, never below provider cost.
+- **Fees:** when `agentPricing.waiveFees` is on, the airtime service fee, electricity fee and cable fee are not charged.
+- **Airtime:** no agent discount, because the live provider bills airtime at face value.
+
+The catalogue endpoints (`/services/data-plans`, `/services/cable-packages`, `/services/electricity-providers`, `/services/airtime-quote`) return the signed-in caller's own prices. For an agent, `priceMinor` is the agent price and `standardPriceMinor` the customer price. These responses are sent with `Cache-Control: private, no-store`. Each agent purchase records `metadata.pricingTier` and `metadata.agentSavingsMinor`.
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/agent` | Caller's agent `status`, `application`, and the current `benefits` |
+| `POST` | `/agent/apply` | `{ businessName, businessPhone?, location, expectedMonthlyVolume, note?, acceptTerms: true }`. Customers with a verified email only; allowed from `NONE` or `REJECTED` |
+| `GET` | `/agent/dashboard` | Approved agents only (`403 AGENT_REQUIRED` otherwise): sales today / 7 days / 30 days / lifetime, savings, sales by service, a 30-day daily series, recent sales, wallet balance |
+| `GET` | `/agent/price-list` | Approved agents only: data plans and cable packages with standard and agent prices, plus fee details |
+
+Admins configure agent pricing through the `agentPricing` settings key (`enabled`, `applicationsOpen`, `dataDiscountPercent` 0–50, `cableDiscountPercent` 0–50, `waiveFees`). Malformed values are rejected with `INVALID_AGENT_PRICING`.
+
 ## 8. Admin API
 
 All admin routes require an authenticated `SUPPORT` or `ADMIN` user. Mutating and sensitive routes require `ADMIN`.
@@ -657,6 +683,11 @@ All admin routes require an authenticated `SUPPORT` or `ADMIN` user. Mutating an
 | `GET` | `/admin/transactions` | SUPPORT/ADMIN | Search/filter transactions |
 | `GET` | `/admin/transactions/:reference` | SUPPORT/ADMIN | Transaction detail incl. provider data |
 | `GET` | `/admin/fundings` | SUPPORT/ADMIN | Search/filter fundings |
+| `GET` | `/admin/history` | SUPPORT/ADMIN | Purchases and wallet fundings across customers, newest first. Same filters as `/purchases/history` plus `userId` and `provider` |
+| `GET` | `/admin/referrals/summary` | SUPPORT/ADMIN | Programme totals: referrals, referrers, rewarded, waiting, not paid, total paid out, and the same total read independently from the ledger (`ledgerPaidOutMinor`) |
+| `GET` | `/admin/referrals/referrers` | SUPPORT/ADMIN | One row per referrer with referred / rewarded / waiting counts and total earned. Filter: `search` |
+| `GET` | `/admin/referrals` | SUPPORT/ADMIN | Every referral with both people's details, the qualifying purchase, reward, and the reason a referral was not paid. Filters: `status`, `search`, `referrerId` |
+| `GET` | `/admin/agents` | SUPPORT/ADMIN | Agent applications and agents. Filters: `status` (`PENDING`, `APPROVED`, `REJECTED`, `SUSPENDED`), `search`. Returns per-status `counts` and each agent's last-30-day sales |
 | `GET` | `/admin/plans` | SUPPORT/ADMIN | Catalogue plans |
 | `GET` | `/admin/providers` | SUPPORT/ADMIN | Provider records, health, routes, and switch options |
 | `GET` | `/admin/support/tickets` | SUPPORT/ADMIN | Ticket queue |
@@ -683,6 +714,15 @@ Query filters:
 | `POST` | `/admin/transactions/:reference/check-status` | — | Query the VTU provider |
 | `POST` | `/admin/fundings/:reference/recheck` | — | Re-verify funding with the gateway |
 | `POST` | `/admin/fundings/:reference/approve-manual` | — | Approve a manually verified bank transfer and credit the wallet |
+| `POST` | `/admin/transactions/:reference/refund` | — | `{ reason, confirmNotDelivered? }`. Returns the recorded wallet debit to the customer, once. A FAILED order is refunded directly. An order that reached the provider, or is SUCCESSFUL, needs `confirmNotDelivered: true` (`400 DELIVERY_CONFIRMATION_REQUIRED` otherwise); a SUCCESSFUL order becomes `REVERSED`. Errors: `ALREADY_REFUNDED`, `NO_WALLET_DEBIT` |
+| `GET` | `/admin/coupons` | — | Coupons with usage, discount given and state (`LIVE`, `PAUSED`, `EXPIRED`, `SCHEDULED`, `USED_UP`) |
+| `POST` | `/admin/coupons` | — | `{ code, discountType: PERCENT \| FIXED, discountValue, maxDiscountMinor?, minOrderMinor?, services?, maxRedemptions?, perUserLimit?, startsAt?, expiresAt?, active? }`. Purchase endpoints accept an optional `couponCode`; total and per-customer limits are enforced atomically, and a refunded order gives its coupon use back |
+| `PATCH` | `/admin/coupons/:id` | — | Change anything except the code; applies to future checkouts |
+| `GET` | `/admin/coupons/:id/redemptions` | — | Who used the coupon, on which order, and the discount |
+| `GET` | `/admin/announcements` | — | Sent announcements with delivery counts, plus `audienceSizes` |
+| `POST` | `/admin/announcements` | — | `{ title, body, audience: ALL \| CUSTOMERS \| AGENTS \| STAFF, tone, link?, linkLabel?, sendInApp, showBanner, bannerEndsAt?, sendEmail }`. In-app notifications are written immediately; emails go to verified addresses in background batches. Links must be an app path or `https://` |
+| `POST` | `/admin/announcements/:id/end` | — | Stop showing the banner |
+| `POST` | `/admin/agents/:id/review` | — | `{ action: APPROVE \| REJECT \| SUSPEND \| REINSTATE, reason? }`. `reason` is required for `REJECT` and `SUSPEND` and is shown to the customer. Only valid transitions succeed (`PENDING`→`APPROVED`/`REJECTED`, `APPROVED`→`SUSPENDED`, `SUSPENDED`→`APPROVED`); anything else returns `409 AGENT_STATE_CHANGED` |
 | `POST` | `/admin/plans/sync` | — | Sync catalogue from the provider |
 | `PATCH` | `/admin/plans/:id` | `{ enabled?, sellingPriceMinor?, name? }` | Update a plan |
 | `GET` | `/admin/settings` | — | Read runtime settings |

@@ -2,7 +2,9 @@ import { createHmac } from 'crypto';
 import { Request } from 'express';
 import { describe, expect, it } from 'vitest';
 import { env } from '../src/config/env';
-import { LedgerEntry, PaymentEvent, WalletFunding } from '../src/models';
+import { LedgerEntry, PaymentEvent, Transaction, WalletFunding } from '../src/models';
+import { reconcileFundings } from '../src/jobs/reconciliationJobs';
+import { listHistory } from '../src/services/purchaseService';
 import { getPaymentProvider } from '../src/providers/paymentIndex';
 import { MockPaymentProvider } from '../src/providers/mockPaymentProvider';
 import { getManualFundingSettings, getPublicSettings, updateSetting } from '../src/services/settingsService';
@@ -12,7 +14,9 @@ import {
   createManualFundingRequest,
   handlePaymentWebhook,
   initializeFunding,
+  reconcilePendingFundings,
   simulateSandboxPayment,
+  verifyFundingWithGateway,
 } from '../src/services/fundingService';
 import { getWallet } from '../src/services/walletService';
 import { createUser, uniqueReference } from './helpers';
@@ -334,6 +338,99 @@ describe('manual bank funding', () => {
     );
     expect((await getWallet(String(user._id))).balanceMinor).toBe(25_000);
     expect(await LedgerEntry.countDocuments({ userId: user._id, type: 'FUNDING_CREDIT' })).toBe(1);
+  });
+
+  async function submitManualFunding(userId: string, transferReference = uniqueReference('TRF')) {
+    return createManualFundingRequest({
+      userId,
+      amountMinor: 25_000,
+      senderName: 'Customer Name',
+      senderBank: 'Customer Bank',
+      transferReference,
+      idempotencyKey: uniqueReference('manual-fund'),
+      req: fakeReq,
+    });
+  }
+
+  it('shows a manual transfer in transaction history before and after approval', async () => {
+    await enableManualFunding();
+    const user = await createUser();
+    const userId = String(user._id);
+    const purchase = await Transaction.create({
+      reference: uniqueReference('TXN'),
+      userId: user._id,
+      service: 'AIRTIME',
+      amountMinor: 10_000,
+      payableMinor: 10_000,
+      status: 'SUCCESSFUL',
+      provider: 'mock',
+      idempotencyKey: uniqueReference('purchase'),
+      requestHash: 'test',
+      recipient: { phone: '08012345678', network: 'MTN' },
+    });
+    const funding = await submitManualFunding(userId, 'TRF-HISTORY-1');
+
+    const pending = await listHistory({ ownerId: userId }, { page: 1, limit: 20 });
+    expect(pending.pagination.total).toBe(2);
+    // Newest first: the funding was submitted after the purchase.
+    expect(pending.items.map((item) => [item.kind, item.reference])).toEqual([
+      ['FUNDING', funding.reference],
+      ['PURCHASE', purchase.reference],
+    ]);
+    expect(pending.items[0]).toMatchObject({
+      kind: 'FUNDING',
+      status: 'PENDING',
+      gateway: 'manual',
+      amountMinor: 25_000,
+      transferReference: 'TRF-HISTORY-1',
+    });
+
+    await approveManualFunding({ id: userId, name: 'Administrator', role: 'ADMIN' }, funding.reference, fakeReq);
+    const approved = await listHistory({ ownerId: userId }, { page: 1, limit: 20, kind: 'FUNDING' });
+    expect(approved.items).toHaveLength(1);
+    expect(approved.items[0]).toMatchObject({ reference: funding.reference, status: 'SUCCESSFUL' });
+  });
+
+  it('filters history by kind, service, status and transfer reference, per user', async () => {
+    await enableManualFunding();
+    const user = await createUser();
+    const other = await createUser();
+    const userId = String(user._id);
+    await submitManualFunding(userId, 'TRF-FIND-ME');
+    await submitManualFunding(String(other._id));
+
+    expect((await listHistory({ ownerId: userId }, { page: 1, limit: 20 })).pagination.total).toBe(1);
+    expect((await listHistory({ ownerId: userId }, { page: 1, limit: 20, kind: 'PURCHASE' })).items).toHaveLength(0);
+    expect((await listHistory({ ownerId: userId }, { page: 1, limit: 20, service: 'DATA' })).items).toHaveLength(0);
+    expect((await listHistory({ ownerId: userId }, { page: 1, limit: 20, status: 'PROCESSING' })).items).toHaveLength(0);
+    expect((await listHistory({ ownerId: userId }, { page: 1, limit: 20, status: 'PENDING' })).items).toHaveLength(1);
+    expect((await listHistory({ ownerId: userId }, { page: 1, limit: 20, search: 'find-me' })).items).toHaveLength(1);
+    expect((await listHistory({ ownerId: userId }, { page: 1, limit: 20, search: 'nothing' })).items).toHaveLength(0);
+  });
+
+  it('reports a pending manual transfer on status check instead of failing', async () => {
+    await enableManualFunding();
+    const user = await createUser();
+    const funding = await submitManualFunding(String(user._id));
+
+    await expect(verifyFundingWithGateway(String(user._id), funding.reference)).resolves.toMatchObject({
+      status: 'PENDING',
+      reference: funding.reference,
+    });
+  });
+
+  it('leaves manual transfers out of gateway reconciliation', async () => {
+    await enableManualFunding();
+    const user = await createUser();
+    const funding = await submitManualFunding(String(user._id));
+    await WalletFunding.collection.updateOne(
+      { reference: funding.reference },
+      { $set: { createdAt: new Date(Date.now() - 60 * 60 * 1000) } }
+    );
+
+    expect(await reconcileFundings()).toEqual({ checked: 0, credited: 0 });
+    expect(await reconcilePendingFundings()).toEqual({ checked: 0, credited: 0 });
+    expect((await WalletFunding.findOne({ reference: funding.reference }).lean())?.status).toBe('PENDING');
   });
 });
 

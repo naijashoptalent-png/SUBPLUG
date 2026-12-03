@@ -32,6 +32,7 @@ import { notify } from './notificationService';
 import { sendSecurityAlert } from './emailService';
 import { getAllSettings, getSetting, updateSetting } from './settingsService';
 import { SETTING_KEYS } from '../config/constants';
+import { agentPricingSettingSchema } from '../validators/schemas';
 import { checkAndConfirmFunding, confirmFunding } from './fundingService';
 import { isServicePurchasable, listAdminPlans, syncCatalogue } from './catalogueService';
 import { supportsTransactions } from '../config/db';
@@ -623,6 +624,16 @@ export async function saveSetting(
       'Use the provider routing endpoint so the catalogue can be synchronized.',
       'USE_PROVIDER_ROUTE_ENDPOINT'
     );
+  }
+  if (key === 'agentPricing') {
+    // Prices flow straight into purchases; reject anything malformed.
+    const parsed = agentPricingSettingSchema.safeParse(value);
+    if (!parsed.success) {
+      throw AppError.badRequest(
+        parsed.error.issues[0]?.message ?? 'Invalid agent pricing settings',
+        'INVALID_AGENT_PRICING'
+      );
+    }
   }
   if (key === 'maintenance' && value.enabled === true) {
     // High-impact action still allowed, but audited with explicit metadata.

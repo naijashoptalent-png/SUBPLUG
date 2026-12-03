@@ -8,13 +8,17 @@ import {
   BookOpenCheck,
   ChevronRight,
   ClipboardList,
+  Gift,
   LayoutDashboard,
+  Megaphone,
   Menu,
   ReceiptText,
   ScrollText,
   ServerCog,
   Settings,
   ShieldCheck,
+  Store,
+  TicketPercent,
   Users,
   X,
 } from 'lucide-react';
@@ -23,6 +27,7 @@ import { Badge } from '@/components/ui/Badge';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { Avatar } from '@/components/ui/Avatar';
 import { NotificationBell } from './NotificationBell';
+import { AnnouncementBanner } from './AnnouncementBanner';
 import { UserMenu } from './UserMenu';
 import { useAuth } from '@/hooks/useAuth';
 import { cn } from '@/lib/utils';
@@ -40,6 +45,10 @@ const operationsItems: AdminNavItem[] = [
   { to: '/admin/users', label: 'Users', icon: Users },
   { to: '/admin/transactions', label: 'Transactions', icon: ReceiptText },
   { to: '/admin/fundings', label: 'Wallet fundings', icon: Banknote },
+  { to: '/admin/agents', label: 'Agents', icon: Store },
+  { to: '/admin/referrals', label: 'Referrals', icon: Gift },
+  { to: '/admin/announcements', label: 'Announcements', icon: Megaphone, adminOnly: true },
+  { to: '/admin/coupons', label: 'Coupons', icon: TicketPercent, adminOnly: true },
   { to: '/admin/support', label: 'Support', icon: ClipboardList },
 ];
 
@@ -233,6 +242,7 @@ export function AdminLayout() {
         </header>
 
         <main id="main" className="mx-auto w-full max-w-[90rem] px-4 pb-12 pt-6 sm:px-6 lg:px-8 lg:pt-8">
+          <AnnouncementBanner className="mb-5" />
           <Outlet />
         </main>
       </div>

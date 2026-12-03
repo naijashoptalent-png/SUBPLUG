@@ -20,8 +20,12 @@ async function ledgerFor(userId: string) {
   return LedgerEntry.find({ userId }).sort({ createdAt: 1 }).lean();
 }
 
+/**
+ * A realistic failed purchase: the wallet was funded and then debited for the
+ * order before the provider declined it. Refunds return that recorded debit.
+ */
 async function createFailedTransaction(userId: string, payableMinor = 5000) {
-  return Transaction.create({
+  const transaction = await Transaction.create({
     reference: uniqueReference('TXN'),
     userId,
     service: 'AIRTIME',
@@ -34,6 +38,22 @@ async function createFailedTransaction(userId: string, payableMinor = 5000) {
     requestHash: 'test-request-hash',
     recipient: { phone: '+2348012345678', network: 'MTN' },
   });
+  await creditWallet({
+    userId,
+    amountMinor: payableMinor,
+    type: 'FUNDING_CREDIT',
+    idempotencyKey: uniqueReference('fund'),
+    description: 'Test funding',
+  });
+  await debitWallet({
+    userId,
+    amountMinor: payableMinor,
+    type: 'PURCHASE_DEBIT',
+    idempotencyKey: uniqueReference('debit'),
+    description: 'Test purchase debit',
+    transactionId: String(transaction._id),
+  });
+  return transaction;
 }
 
 describe('wallet ledger', () => {

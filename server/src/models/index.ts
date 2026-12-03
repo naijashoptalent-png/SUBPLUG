@@ -12,3 +12,6 @@ export { Referral } from './Referral';
 export { AuditLog } from './AuditLog';
 export { SystemSetting } from './SystemSetting';
 export { Session } from './Session';
+export { Announcement } from './Announcement';
+export { Coupon, CouponRedemption } from './Coupon';
+export { BulkOrder } from './BulkOrder';

@@ -40,8 +40,258 @@ export interface User {
   phoneVerified: boolean;
   twoFactorEnabled: boolean;
   referralCode: string;
+  /** Reseller agent tier; older API responses may omit it. */
+  agentStatus?: AgentStatus;
   createdAt: string;
   lastLoginAt: string | null;
+}
+
+export type AgentStatus = 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
+export type AgentVolumeBand = 'UNDER_50K' | '50K_TO_200K' | '200K_TO_1M' | 'OVER_1M';
+
+export interface AgentApplication {
+  status: AgentStatus;
+  businessName: string | null;
+  businessPhone: string | null;
+  location: string | null;
+  expectedMonthlyVolume: AgentVolumeBand | null;
+  expectedMonthlyVolumeLabel: string | null;
+  note: string | null;
+  appliedAt: string | null;
+  reviewedAt: string | null;
+  approvedAt: string | null;
+  decisionReason: string | null;
+}
+
+export interface AgentBenefits {
+  pricingEnabled: boolean;
+  applicationsOpen: boolean;
+  dataDiscountPercent: number;
+  cableDiscountPercent: number;
+  waiveFees: boolean;
+}
+
+export interface AgentOverview {
+  status: AgentStatus;
+  eligible: boolean;
+  application: AgentApplication | null;
+  benefits: AgentBenefits;
+}
+
+export interface AgentDashboard {
+  agent: { businessName: string; approvedAt: string | null };
+  wallet: { balanceMinor: number; currency: string; status: string };
+  today: { count: number; volumeMinor: number };
+  week: { count: number; volumeMinor: number };
+  month: { count: number; volumeMinor: number; savingsMinor: number };
+  lifetime: { count: number; volumeMinor: number; savingsMinor: number };
+  pendingCount: number;
+  byService: Array<{ service: ServiceType; count: number; volumeMinor: number }>;
+  daily: Array<{ date: string; volumeMinor: number; count: number }>;
+  recent: Array<{
+    reference: string;
+    service: ServiceType;
+    status: TransactionStatus;
+    payableMinor: number;
+    discountMinor: number;
+    agentPriced: boolean;
+    recipient: Recipient;
+    planName: string | null;
+    createdAt: string;
+  }>;
+  benefits: AgentBenefits;
+}
+
+export interface AgentPriceList {
+  tier: 'STANDARD' | 'AGENT';
+  data: DataPlan[];
+  cable: Array<{ provider: string; name: string; packages: CablePackage[] }>;
+  fees: {
+    waived: boolean;
+    airtimeServiceFeePercent: number;
+    electricityFeeMinor: number;
+    cableFeeMinor: number;
+  };
+}
+
+export type CouponState = 'LIVE' | 'PAUSED' | 'EXPIRED' | 'SCHEDULED' | 'USED_UP';
+
+export interface Coupon {
+  id: string;
+  code: string;
+  description: string | null;
+  discountType: 'PERCENT' | 'FIXED';
+  /** Percent for PERCENT, kobo for FIXED. */
+  discountValue: number;
+  maxDiscountMinor: number | null;
+  minOrderMinor: number;
+  services: ServiceType[];
+  maxRedemptions: number | null;
+  perUserLimit: number;
+  startsAt: string | null;
+  expiresAt: string | null;
+  active: boolean;
+  state: CouponState;
+  redeemedCount: number;
+  discountGivenMinor: number;
+  createdAt: string;
+}
+
+export interface CouponRedemption {
+  id: string;
+  status: 'APPLIED' | 'RELEASED';
+  releaseReason: string | null;
+  service: ServiceType;
+  orderMinor: number;
+  discountMinor: number;
+  customer: { id: string; fullName: string; email: string | null };
+  transaction: { reference: string; status: TransactionStatus; payableMinor: number } | null;
+  createdAt: string;
+}
+
+export interface CouponPreview {
+  code: string;
+  description: string | null;
+  discountMinor: number;
+  payableMinor: number;
+}
+
+export type BulkItemOutcome = 'WAITING' | 'SUCCESSFUL' | 'IN_PROGRESS' | 'FAILED';
+
+export interface BulkOrder {
+  reference: string;
+  service: 'AIRTIME' | 'DATA';
+  network: string;
+  planName: string | null;
+  amountMinor: number | null;
+  unitPriceMinor: number;
+  estimatedTotalMinor: number;
+  chargedMinor: number;
+  status: 'QUEUED' | 'PROCESSING' | 'COMPLETED';
+  counts: { total: number; successful: number; inProgress: number; failed: number; waiting: number };
+  items: Array<{
+    phone: string;
+    outcome: BulkItemOutcome;
+    transactionReference: string | null;
+    transactionStatus: TransactionStatus | null;
+    error: string | null;
+  }>;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export interface BulkOrderSummary {
+  reference: string;
+  service: 'AIRTIME' | 'DATA';
+  network: string;
+  planName: string | null;
+  amountMinor: number | null;
+  count: number;
+  estimatedTotalMinor: number;
+  status: BulkOrder['status'];
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export type AnnouncementAudience ='ALL' | 'CUSTOMERS' | 'AGENTS' | 'STAFF';
+export type AnnouncementTone = 'INFO' | 'SUCCESS' | 'WARNING' | 'CRITICAL';
+
+export interface Announcement {
+  id: string;
+  title: string;
+  body: string;
+  audience: AnnouncementAudience;
+  tone: AnnouncementTone;
+  link: string | null;
+  linkLabel: string | null;
+  sendInApp: boolean;
+  showBanner: boolean;
+  bannerEndsAt: string | null;
+  sendEmail: boolean;
+  status: 'ACTIVE' | 'ENDED';
+  inAppRecipients: number;
+  email: { status: 'NONE' | 'QUEUED' | 'SENDING' | 'DONE'; total: number; sent: number };
+  createdByName: string | null;
+  createdAt: string;
+  endedAt: string | null;
+}
+
+export interface ActiveBanner {
+  id: string;
+  title: string;
+  body: string;
+  tone: AnnouncementTone;
+  link: string | null;
+  linkLabel: string | null;
+  createdAt: string;
+}
+
+export type ReferralStatus = 'PENDING' | 'QUALIFIED' | 'REWARDED' | 'REJECTED';
+
+export interface ReferralPerson {
+  id: string;
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  referralCode: string | null;
+  accountStatus: string | null;
+  joinedAt: string | null;
+}
+
+export interface AdminReferral {
+  id: string;
+  code: string;
+  status: ReferralStatus;
+  statusReason: string | null;
+  rewardMinor: number;
+  referrer: ReferralPerson;
+  referred: ReferralPerson;
+  qualifyingTransaction: {
+    reference: string;
+    service: ServiceType;
+    payableMinor: number;
+    status: TransactionStatus;
+    createdAt: string;
+  } | null;
+  createdAt: string;
+  qualifiedAt: string | null;
+  rewardedAt: string | null;
+}
+
+export interface AdminReferrer {
+  id: string;
+  fullName: string;
+  email: string | null;
+  phone: string | null;
+  referralCode: string | null;
+  accountStatus: string | null;
+  total: number;
+  rewarded: number;
+  pending: number;
+  rejected: number;
+  earnedMinor: number;
+  lastReferralAt: string;
+}
+
+export interface ReferralProgrammeSummary {
+  settings: { enabled: boolean; rewardMinor: number; qualifyingPurchaseMinor: number; maxReferralsPerUser: number };
+  totalReferrals: number;
+  referrers: number;
+  pending: number;
+  rewarded: number;
+  rejected: number;
+  paidOutMinor: number;
+  ledgerPaidOutMinor: number;
+}
+
+export interface AdminAgent {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  accountStatus: 'ACTIVE' | 'SUSPENDED' | 'CLOSED';
+  application: AgentApplication | null;
+  last30Days: { count: number; volumeMinor: number };
 }
 
 export interface Wallet {
@@ -126,7 +376,10 @@ export interface DataPlan {
   validity: string | null;
   category: string;
   categoryLabel: string;
+  /** What the signed-in caller pays (the agent price for approved agents). */
   priceMinor: number;
+  /** Present only for agents: the regular customer price, for comparison. */
+  standardPriceMinor?: number;
   isSandbox: boolean;
   available: boolean;
 }
@@ -150,6 +403,8 @@ export interface CablePackage {
   name: string;
   validity: string | null;
   priceMinor: number;
+  /** Present only for agents: the regular customer price, for comparison. */
+  standardPriceMinor?: number;
   isSandbox: boolean;
 }
 
@@ -205,6 +460,8 @@ export interface Transaction {
   providerReference?: string | null;
   providerStatus: string | null;
   providerPayload?: unknown;
+  /** Admin-only: whether the order was handed to the VTU provider. */
+  sentToProvider?: boolean;
   reviewReason: string | null;
   recipient: Recipient;
   plan: {
@@ -231,6 +488,33 @@ export interface Transaction {
   duplicate?: boolean;
   heldForReview?: boolean;
 }
+
+export type HistoryKind = 'PURCHASE' | 'FUNDING';
+
+/** A wallet top-up as it appears in the combined transaction history. */
+export interface FundingActivity {
+  kind: 'FUNDING';
+  id: string;
+  /** Staff responses only. */
+  userId?: string;
+  /** Staff responses only: the gateway's own reference. */
+  gatewayReference?: string | null;
+  reference: string;
+  amountMinor: number;
+  currency: string;
+  status: FundingStatus;
+  gateway: string;
+  isSandbox: boolean;
+  /** The customer's own bank reference, for manual transfers only. */
+  transferReference: string | null;
+  authorizationUrl: string | null;
+  paidAt: string | null;
+  creditedAt: string | null;
+  createdAt: string;
+}
+
+export type PurchaseActivity = Transaction & { kind: 'PURCHASE' };
+export type HistoryItem = PurchaseActivity | FundingActivity;
 
 export interface DashboardSummary {
   wallet: Wallet;
@@ -473,6 +757,13 @@ export interface SystemSettings {
   providerRouting: { airtimeProvider: string; dataProvider: string };
   referrals: { enabled: boolean; rewardMinor: number; qualifyingPurchaseMinor: number; maxReferralsPerUser: number };
   notifications: { emailOnPurchase: boolean; emailOnFunding: boolean; smsOnPurchase: boolean };
+  agentPricing: {
+    enabled: boolean;
+    applicationsOpen: boolean;
+    dataDiscountPercent: number;
+    cableDiscountPercent: number;
+    waiveFees: boolean;
+  };
 }
 
 export interface ReconciliationResult {

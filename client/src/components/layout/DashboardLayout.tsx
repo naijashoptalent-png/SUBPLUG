@@ -8,6 +8,7 @@ import {
   EyeOff,
   Gift,
   History,
+  Layers,
   LayoutDashboard,
   LifeBuoy,
   Menu,
@@ -16,6 +17,7 @@ import {
   ReceiptText,
   Settings,
   ShieldCheck,
+  Store,
   Tv,
   Wallet as WalletIcon,
   Wifi,
@@ -27,6 +29,8 @@ import { SandboxBadge } from '@/components/ui/SandboxNotice';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { Avatar } from '@/components/ui/Avatar';
 import { NotificationBell } from './NotificationBell';
+import { AnnouncementBanner } from './AnnouncementBanner';
+import { WhatsAppButton } from './WhatsAppButton';
 import { UserMenu } from './UserMenu';
 import { FundWalletDialog } from '@/components/wallet/FundWalletDialog';
 import { WalletFundingProvider } from '@/components/wallet/WalletFundingContext';
@@ -48,6 +52,7 @@ const buyItems: NavItem[] = [
   { to: '/dashboard/data', label: 'Buy data', icon: Wifi },
   { to: '/dashboard/electricity', label: 'Electricity', icon: Zap },
   { to: '/dashboard/cable', label: 'Cable TV', icon: Tv },
+  { to: '/dashboard/bulk', label: 'Bulk purchase', icon: Layers },
 ];
 
 const mainItems: NavItem[] = [
@@ -67,6 +72,7 @@ function usePageTitle(pathname: string) {
   const allItems = [...mainItems, ...buyItems, ...accountItems];
   if (pathname.includes('/transactions/')) return 'Transaction details';
   if (pathname.includes('/support/')) return 'Support ticket';
+  if (pathname.startsWith('/dashboard/agent')) return 'Agent';
   return allItems.find((item) => (item.end ? pathname === item.to : pathname.startsWith(item.to)))?.label ?? 'Dashboard';
 }
 
@@ -77,10 +83,15 @@ function SidebarContent({
   onNavigate?: () => void;
   onFundWallet: () => void;
 }) {
-  const { user, isStaff } = useAuth();
+  const { user, isStaff, isAgent } = useAuth();
   const { isBalanceHidden } = useBalanceVisibility();
   const { data: wallet } = useWallet();
   const balance = wallet?.wallet.balanceMinor;
+  const agentItem: NavItem = {
+    to: '/dashboard/agent',
+    label: isAgent ? 'Agent dashboard' : 'Become an agent',
+    icon: Store,
+  };
 
   return (
     <div className="flex h-full flex-col">
@@ -115,6 +126,8 @@ function SidebarContent({
         {mainItems.map((item) => (
           <SidebarLink key={item.to} item={item} onNavigate={onNavigate} />
         ))}
+        {/* Agents are a customer tier; staff review agents from the console. */}
+        {!isStaff ? <SidebarLink item={agentItem} onNavigate={onNavigate} /> : null}
 
         <p className="px-3 pb-1.5 pt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-subtle">Buy & pay</p>
         {buyItems.map((item) => (
@@ -324,7 +337,10 @@ export function DashboardLayout() {
           </header>
 
           <main id="main" className="mx-auto w-full max-w-[82rem] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8">
+            <AnnouncementBanner className="mb-5" />
             <Outlet />
+            {/* Sits above the mobile bottom navigation. */}
+            <WhatsAppButton className="bottom-24 lg:bottom-6" />
           </main>
         </div>
 

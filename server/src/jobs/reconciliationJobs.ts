@@ -2,7 +2,7 @@ import { LedgerEntry, Transaction, WalletFunding } from '../models';
 import { getVtuProviderByKey } from '../providers';
 import { getPaymentProvider } from '../providers/paymentIndex';
 import { applyProviderOutcome } from '../services/purchaseService';
-import { confirmFunding, reconcileVirtualAccountTransfers } from '../services/fundingService';
+import { confirmFunding, MANUAL_GATEWAY, reconcileVirtualAccountTransfers } from '../services/fundingService';
 import { transitionTransaction } from '../services/transactionStateMachine';
 import { refundTransaction, reconcileWallets } from '../services/walletService';
 import { notify } from '../services/notificationService';
@@ -103,13 +103,15 @@ export async function retryFailedRefunds(limit = 20) {
   let refunded = 0;
   for (const transaction of pending) {
     try {
-      await refundTransaction(String(transaction._id), 'Retry of confirmed provider failure refund');
+      const result = await refundTransaction(String(transaction._id), 'Retry of confirmed provider failure refund');
+      // An order that was never charged is settled with nothing to return.
+      if (result.refundedMinor <= 0 || result.alreadyRefunded) continue;
       refunded += 1;
       await notify({
         userId: String(transaction.userId),
         type: 'REFUND',
         title: 'Refund completed',
-        body: `${formatNaira(transaction.payableMinor)} was returned to your wallet for ${transaction.reference}.`,
+        body: `${formatNaira(result.refundedMinor)} was returned to your wallet for ${transaction.reference}.`,
         link: `/dashboard/transactions/${transaction.reference}`,
       });
     } catch (error) {
@@ -122,6 +124,9 @@ export async function retryFailedRefunds(limit = 20) {
 export async function reconcileFundings(limit = 25) {
   const pending = await WalletFunding.find({
     status: 'PENDING',
+    // Manual transfers have no gateway and wait for an administrator. Left in,
+    // they fail every cycle and can fill the batch, starving gateway fundings.
+    gateway: { $ne: MANUAL_GATEWAY },
     createdAt: { $lte: new Date(Date.now() - 2 * 60 * 1000) },
   })
     .sort({ createdAt: 1 })

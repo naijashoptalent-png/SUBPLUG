@@ -220,3 +220,16 @@ export const corsOrigins = [
   env.CLIENT_URL,
   ...env.ADDITIONAL_CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
 ];
+
+const LOOPBACK_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/;
+
+/**
+ * Production and tests accept only the configured origins. In development,
+ * any loopback origin is also accepted: Vite silently moves to the next free
+ * port (5174, 5175, ...) when 5173 is taken, and `localhost` vs `127.0.0.1`
+ * are different origins. Neither should lock a developer out of sign-in.
+ */
+export function isAllowedOrigin(origin: string): boolean {
+  if (corsOrigins.includes(origin)) return true;
+  return isDevelopment && LOOPBACK_ORIGIN.test(origin);
+}

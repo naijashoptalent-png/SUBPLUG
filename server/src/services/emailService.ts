@@ -165,3 +165,37 @@ export async function sendSupportReply(to: string, ticketReference: string, body
     html: layout('Support ticket updated', `<p>${body}</p><p>Ticket: <strong>${ticketReference}</strong></p>`),
   });
 }
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/** A broadcast written by an administrator. All content is escaped. */
+export async function sendAnnouncementEmail(input: {
+  to: string;
+  fullName: string;
+  title: string;
+  body: string;
+  linkUrl?: string | null;
+  linkLabel?: string | null;
+}) {
+  const firstName = input.fullName.split(' ')[0] || 'there';
+  const paragraphs = escapeHtml(input.body)
+    .split(/\n{2,}/)
+    .map((p) => `<p style="line-height:1.6">${p.replace(/\n/g, '<br/>')}</p>`)
+    .join('');
+  const button = input.linkUrl
+    ? `<p style="margin-top:20px"><a href="${escapeHtml(input.linkUrl)}" style="background:#0f766e;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600">${escapeHtml(input.linkLabel || 'Learn more')}</a></p>`
+    : '';
+  await sendMail({
+    to: input.to,
+    subject: input.title,
+    text: `Hi ${firstName},\n\n${input.body}${input.linkUrl ? `\n\n${input.linkLabel || 'Learn more'}: ${input.linkUrl}` : ''}`,
+    html: layout(escapeHtml(input.title), `<p>Hi ${escapeHtml(firstName)},</p>${paragraphs}${button}`),
+  });
+}

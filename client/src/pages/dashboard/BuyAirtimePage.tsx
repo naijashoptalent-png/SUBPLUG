@@ -24,7 +24,8 @@ import { airtimeFormSchema, type AirtimeForm } from '@/lib/schemas';
 import { formatNaira, parseNairaToMinor } from '@/lib/format';
 import { getErrorMessage } from '@/lib/errors';
 import { newIdempotencyKey } from '@/lib/utils';
-import type { Transaction } from '@/types';
+import { CouponField } from '@/components/purchase/CouponField';
+import type { CouponPreview, Transaction } from '@/types';
 
 const networks = [
   { code: 'MTN', label: 'MTN', accent: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-500/10' },
@@ -42,6 +43,7 @@ export function BuyAirtimePage() {
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Transaction | null>(null);
   const idempotencyKey = useRef(newIdempotencyKey('air'));
+  const [coupon, setCoupon] = useState<CouponPreview | null>(null);
 
   const form = useForm<AirtimeForm>({
     resolver: zodResolver(airtimeFormSchema),
@@ -56,7 +58,7 @@ export function BuyAirtimePage() {
 
   useEffect(() => {
     idempotencyKey.current = newIdempotencyKey('air');
-  }, [network, phone, amount]);
+  }, [network, phone, amount, coupon?.code]);
 
   const submit = form.handleSubmit(async (values) => {
     setError(null);
@@ -66,7 +68,9 @@ export function BuyAirtimePage() {
         phone: values.phone,
         amountMinor: parseNairaToMinor(values.amount) ?? 0,
         idempotencyKey: idempotencyKey.current,
+        couponCode: coupon?.code,
       });
+      setCoupon(null);
       setReceipt(transaction);
       toast.success(transaction.duplicate ? 'This purchase was already processed' : 'Airtime purchase submitted');
       form.reset({ network: values.network, phone: values.phone, amount: '' });
@@ -179,6 +183,8 @@ export function BuyAirtimePage() {
               </div>
             </div>
 
+            <CouponField service="AIRTIME" orderMinor={quote?.payableMinor ?? 0} value={coupon} onChange={setCoupon} />
+
             <div className="rounded-2xl border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-muted">Face value</span>
@@ -192,10 +198,16 @@ export function BuyAirtimePage() {
                   {quote ? `− ${formatNaira(quote.discountMinor)}` : '—'}
                 </span>
               </div>
+              {coupon ? (
+                <div className="mt-2 flex items-center justify-between gap-3 text-sm">
+                  <span className="text-muted">Coupon {coupon.code}</span>
+                  <span className="font-semibold text-success">− {formatNaira(coupon.discountMinor)}</span>
+                </div>
+              ) : null}
               <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2 text-sm">
                 <span className="font-medium text-ink">You pay</span>
                 <span className="text-lg font-semibold text-brand-800 dark:text-brand-200">
-                  {quote ? formatNaira(quote.payableMinor) : '—'}
+                  {quote ? formatNaira(coupon ? coupon.payableMinor : quote.payableMinor) : '—'}
                 </span>
               </div>
               {quoteQuery.isError ? (

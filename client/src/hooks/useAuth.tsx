@@ -31,6 +31,8 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isStaff: boolean;
   isAdmin: boolean;
+  /** An approved reseller agent (a customer tier, not a staff role). */
+  isAgent: boolean;
   login: (input: { email: string; password: string }) => Promise<LoginResponse>;
   completeTwoFactor: (input: { challengeToken: string; code: string }) => Promise<User>;
   register: (input: {
@@ -94,6 +96,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(queryKeys.me, null);
       queryClient.removeQueries({ queryKey: ['wallet'] });
       queryClient.removeQueries({ queryKey: ['purchases'] });
+      queryClient.removeQueries({ queryKey: ['agent'] });
+      void queryClient.invalidateQueries({ queryKey: ['services'] });
     };
     window.addEventListener('qt:session-expired', handleExpired);
     return () => window.removeEventListener('qt:session-expired', handleExpired);
@@ -106,6 +110,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         queryClient.setQueryData(queryKeys.me, result.user);
         void queryClient.invalidateQueries({ queryKey: queryKeys.me });
         void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
+        // Prices depend on who is asking (approved agents pay agent prices).
+        void queryClient.invalidateQueries({ queryKey: ['services'] });
       }
       return result;
     },
@@ -118,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(queryKeys.me, result.user);
       void queryClient.invalidateQueries({ queryKey: queryKeys.me });
       void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
+      void queryClient.invalidateQueries({ queryKey: ['services'] });
       return result.user;
     },
     [twoFactorMutation, queryClient]
@@ -153,6 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isAuthenticated: Boolean(user),
       isStaff: user?.role === 'ADMIN' || user?.role === 'SUPPORT',
       isAdmin: user?.role === 'ADMIN',
+      isAgent: user?.role === 'CUSTOMER' && user.agentStatus === 'APPROVED',
       login,
       completeTwoFactor,
       register,

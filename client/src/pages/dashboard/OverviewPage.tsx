@@ -10,6 +10,7 @@ import {
   YAxis,
 } from 'recharts';
 import {
+  ArrowDownLeft,
   ArrowRight,
   ArrowUpRight,
   Banknote,
@@ -25,8 +26,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { useDashboardSummary } from '@/hooks/usePurchases';
-import { formatMonthDay, formatNaira, formatNairaCompact, formatRelative } from '@/lib/format';
+import { useDashboardSummary, useHistory } from '@/hooks/usePurchases';
+import { formatMonthDay, formatNaira, formatNairaCompact, formatPaymentGateway, formatRelative } from '@/lib/format';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { Button, buttonStyles } from '@/components/ui/Button';
 import { StatusBadge } from '@/components/ui/Badge';
@@ -47,6 +48,7 @@ const quickActions = [
 export function OverviewPage() {
   const { user } = useAuth();
   const summaryQuery = useDashboardSummary();
+  const recentQuery = useHistory({ page: 1, limit: 5 });
   const openWalletFunding = useOpenWalletFunding();
   const { isBalanceHidden, toggleBalanceVisibility } = useBalanceVisibility();
   const summary = summaryQuery.data;
@@ -287,50 +289,76 @@ export function OverviewPage() {
           <Card>
             <CardHeader
               title="Recent transactions"
-              description="Latest five orders"
+              description="Latest purchases and wallet top-ups"
               action={
                 <Link to="/dashboard/transactions" className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300">
                   All
                 </Link>
               }
             />
-            {summaryQuery.isLoading ? (
+            {recentQuery.isLoading ? (
               <div className="space-y-3 p-5">
                 {Array.from({ length: 4 }).map((_, index) => (
                   <Skeleton key={index} className="h-12 w-full" />
                 ))}
               </div>
-            ) : summary?.recentTransactions.length ? (
+            ) : recentQuery.data?.items.length ? (
               <ul className="divide-y divide-line">
-                {summary.recentTransactions.map((transaction) => (
-                  <li key={transaction.reference}>
-                    <Link
-                      to={`/dashboard/transactions/${transaction.reference}`}
-                      className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-surface"
-                    >
-                      <ServiceIcon service={transaction.service} size="sm" />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-xs font-semibold text-ink">
-                          {transaction.plan?.name ??
-                            transaction.recipient.network ??
-                            transaction.recipient.disco ??
-                            transaction.service}
-                        </p>
-                        <p className="mt-0.5 text-[10px] text-subtle">{formatRelative(transaction.createdAt)}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs font-semibold">{formatNaira(transaction.payableMinor)}</p>
-                        <StatusBadge status={transaction.status} className="mt-1" />
-                      </div>
-                    </Link>
-                  </li>
-                ))}
+                {recentQuery.data.items.map((item) =>
+                  item.kind === 'FUNDING' ? (
+                    <li key={`funding-${item.reference}`}>
+                      <Link
+                        to={`/wallet/funding/callback?reference=${encodeURIComponent(item.reference)}`}
+                        className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-surface"
+                      >
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-success/10 text-success">
+                          <ArrowDownLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-ink">
+                            Wallet funding · {formatPaymentGateway(item.gateway)}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-subtle">{formatRelative(item.createdAt)}</p>
+                        </div>
+                        <div className="text-right">
+                          <p
+                            className={
+                              item.status === 'SUCCESSFUL' ? 'text-xs font-semibold text-success' : 'text-xs font-semibold text-muted'
+                            }
+                          >
+                            +{formatNaira(item.amountMinor)}
+                          </p>
+                          <StatusBadge status={item.status} className="mt-1" />
+                        </div>
+                      </Link>
+                    </li>
+                  ) : (
+                    <li key={item.reference}>
+                      <Link
+                        to={`/dashboard/transactions/${item.reference}`}
+                        className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-surface"
+                      >
+                        <ServiceIcon service={item.service} size="sm" />
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate text-xs font-semibold text-ink">
+                            {item.plan?.name ?? item.recipient.network ?? item.recipient.disco ?? item.service}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-subtle">{formatRelative(item.createdAt)}</p>
+                        </div>
+                        <div className="text-right">
+                          <p className="text-xs font-semibold">{formatNaira(item.payableMinor)}</p>
+                          <StatusBadge status={item.status} className="mt-1" />
+                        </div>
+                      </Link>
+                    </li>
+                  )
+                )}
               </ul>
             ) : (
               <EmptyState
                 icon={ReceiptText}
                 title="No transactions yet"
-                description="Buy airtime or data to see it here."
+                description="Fund your wallet, or buy airtime or data, to see it here."
                 action={
                   <div className="flex gap-2">
                     <Link to="/dashboard/airtime" className={buttonStyles('primary', 'sm')}>

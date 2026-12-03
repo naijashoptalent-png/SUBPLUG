@@ -1,6 +1,7 @@
 import { Request } from 'express';
-import { FilterQuery, Query, Types } from 'mongoose';
-import { ServicePlan, Transaction, User } from '../models';
+import { FilterQuery, PipelineStage, Query, Types } from 'mongoose';
+import { LedgerEntry, ServicePlan, Transaction, User, WalletFunding } from '../models';
+import { IWalletFunding } from '../models/WalletFunding';
 import { AppError } from '../utils/AppError';
 import { env } from '../config/env';
 import { logger } from '../config/logger';
@@ -13,6 +14,9 @@ import { paginationMeta } from '../utils/pagination';
 import { runInTransaction } from '../utils/transactionRunner';
 import { debitWallet, refundTransaction } from './walletService';
 import { cleanDataPlanName, quoteAirtime, getEnabledPlan } from './catalogueService';
+import { resolvePricing } from './agentService';
+import { attachCouponToTransaction, releaseCoupon, reserveCoupon } from './couponService';
+import { agentPrice } from './pricingTier';
 import { getSetting } from './settingsService';
 import { getVtuProvider, getVtuProviderByKey, getVtuProviderForService } from '../providers';
 import { ProviderPurchaseResult, ProviderStatusResult, ProviderPurchaseRequest } from '../providers/types';
@@ -23,7 +27,14 @@ import { sendPurchaseStatus } from './emailService';
 import { qualifyReferral } from './referralService';
 import { writeAudit } from './auditService';
 import { ITransaction } from '../models/Transaction';
-import { TransactionStatus } from '../config/constants';
+import {
+  FUNDING_STATUSES,
+  HistoryKind,
+  HistoryStatus,
+  PricingTier,
+  TRANSACTION_STATUSES,
+  TransactionStatus,
+} from '../config/constants';
 
 interface Actor {
   userId: string;
@@ -46,6 +57,8 @@ interface PreparedPurchase {
   requestHash: string;
   description: string;
   isSandbox: boolean;
+  /** Which price list was charged, and what an agent saved against it. */
+  pricing: { tier: PricingTier; savingsMinor: number };
 }
 
 function selectWithToken<T extends Query<any, any>>(query: T): T {
@@ -91,6 +104,8 @@ function serialise(transaction: ITransaction, includeAdmin = false) {
     providerReference: includeAdmin ? transaction.providerReference : undefined,
     providerStatus: includeAdmin ? transaction.providerStatus ?? null : null,
     providerPayload: includeAdmin ? transaction.providerPayload : undefined,
+    // Staff need this to know whether a refund risks a double delivery.
+    sentToProvider: includeAdmin ? Boolean(transaction.providerSubmittedAt) : undefined,
     reviewReason,
     recipient: transaction.recipient,
     plan,
@@ -156,18 +171,37 @@ async function findExisting(userId: string, idempotencyKey: string, requestHash:
   return { transaction: existing, serialized: serialise(existing) };
 }
 
-async function createPurchase(actor: Actor, prepared: PreparedPurchase, idempotencyKey: string) {
-  const existing = await findExisting(actor.userId, idempotencyKey, prepared.requestHash);
+async function createPurchase(
+  actor: Actor,
+  draft: PreparedPurchase,
+  idempotencyKey: string,
+  couponCode?: string
+) {
+  const existing = await findExisting(actor.userId, idempotencyKey, draft.requestHash);
   if (existing) return { ...existing.serialized, duplicate: true };
 
-  await assertDailyLimit(actor.userId, prepared.payableMinor);
+  // A coupon is reserved before the wallet is touched and released again if
+  // anything below fails, so a failed checkout never burns a customer's use.
+  const coupon = couponCode?.trim()
+    ? await reserveCoupon({ userId: actor.userId, code: couponCode, service: draft.service, orderMinor: draft.payableMinor })
+    : null;
+  const prepared: PreparedPurchase = coupon
+    ? {
+        ...draft,
+        payableMinor: draft.payableMinor - coupon.discountMinor,
+        discountMinor: draft.discountMinor + coupon.discountMinor,
+        marginMinor: draft.marginMinor - coupon.discountMinor,
+      }
+    : draft;
 
-  const provider = getVtuProviderForService(prepared.service);
-  // Fail before the wallet is touched if the routed provider is not certified
-  // for live purchases (for example MaskawaSub before contract sign-off).
-  provider.assertCanPurchase(prepared.service);
   let transaction: ITransaction;
   try {
+    await assertDailyLimit(actor.userId, prepared.payableMinor);
+
+    const provider = getVtuProviderForService(prepared.service);
+    // Fail before the wallet is touched if the routed provider is not certified
+    // for live purchases (for example MaskawaSub before contract sign-off).
+    provider.assertCanPurchase(prepared.service);
     transaction = await runInTransaction(async (session) => {
       const [created] = await Transaction.create(
         [
@@ -193,7 +227,10 @@ async function createPurchase(actor: Actor, prepared: PreparedPurchase, idempote
             metadata: {
               isSandbox: prepared.isSandbox,
               description: prepared.description,
+              pricingTier: prepared.pricing.tier,
+              agentSavingsMinor: prepared.pricing.savingsMinor,
               providerRequest: prepared.providerRequest,
+              ...(coupon ? { coupon: { code: coupon.code, discountMinor: coupon.discountMinor } } : {}),
             },
           },
         ],
@@ -218,12 +255,14 @@ async function createPurchase(actor: Actor, prepared: PreparedPurchase, idempote
       return result.transaction;
     }, `wallet:${actor.userId}`);
   } catch (error) {
+    if (coupon) await releaseCoupon(coupon.redemptionId, 'Checkout did not complete');
     if ((error as { code?: number }).code === 11000) {
       const race = await findExisting(actor.userId, idempotencyKey, prepared.requestHash);
       if (race) return { ...race.serialized, duplicate: true };
     }
     throw error;
   }
+  if (coupon) await attachCouponToTransaction(coupon.redemptionId, String(transaction._id));
 
   const limits = await getSetting('limits');
   if (prepared.payableMinor >= limits.manualReviewThresholdMinor) {
@@ -501,11 +540,12 @@ export async function applyProviderOutcome(
 
 export async function purchaseAirtime(
   actor: Actor,
-  input: { network: string; phone: string; amountMinor: number; idempotencyKey: string }
+  input: { network: string; phone: string; amountMinor: number; idempotencyKey: string; couponCode?: string }
 ) {
   const network = input.network.toUpperCase();
   const phone = normalizePhone(input.phone);
-  const quote = await quoteAirtime(network, input.amountMinor);
+  const pricing = await resolvePricing(actor.userId);
+  const quote = await quoteAirtime(network, input.amountMinor, pricing);
   const provider = getVtuProviderForService('AIRTIME');
   const requestHash = hashRequestPayload({ service: 'AIRTIME', network, phone, amountMinor: input.amountMinor, version: 1 });
   return createPurchase(
@@ -531,14 +571,16 @@ export async function purchaseAirtime(
       requestHash,
       description: `${network} airtime of ${formatNaira(quote.faceValueMinor)} to ${phone}`,
       isSandbox: provider.isSandbox,
+      pricing: { tier: pricing.tier, savingsMinor: quote.waivedFeeMinor },
     },
-    input.idempotencyKey
+    input.idempotencyKey,
+    input.couponCode
   );
 }
 
 export async function purchaseData(
   actor: Actor,
-  input: { network: string; phone: string; providerPlanId: string; idempotencyKey: string }
+  input: { network: string; phone: string; providerPlanId: string; idempotencyKey: string; couponCode?: string }
 ) {
   const network = input.network.toUpperCase();
   const phone = normalizePhone(input.phone);
@@ -549,6 +591,10 @@ export async function purchaseData(
     throw AppError.badRequest('This data plan is outside the allowed purchase limits', 'AMOUNT_OUT_OF_RANGE');
   }
   const provider = getVtuProviderForService('DATA');
+  const pricing = await resolvePricing(actor.userId);
+  const payableMinor =
+    pricing.tier === 'AGENT' ? agentPrice(plan.sellingPriceMinor, plan.costMinor, pricing.dataDiscountPercent) : plan.sellingPriceMinor;
+  const agentDiscountMinor = plan.sellingPriceMinor - payableMinor;
   const requestHash = hashRequestPayload({
     service: 'DATA',
     network,
@@ -561,11 +607,12 @@ export async function purchaseData(
     {
       service: 'DATA',
       amountMinor: plan.sellingPriceMinor,
-      payableMinor: plan.sellingPriceMinor,
+      payableMinor,
       feeMinor: 0,
-      discountMinor: 0,
+      discountMinor: agentDiscountMinor,
       costMinor: plan.costMinor,
-      marginMinor: plan.sellingPriceMinor - plan.costMinor,
+      marginMinor: payableMinor - plan.costMinor,
+      pricing: { tier: pricing.tier, savingsMinor: agentDiscountMinor },
       providerRequest: {
         reference: '',
         service: 'DATA',
@@ -586,7 +633,8 @@ export async function purchaseData(
       description: `${plan.name} (${plan.dataVolume}) for ${phone} on ${network}`,
       isSandbox: provider.isSandbox || plan.isSandbox,
     },
-    input.idempotencyKey
+    input.idempotencyKey,
+    input.couponCode
   );
 }
 
@@ -598,6 +646,7 @@ export async function purchaseElectricity(
     meterType: 'PREPAID' | 'POSTPAID';
     amountMinor: number;
     idempotencyKey: string;
+    couponCode?: string;
   }
 ) {
   const disco = input.disco.toUpperCase();
@@ -642,11 +691,14 @@ export async function purchaseElectricity(
   }
   const user = await User.findById(actor.userId).select('phone').lean();
 
-  const fee = pricing.electricityFeeMinor;
+  const tier = await resolvePricing(actor.userId);
+  const waived = tier.tier === 'AGENT' && tier.waiveFees;
+  const fee = waived ? 0 : pricing.electricityFeeMinor;
   return createPurchase(
     actor,
     {
       service: 'ELECTRICITY',
+      pricing: { tier: tier.tier, savingsMinor: pricing.electricityFeeMinor - fee },
       amountMinor: input.amountMinor,
       payableMinor: input.amountMinor + fee,
       feeMinor: fee,
@@ -678,7 +730,8 @@ export async function purchaseElectricity(
       description: `${input.meterType.toLowerCase()} electricity ${formatNaira(input.amountMinor)} for ${disco} meter ${meterNumber}`,
       isSandbox: provider.isSandbox,
     },
-    input.idempotencyKey
+    input.idempotencyKey,
+    input.couponCode
   );
 }
 
@@ -689,6 +742,7 @@ export async function purchaseCable(
     smartcardNumber: string;
     providerPlanId: string;
     idempotencyKey: string;
+    couponCode?: string;
   }
 ) {
   const cableProvider = input.cableProvider.toUpperCase();
@@ -728,17 +782,24 @@ export async function purchaseCable(
   }
   const user = await User.findById(actor.userId).select('phone').lean();
 
-  const fee = pricing.cableFeeMinor;
+  const tier = await resolvePricing(actor.userId);
+  const isAgent = tier.tier === 'AGENT';
+  const fee = isAgent && tier.waiveFees ? 0 : pricing.cableFeeMinor;
+  const packageMinor = isAgent
+    ? agentPrice(plan.sellingPriceMinor, plan.costMinor, tier.cableDiscountPercent)
+    : plan.sellingPriceMinor;
+  const agentDiscountMinor = plan.sellingPriceMinor - packageMinor;
   return createPurchase(
     actor,
     {
       service: 'CABLE',
       amountMinor: plan.sellingPriceMinor,
-      payableMinor: plan.sellingPriceMinor + fee,
+      payableMinor: packageMinor + fee,
       feeMinor: fee,
-      discountMinor: 0,
+      discountMinor: agentDiscountMinor,
       costMinor: plan.costMinor,
-      marginMinor: plan.sellingPriceMinor - plan.costMinor + fee,
+      marginMinor: packageMinor - plan.costMinor + fee,
+      pricing: { tier: tier.tier, savingsMinor: agentDiscountMinor + (pricing.cableFeeMinor - fee) },
       providerRequest: {
         reference: '',
         service: 'CABLE',
@@ -767,7 +828,8 @@ export async function purchaseCable(
       description: `${plan.name} subscription for ${cableProvider} ${smartcardNumber}`,
       isSandbox: provider.isSandbox || plan.isSandbox,
     },
-    input.idempotencyKey
+    input.idempotencyKey,
+    input.couponCode
   );
 }
 
@@ -833,6 +895,179 @@ export async function listTransactions(
   };
 }
 
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function serialiseFundingActivity(funding: IWalletFunding, includeAdmin = false) {
+  return {
+    kind: 'FUNDING' as const,
+    id: String(funding._id),
+    userId: includeAdmin ? String(funding.userId) : undefined,
+    gatewayReference: includeAdmin ? funding.gatewayReference ?? null : undefined,
+    reference: funding.reference,
+    amountMinor: funding.amountMinor,
+    currency: funding.currency,
+    status: funding.status,
+    gateway: funding.gateway,
+    isSandbox: funding.isSandbox,
+    // For a manual transfer this is the customer's own bank reference.
+    transferReference: funding.gateway === 'manual' ? funding.gatewayReference ?? null : null,
+    authorizationUrl: funding.status === 'PENDING' ? funding.authorizationUrl ?? null : null,
+    paidAt: funding.paidAt ?? null,
+    creditedAt: funding.creditedAt ?? null,
+    createdAt: funding.createdAt,
+  };
+}
+
+/**
+ * One feed of everything that moved a wallet: purchases and wallet fundings
+ * (gateway, virtual-account and manual bank transfers). Customers always see
+ * only their own records; administrators see every customer unless they
+ * filter by one.
+ *
+ * The two collections are merged and paginated inside MongoDB with $unionWith
+ * so page boundaries stay exact, then each page is hydrated with the same
+ * serialisers used by the dedicated purchase and funding endpoints.
+ */
+export async function listHistory(
+  scope: { ownerId?: string; admin?: boolean },
+  options: {
+    page: number;
+    limit: number;
+    kind?: HistoryKind;
+    provider?: string;
+    service?: string;
+    status?: string;
+    search?: string;
+    from?: string;
+    to?: string;
+  }
+) {
+  const admin = Boolean(scope.admin);
+  // Only staff may list across customers; a customer query must name its owner.
+  if (!admin && !scope.ownerId) throw AppError.forbidden('A customer history needs an owner');
+  if (scope.ownerId && !Types.ObjectId.isValid(scope.ownerId)) throw AppError.badRequest('Invalid user id');
+  const ownerFilter = scope.ownerId ? { userId: new Types.ObjectId(scope.ownerId) } : {};
+  const status = options.status as HistoryStatus | undefined;
+
+  // Service and provider filters only apply to purchases; a status that exists
+  // in just one collection (e.g. PROCESSING or ABANDONED) excludes the other.
+  const includePurchases =
+    options.kind !== 'FUNDING' && (!status || (TRANSACTION_STATUSES as readonly string[]).includes(status));
+  const includeFundings =
+    options.kind !== 'PURCHASE' &&
+    !options.service &&
+    !options.provider &&
+    (!status || (FUNDING_STATUSES as readonly string[]).includes(status));
+
+  const createdAt =
+    options.from || options.to
+      ? {
+          ...(options.from ? { $gte: new Date(options.from) } : {}),
+          ...(options.to ? { $lte: new Date(options.to) } : {}),
+        }
+      : undefined;
+  const search = options.search ? escapeRegex(options.search) : undefined;
+
+  const purchaseMatch: Record<string, unknown> = { ...ownerFilter };
+  if (options.service) purchaseMatch.service = options.service;
+  if (options.provider) purchaseMatch.provider = options.provider;
+  if (status) purchaseMatch.status = status;
+  if (createdAt) purchaseMatch.createdAt = createdAt;
+  if (search) {
+    purchaseMatch.$or = [
+      { reference: { $regex: search, $options: 'i' } },
+      { 'recipient.phone': { $regex: search } },
+      { 'recipient.meterNumber': { $regex: search } },
+      { 'recipient.smartcardNumber': { $regex: search } },
+      // Provider references are operational data, searchable by staff only.
+      ...(admin ? [{ providerReference: { $regex: search, $options: 'i' } }] : []),
+    ];
+  }
+
+  const fundingMatch: Record<string, unknown> = { ...ownerFilter };
+  if (status) fundingMatch.status = status;
+  if (createdAt) fundingMatch.createdAt = createdAt;
+  if (search) {
+    fundingMatch.$or = [
+      { reference: { $regex: search, $options: 'i' } },
+      admin
+        ? { gatewayReference: { $regex: search, $options: 'i' } }
+        : { gateway: 'manual', gatewayReference: { $regex: search, $options: 'i' } },
+    ];
+  }
+
+  if (!includePurchases && !includeFundings) {
+    return { items: [], pagination: paginationMeta(0, options.page, options.limit) };
+  }
+
+  const keysOnly = (kind: HistoryKind): PipelineStage.Project => ({
+    $project: { _id: 1, createdAt: 1, kind: { $literal: kind } },
+  });
+  const paginate: PipelineStage[] = [
+    { $sort: { createdAt: -1, _id: -1 } },
+    {
+      $facet: {
+        page: [{ $skip: (options.page - 1) * options.limit }, { $limit: options.limit }],
+        total: [{ $count: 'count' }],
+      },
+    },
+  ];
+  type HistoryKey = { _id: Types.ObjectId; createdAt: Date; kind: HistoryKind };
+  type HistoryPage = { page: HistoryKey[]; total: Array<{ count: number }> };
+
+  let result: HistoryPage | undefined;
+  if (includePurchases) {
+    const stages: PipelineStage[] = [{ $match: purchaseMatch }, keysOnly('PURCHASE')];
+    if (includeFundings) {
+      stages.push({
+        $unionWith: {
+          coll: WalletFunding.collection.collectionName,
+          pipeline: [{ $match: fundingMatch }, keysOnly('FUNDING')],
+        },
+      });
+    }
+    [result] = await Transaction.aggregate<HistoryPage>([...stages, ...paginate]);
+  } else {
+    [result] = await WalletFunding.aggregate<HistoryPage>([
+      { $match: fundingMatch },
+      keysOnly('FUNDING'),
+      ...paginate,
+    ]);
+  }
+
+  const keys = result?.page ?? [];
+  const total = result?.total[0]?.count ?? 0;
+  const purchaseIds = keys.filter((key) => key.kind === 'PURCHASE').map((key) => key._id);
+  const fundingIds = keys.filter((key) => key.kind === 'FUNDING').map((key) => key._id);
+
+  const [transactions, fundings] = await Promise.all([
+    purchaseIds.length
+      ? selectWithToken(Transaction.find({ _id: { $in: purchaseIds }, ...ownerFilter }))
+      : Promise.resolve([]),
+    fundingIds.length
+      ? WalletFunding.find({ _id: { $in: fundingIds }, ...ownerFilter })
+      : Promise.resolve([]),
+  ]);
+  const transactionById = new Map(transactions.map((t) => [String(t._id), t]));
+  const fundingById = new Map(fundings.map((f) => [String(f._id), f]));
+
+  type HistoryItem =
+    | ({ kind: 'PURCHASE' } & ReturnType<typeof serialise>)
+    | ReturnType<typeof serialiseFundingActivity>;
+  const items = keys.flatMap((key): HistoryItem[] => {
+    if (key.kind === 'PURCHASE') {
+      const transaction = transactionById.get(String(key._id));
+      return transaction ? [{ kind: 'PURCHASE' as const, ...serialise(transaction, admin) }] : [];
+    }
+    const funding = fundingById.get(String(key._id));
+    return funding ? [serialiseFundingActivity(funding, admin)] : [];
+  });
+
+  return { items, pagination: paginationMeta(total, options.page, options.limit) };
+}
+
 export async function approveHeldTransaction(actor: Actor, reference: string) {
   const transaction = await Transaction.findOne({ reference });
   if (!transaction) throw AppError.notFound('Transaction not found');
@@ -884,6 +1119,94 @@ export async function rejectHeldTransaction(actor: Actor, reference: string, rea
     req: actor.req,
   });
   return serialise(failed.transaction, true);
+}
+
+/**
+ * Administrator refund for a purchase that did not deliver.
+ *
+ * - FAILED (not yet refunded), or held/pending and never sent to the
+ *   provider: refunded directly.
+ * - Sent to the provider (PROCESSING / REQUIRES_REVIEW) or SUCCESSFUL: the
+ *   provider might still deliver, or already did. The admin must confirm they
+ *   checked with the provider that nothing was delivered. A successful order
+ *   is REVERSED rather than rewritten as failed, so the history stays true.
+ *
+ * Money only moves through refundTransaction(), which refunds the recorded
+ * wallet debit exactly once.
+ */
+export async function adminRefundTransaction(
+  actor: Actor,
+  reference: string,
+  input: { reason: string; confirmNotDelivered?: boolean }
+) {
+  const reason = input.reason.trim();
+  if (reason.length < 5) throw AppError.badRequest('Give a reason of at least 5 characters.', 'REASON_REQUIRED');
+  const transaction = await Transaction.findOne({ reference });
+  if (!transaction) throw AppError.notFound('Transaction not found');
+  if (transaction.refundedAt) {
+    throw AppError.conflict('This transaction has already been refunded.', 'ALREADY_REFUNDED');
+  }
+  const debit = await LedgerEntry.exists({ transactionId: transaction._id, type: 'PURCHASE_DEBIT' });
+  if (!debit) {
+    throw AppError.conflict('This order never charged the wallet, so there is nothing to refund.', 'NO_WALLET_DEBIT');
+  }
+
+  const previousStatus = transaction.status;
+  const sentToProvider = Boolean(transaction.providerSubmittedAt);
+  const needsConfirmation = previousStatus === 'SUCCESSFUL' || (sentToProvider && previousStatus !== 'FAILED');
+  if (needsConfirmation && !input.confirmNotDelivered) {
+    throw AppError.badRequest(
+      'This order reached the provider. Confirm with the provider that it was not delivered before refunding.',
+      'DELIVERY_CONFIRMATION_REQUIRED'
+    );
+  }
+
+  const note = `Refunded by administrator: ${reason}`;
+  if (previousStatus === 'SUCCESSFUL') {
+    await transitionTransaction(String(transaction._id), 'REVERSED', {
+      reason: note,
+      actorId: actor.userId,
+      set: { failureReason: reason, nextReconcileAt: null },
+    });
+  } else if (previousStatus !== 'FAILED' && previousStatus !== 'REVERSED') {
+    if (previousStatus === 'REFUNDED') {
+      throw AppError.conflict('This transaction has already been refunded.', 'ALREADY_REFUNDED');
+    }
+    await transitionTransaction(String(transaction._id), 'FAILED', {
+      reason: note,
+      actorId: actor.userId,
+      set: { failureReason: reason, reviewReason: null, nextReconcileAt: null },
+    });
+  }
+
+  const result = await refundTransaction(String(transaction._id), note, { actorId: actor.userId });
+  await writeAudit({
+    actorId: actor.userId,
+    actorRole: actor.role,
+    action: 'TRANSACTION_REFUNDED_BY_ADMIN',
+    entityType: 'Transaction',
+    entityId: String(transaction._id),
+    metadata: {
+      reference,
+      reason,
+      previousStatus,
+      sentToProvider,
+      refundedMinor: result.refundedMinor,
+      confirmedNotDelivered: Boolean(input.confirmNotDelivered),
+    },
+    req: actor.req,
+  });
+  if (result.refundedMinor > 0 && !result.alreadyRefunded) {
+    await notify({
+      userId: String(transaction.userId),
+      type: 'REFUND',
+      title: 'Refund completed',
+      body: `${formatNaira(result.refundedMinor)} was returned to your wallet for ${transaction.reference}.`,
+      link: `/dashboard/transactions/${transaction.reference}`,
+    });
+  }
+  const updated = await selectWithToken(Transaction.findById(transaction._id));
+  return serialise(updated!, true);
 }
 
 export async function checkProviderStatus(actor: Actor, reference: string) {

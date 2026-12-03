@@ -7,6 +7,8 @@ export interface IReferral extends Document {
   status: 'PENDING' | 'QUALIFIED' | 'REWARDED' | 'REJECTED';
   qualifyingTransactionId?: Types.ObjectId | null;
   rewardMinor: number;
+  /** Why a referral was not paid, in plain words for administrators. */
+  statusReason?: string | null;
   qualifiedAt?: Date | null;
   rewardedAt?: Date | null;
   createdAt: Date;
@@ -21,6 +23,7 @@ const referralSchema = new Schema<IReferral>(
     status: { type: String, enum: ['PENDING', 'QUALIFIED', 'REWARDED', 'REJECTED'], default: 'PENDING', index: true },
     qualifyingTransactionId: { type: Schema.Types.ObjectId, ref: 'Transaction', default: null },
     rewardMinor: { type: Number, default: 0, min: 0 },
+    statusReason: { type: String, default: null, maxlength: 200 },
     qualifiedAt: { type: Date, default: null },
     rewardedAt: { type: Date, default: null },
   },

@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/Badge';
 import { Pagination } from '@/components/ui/Pagination';
 import { ErrorState, Skeleton } from '@/components/ui/States';
 import { TransactionTable } from '@/components/dashboard/TransactionTable';
-import { useAdminTransactions } from '@/hooks/useAdmin';
+import { useAdminHistory } from '@/hooks/useAdmin';
 import { SERVICE_LABELS } from '@/lib/format';
 
 function toIsoStart(date: string) {
@@ -28,7 +28,11 @@ const statuses = [
   'REQUIRES_REVIEW',
   'REFUNDED',
   'REVERSED',
+  'ABANDONED',
 ];
+
+/** Value of the type filter that selects wallet fundings instead of a service. */
+const FUNDING_TYPE = 'FUNDING';
 
 export function AdminTransactionsPage() {
   const [searchParams] = useSearchParams();
@@ -40,11 +44,11 @@ export function AdminTransactionsPage() {
   const [from, setFrom] = useState('');
   const [to, setTo] = useState('');
 
-  const transactionsQuery = useAdminTransactions({
+  const transactionsQuery = useAdminHistory({
     page,
     limit: 20,
     ...(search.trim() ? { search: search.trim() } : {}),
-    ...(service ? { service } : {}),
+    ...(service === FUNDING_TYPE ? { kind: FUNDING_TYPE } : service ? { service } : {}),
     ...(status ? { status } : {}),
     ...(userId.trim() ? { userId: userId.trim() } : {}),
     ...(from ? { from: toIsoStart(from) } : {}),
@@ -72,7 +76,7 @@ export function AdminTransactionsPage() {
       <PageHeader
         eyebrow="Operations"
         title="Transactions"
-        description="Full transaction search across customers. Open a transaction to trace provider status or resolve a review."
+        description="Purchases and wallet fundings across customers, including manual bank transfers. Open a row to trace its status or resolve a review."
       />
 
       <Card className="mt-6 overflow-hidden">
@@ -83,7 +87,7 @@ export function AdminTransactionsPage() {
               <input
                 type="search"
                 aria-label="Search transactions"
-                placeholder="Reference, phone, or recipient"
+                placeholder="Reference, phone, recipient or transfer ref"
                 className="field py-2.5 pl-10 text-sm"
                 value={search}
                 onChange={(event) => {
@@ -94,14 +98,15 @@ export function AdminTransactionsPage() {
             </div>
             <select
               className="field py-2.5 text-sm"
-              aria-label="Filter by service"
+              aria-label="Filter by type"
               value={service}
               onChange={(event) => {
                 setService(event.target.value);
                 setPage(1);
               }}
             >
-              <option value="">All services</option>
+              <option value="">All activity</option>
+              <option value={FUNDING_TYPE}>Wallet funding</option>
               {Object.entries(SERVICE_LABELS).map(([value, label]) => (
                 <option key={value} value={value}>{label}</option>
               ))}
@@ -193,8 +198,9 @@ export function AdminTransactionsPage() {
         ) : (
           <>
             <TransactionTable
-              transactions={transactionsQuery.data?.transactions ?? []}
+              transactions={transactionsQuery.data?.items ?? []}
               linkBase="/admin/transactions"
+              fundingHref={(funding) => `/admin/fundings?search=${encodeURIComponent(funding.reference)}`}
               showUser
               emptyTitle={hasFilters ? 'No transactions match' : 'No transactions recorded'}
               emptyDescription={

@@ -37,6 +37,8 @@ export const queryKeys = {
   funding: (reference: string) => ['wallet', 'funding', reference] as const,
   summary: ['purchases', 'summary'] as const,
   purchases: (params: Record<string, unknown>) => ['purchases', params] as const,
+  // Nested under 'purchases' so every purchase mutation refreshes it too.
+  history: (params: Record<string, unknown>) => ['purchases', 'history', params] as const,
   purchase: (reference: string) => ['purchases', 'detail', reference] as const,
   notifications: (page: number, limit = 20) => ['notifications', page, limit] as const,
   referrals: ['referrals'] as const,
