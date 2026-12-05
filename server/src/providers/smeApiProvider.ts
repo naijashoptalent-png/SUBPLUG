@@ -802,7 +802,7 @@ export class SmeApiProvider implements VtuProvider {
     }
   }
 
-  async healthCheck(): Promise<{ healthy: boolean; message?: string }> {
+  async healthCheck(): Promise<{ healthy: boolean; message?: string; balanceMinor?: number }> {
     try {
       const body = await this.getJson(PATHS.user);
       const root = asRecord(body);

@@ -892,7 +892,7 @@ export class MaskawaSubProvider implements VtuProvider {
     };
   }
 
-  async healthCheck(): Promise<{ healthy: boolean; message?: string }> {
+  async healthCheck(): Promise<{ healthy: boolean; message?: string; balanceMinor?: number }> {
     try {
       const snapshot = await this.loadUserSnapshot(true);
       if (snapshot.balanceMinor === null) {
