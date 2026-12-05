@@ -60,7 +60,7 @@ function BulkProgress({ reference }: { reference: string }) {
   const query = useBulkOrder(reference);
   const order = query.data;
   if (query.isLoading) return <Skeleton className="h-48 w-full" />;
-  if (query.isError || !order) return <ErrorState title="Bulk order could not load" onRetry={() => void query.refetch()} />;
+  if (query.isError || !order) return <ErrorState error={query.error} title="Bulk order could not load" onRetry={() => void query.refetch()} />;
   const done = order.counts.total - order.counts.waiting;
   const percent = Math.round((done / Math.max(order.counts.total, 1)) * 100);
   const finished = order.status === 'COMPLETED' && order.counts.inProgress === 0;

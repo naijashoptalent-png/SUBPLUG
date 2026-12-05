@@ -64,7 +64,7 @@ export function SupportTicketPage() {
   if (ticketQuery.isError || !ticket) {
     return (
       <Card>
-        <ErrorState
+        <ErrorState error={ticketQuery.error}
           title="Ticket not found"
           description="It may have been removed, or it belongs to another account."
           onRetry={() => void ticketQuery.refetch()}

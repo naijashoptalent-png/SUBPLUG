@@ -319,7 +319,7 @@ export function AdminAnnouncementsPage() {
             ))}
           </div>
         ) : listQuery.isError ? (
-          <ErrorState title="Announcements could not load" onRetry={() => void listQuery.refetch()} />
+          <ErrorState error={listQuery.error} title="Announcements could not load" onRetry={() => void listQuery.refetch()} />
         ) : listQuery.data?.announcements.length ? (
           <>
             <div className="table-wrap">

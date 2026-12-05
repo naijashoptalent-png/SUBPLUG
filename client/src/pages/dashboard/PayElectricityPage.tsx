@@ -173,7 +173,7 @@ export function PayElectricityPage() {
             {providersQuery.isLoading ? (
               <Skeleton className="h-16 w-full" />
             ) : providersQuery.isError ? (
-              <ErrorState
+              <ErrorState error={providersQuery.error}
                 title="Providers unavailable"
                 description="We could not load the electricity providers."
                 onRetry={() => void providersQuery.refetch()}

@@ -115,7 +115,7 @@ export function AdminUsersPage() {
             ))}
           </div>
         ) : usersQuery.isError ? (
-          <ErrorState title="Users could not load" onRetry={() => void usersQuery.refetch()} />
+          <ErrorState error={usersQuery.error} title="Users could not load" onRetry={() => void usersQuery.refetch()} />
         ) : usersQuery.data?.users.length ? (
           <>
             <div className="table-wrap">

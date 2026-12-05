@@ -95,7 +95,7 @@ function Redemptions({ coupon }: { coupon: Coupon }) {
   const [page, setPage] = useState(1);
   const query = useCouponRedemptions(coupon.id, page);
   if (query.isLoading) return <Skeleton className="h-32 w-full" />;
-  if (query.isError) return <ErrorState title="Redemptions could not load" onRetry={() => void query.refetch()} />;
+  if (query.isError) return <ErrorState error={query.error} title="Redemptions could not load" onRetry={() => void query.refetch()} />;
   if (!query.data?.redemptions.length) {
     return <EmptyState icon={ReceiptText} title="Not used yet" description="Each checkout that uses this code appears here." />;
   }
@@ -278,7 +278,7 @@ export function AdminCouponsPage() {
             ))}
           </div>
         ) : couponsQuery.isError ? (
-          <ErrorState title="Coupons could not load" onRetry={() => void couponsQuery.refetch()} />
+          <ErrorState error={couponsQuery.error} title="Coupons could not load" onRetry={() => void couponsQuery.refetch()} />
         ) : couponsQuery.data?.coupons.length ? (
           <>
             <div className="table-wrap">

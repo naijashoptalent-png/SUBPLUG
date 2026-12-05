@@ -234,7 +234,7 @@ export function AdminSettingsPage() {
   if (settingsQuery.isError || !draft) {
     return (
       <Card>
-        <ErrorState
+        <ErrorState error={settingsQuery.error}
           title="Settings could not load"
           description="The API may be unavailable, or your account may not have administrator access."
           onRetry={() => void settingsQuery.refetch()}

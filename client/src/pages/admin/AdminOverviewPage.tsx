@@ -89,7 +89,7 @@ export function AdminOverviewPage() {
 
       {overviewQuery.isError ? (
         <Card className="mt-6">
-          <ErrorState title="Overview could not load" onRetry={() => void overviewQuery.refetch()} />
+          <ErrorState error={overviewQuery.error} title="Overview could not load" onRetry={() => void overviewQuery.refetch()} />
         </Card>
       ) : null}
 

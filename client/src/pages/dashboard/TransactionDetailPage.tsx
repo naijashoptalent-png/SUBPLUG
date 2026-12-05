@@ -57,7 +57,7 @@ export function TransactionDetailPage() {
   if (purchaseQuery.isError || !transaction) {
     return (
       <Card>
-        <ErrorState
+        <ErrorState error={purchaseQuery.error}
           title="Transaction not found"
           description="This reference does not belong to your account or no longer exists."
           onRetry={() => void purchaseQuery.refetch()}

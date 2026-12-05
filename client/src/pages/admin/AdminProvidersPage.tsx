@@ -139,7 +139,7 @@ export function AdminProvidersPage() {
 
       {providersQuery.isError ? (
         <Card className="mt-5">
-          <ErrorState title="Providers could not load" onRetry={() => void providersQuery.refetch()} />
+          <ErrorState error={providersQuery.error} title="Providers could not load" onRetry={() => void providersQuery.refetch()} />
         </Card>
       ) : null}
 

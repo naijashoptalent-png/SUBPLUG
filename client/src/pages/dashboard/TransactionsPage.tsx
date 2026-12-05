@@ -167,7 +167,7 @@ export function TransactionsPage() {
             ))}
           </div>
         ) : historyQuery.isError ? (
-          <ErrorState
+          <ErrorState error={historyQuery.error}
             title="Transactions could not load"
             description="Try adjusting the filters or refreshing."
             onRetry={() => void historyQuery.refetch()}

@@ -234,7 +234,7 @@ export function AdminReferralsPage() {
               ))}
             </div>
           ) : referrersQuery.isError ? (
-            <ErrorState title="Referrers could not load" onRetry={() => void referrersQuery.refetch()} />
+            <ErrorState error={referrersQuery.error} title="Referrers could not load" onRetry={() => void referrersQuery.refetch()} />
           ) : referrersQuery.data?.referrers.length ? (
             <>
               <div className="table-wrap">
@@ -290,7 +290,7 @@ export function AdminReferralsPage() {
             ))}
           </div>
         ) : referralsQuery.isError ? (
-          <ErrorState title="Referrals could not load" onRetry={() => void referralsQuery.refetch()} />
+          <ErrorState error={referralsQuery.error} title="Referrals could not load" onRetry={() => void referralsQuery.refetch()} />
         ) : referralsQuery.data?.referrals.length ? (
           <>
             <div className="table-wrap">

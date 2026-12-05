@@ -230,7 +230,7 @@ export function BuyDataPage() {
                   ))}
                 </div>
               ) : plansQuery.isError ? (
-                <ErrorState
+                <ErrorState error={plansQuery.error}
                   title="Plans could not load"
                   description="Check your connection and try again."
                   onRetry={() => void plansQuery.refetch()}

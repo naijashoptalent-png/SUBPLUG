@@ -79,7 +79,7 @@ export function AdminSupportTicketPage() {
   if (ticketQuery.isError || !ticket) {
     return (
       <Card>
-        <ErrorState
+        <ErrorState error={ticketQuery.error}
           title="Ticket not found"
           description="It may have been removed, or the API could not be reached."
           onRetry={() => void ticketQuery.refetch()}

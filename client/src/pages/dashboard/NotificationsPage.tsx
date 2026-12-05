@@ -119,7 +119,7 @@ export function NotificationsPage() {
             ))}
           </div>
         ) : notificationsQuery.isError ? (
-          <ErrorState title="Notifications could not load" onRetry={() => void notificationsQuery.refetch()} />
+          <ErrorState error={notificationsQuery.error} title="Notifications could not load" onRetry={() => void notificationsQuery.refetch()} />
         ) : visible.length ? (
           <>
             <ul className="divide-y divide-line">

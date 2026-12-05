@@ -194,7 +194,7 @@ export function AdminTransactionsPage() {
             ))}
           </div>
         ) : transactionsQuery.isError ? (
-          <ErrorState title="Transactions could not load" onRetry={() => void transactionsQuery.refetch()} />
+          <ErrorState error={transactionsQuery.error} title="Transactions could not load" onRetry={() => void transactionsQuery.refetch()} />
         ) : (
           <>
             <TransactionTable

@@ -80,7 +80,7 @@ export function WalletPage() {
 
       {walletQuery.isError ? (
         <Card className="mt-6">
-          <ErrorState
+          <ErrorState error={walletQuery.error}
             title="Your wallet could not load"
             description="We could not retrieve your balance. Try again."
             onRetry={() => void walletQuery.refetch()}
@@ -214,7 +214,7 @@ export function WalletPage() {
               ))}
             </div>
           ) : ledgerQuery.isError ? (
-            <ErrorState title="Ledger unavailable" onRetry={() => void ledgerQuery.refetch()} />
+            <ErrorState error={ledgerQuery.error} title="Ledger unavailable" onRetry={() => void ledgerQuery.refetch()} />
           ) : ledgerQuery.data?.entries.length ? (
             <>
               <div className="table-wrap">
@@ -302,7 +302,7 @@ export function WalletPage() {
             ))}
           </div>
         ) : fundingsQuery.isError ? (
-          <ErrorState title="Funding history unavailable" onRetry={() => void fundingsQuery.refetch()} />
+          <ErrorState error={fundingsQuery.error} title="Funding history unavailable" onRetry={() => void fundingsQuery.refetch()} />
         ) : fundingsQuery.data?.fundings.length ? (
           <>
             <ul className="divide-y divide-line">

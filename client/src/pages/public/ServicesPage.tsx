@@ -71,7 +71,7 @@ export function ServicesPage() {
 
       <section className="container-page py-14 sm:py-20">
         {servicesQuery.isError ? (
-          <ErrorState
+          <ErrorState error={servicesQuery.error}
             title="The catalogue could not load"
             description="The provider catalogue is temporarily unavailable. Please try again shortly."
             onRetry={() => void servicesQuery.refetch()}

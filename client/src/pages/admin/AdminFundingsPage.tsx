@@ -151,7 +151,7 @@ export function AdminFundingsPage() {
             ))}
           </div>
         ) : fundingsQuery.isError ? (
-          <ErrorState title="Fundings could not load" onRetry={() => void fundingsQuery.refetch()} />
+          <ErrorState error={fundingsQuery.error} title="Fundings could not load" onRetry={() => void fundingsQuery.refetch()} />
         ) : fundingsQuery.data?.fundings.length ? (
           <>
             <div className="table-wrap">

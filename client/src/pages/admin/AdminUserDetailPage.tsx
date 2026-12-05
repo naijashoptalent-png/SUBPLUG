@@ -121,7 +121,7 @@ export function AdminUserDetailPage() {
   if (userQuery.isError || !data) {
     return (
       <Card>
-        <ErrorState
+        <ErrorState error={userQuery.error}
           title="User could not load"
           description="The user may not exist or the API could not be reached."
           onRetry={() => void userQuery.refetch()}

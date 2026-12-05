@@ -67,7 +67,7 @@ export function AdminTransactionDetailPage() {
   if (transactionQuery.isError || !transaction) {
     return (
       <Card>
-        <ErrorState
+        <ErrorState error={transactionQuery.error}
           title="Transaction could not load"
           onRetry={() => void transactionQuery.refetch()}
         />

@@ -214,7 +214,7 @@ export function AdminPlansPage() {
             ))}
           </div>
         ) : plansQuery.isError ? (
-          <ErrorState title="Catalogue could not load" onRetry={() => void plansQuery.refetch()} />
+          <ErrorState error={plansQuery.error} title="Catalogue could not load" onRetry={() => void plansQuery.refetch()} />
         ) : plansQuery.data?.plans.length ? (
           <>
             <div className="table-wrap">

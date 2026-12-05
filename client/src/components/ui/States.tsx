@@ -3,6 +3,7 @@ import { AlertTriangle, Inbox, RefreshCw, WifiOff } from 'lucide-react';
 import type { HTMLAttributes, ReactNode } from 'react';
 import { Button } from './Button';
 import { cn } from '@/lib/utils';
+import { describeLoadError } from '@/lib/errors';
 
 export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('skeleton', className)} aria-hidden="true" {...props} />;
@@ -47,21 +48,25 @@ export function EmptyState({
 export function ErrorState({
   title = 'We could not load this',
   description,
+  error,
   onRetry,
   className,
 }: {
   title?: string;
   description?: string;
+  /** The failed query's error: shown as the real reason (server down, rate limit, …). */
+  error?: unknown;
   onRetry?: () => void;
   className?: string;
 }) {
+  const message = error ? describeLoadError(error, description) : description;
   return (
     <div className={cn('flex flex-col items-center justify-center px-6 py-14 text-center', className)} role="alert">
       <div className="grid h-12 w-12 place-items-center rounded-2xl bg-danger/10 text-danger">
         <AlertTriangle className="h-5 w-5" aria-hidden="true" />
       </div>
       <h3 className="mt-4 text-sm font-semibold text-ink">{title}</h3>
-      <p className="mt-1 max-w-sm text-sm text-muted">{description ?? 'Check your connection and try again.'}</p>
+      <p className="mt-1 max-w-sm text-sm text-muted">{message ?? 'Check your connection and try again.'}</p>
       {onRetry ? (
         <Button variant="outline" size="sm" className="mt-5" onClick={onRetry} leftIcon={<RefreshCw className="h-3.5 w-3.5" />}>
           Try again

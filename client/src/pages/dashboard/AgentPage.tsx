@@ -470,7 +470,7 @@ function PriceListCard() {
           ))}
         </div>
       ) : priceList.isError ? (
-        <ErrorState title="Price list unavailable" onRetry={() => void priceList.refetch()} />
+        <ErrorState error={priceList.error} title="Price list unavailable" onRetry={() => void priceList.refetch()} />
       ) : rows.length ? (
         <div className="table-wrap max-h-[420px] overflow-y-auto">
           <table className="table-base">
@@ -520,7 +520,7 @@ function DashboardView() {
   if (dashboardQuery.isError) {
     return (
       <Card className="mt-6">
-        <ErrorState
+        <ErrorState error={dashboardQuery.error}
           title="Your agent dashboard could not load"
           description={getErrorMessage(dashboardQuery.error)}
           onRetry={() => void dashboardQuery.refetch()}
@@ -721,7 +721,7 @@ export function AgentPage() {
         </div>
       ) : overviewQuery.isError || !overview ? (
         <Card className="mt-6">
-          <ErrorState title="Agent details could not load" onRetry={() => void overviewQuery.refetch()} />
+          <ErrorState error={overviewQuery.error} title="Agent details could not load" onRetry={() => void overviewQuery.refetch()} />
         </Card>
       ) : !overview.eligible ? (
         <Card className="mt-6">

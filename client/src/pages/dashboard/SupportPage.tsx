@@ -106,7 +106,7 @@ export function SupportPage() {
               ))}
             </div>
           ) : ticketsQuery.isError ? (
-            <ErrorState title="Tickets could not load" onRetry={() => void ticketsQuery.refetch()} />
+            <ErrorState error={ticketsQuery.error} title="Tickets could not load" onRetry={() => void ticketsQuery.refetch()} />
           ) : ticketsQuery.data?.tickets.length ? (
             <>
               <ul className="divide-y divide-line">

@@ -9,8 +9,32 @@ import { getPaymentProvider } from './providers/paymentIndex';
 import { syncCatalogue } from './services/catalogueService';
 import { startScheduler, stopScheduler } from './jobs/scheduler';
 
+const DB_CONNECT_ATTEMPTS = 20;
+
+/**
+ * A brief network or DNS outage at startup (e.g. Atlas unreachable) used to
+ * exit the process, leaving the website up with every request failing. Retry
+ * with backoff instead (about 8 minutes in all) before giving up.
+ */
+async function connectWithRetry() {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      await connectDatabase();
+      return;
+    } catch (error) {
+      if (attempt >= DB_CONNECT_ATTEMPTS) throw error;
+      const delayMs = Math.min(30_000, 2_000 * 2 ** (attempt - 1));
+      logger.warn(
+        { err: error, attempt, maxAttempts: DB_CONNECT_ATTEMPTS, retryInMs: delayMs },
+        'MongoDB unreachable; retrying'
+      );
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+  }
+}
+
 async function bootstrap() {
-  await connectDatabase();
+  await connectWithRetry();
   // Runtime routing is persisted so an admin switch survives a restart. The
   // environment route remains the fallback when no override has been saved.
   await loadProviderRouting();

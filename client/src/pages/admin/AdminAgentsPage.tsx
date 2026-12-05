@@ -268,7 +268,7 @@ export function AdminAgentsPage() {
             ))}
           </div>
         ) : agentsQuery.isError ? (
-          <ErrorState title="Agents could not load" onRetry={() => void agentsQuery.refetch()} />
+          <ErrorState error={agentsQuery.error} title="Agents could not load" onRetry={() => void agentsQuery.refetch()} />
         ) : agentsQuery.data?.agents.length ? (
           <>
             <div className="table-wrap">

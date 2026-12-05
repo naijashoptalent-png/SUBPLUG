@@ -177,7 +177,7 @@ export function OverviewPage() {
 
         {summaryQuery.isError ? (
           <Card>
-            <ErrorState
+            <ErrorState error={summaryQuery.error}
               title="Your dashboard could not load"
               description="We could not reach the API. Try refreshing."
               onRetry={() => void summaryQuery.refetch()}

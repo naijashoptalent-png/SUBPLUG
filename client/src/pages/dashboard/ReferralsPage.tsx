@@ -37,7 +37,7 @@ export function ReferralsPage() {
 
       {referralsQuery.isError ? (
         <Card className="mt-6">
-          <ErrorState
+          <ErrorState error={referralsQuery.error}
             title="Referral information could not load"
             onRetry={() => void referralsQuery.refetch()}
           />

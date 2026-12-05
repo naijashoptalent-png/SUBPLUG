@@ -173,7 +173,7 @@ export function PayCablePage() {
             {providersQuery.isLoading ? (
               <Skeleton className="h-16 w-full" />
             ) : providersQuery.isError ? (
-              <ErrorState
+              <ErrorState error={providersQuery.error}
                 title="Cable providers unavailable"
                 onRetry={() => void providersQuery.refetch()}
                 className="py-6"
@@ -246,7 +246,7 @@ export function PayCablePage() {
                   ))}
                 </div>
               ) : packagesQuery.isError ? (
-                <ErrorState
+                <ErrorState error={packagesQuery.error}
                   title="Packages could not load"
                   onRetry={() => void packagesQuery.refetch()}
                   className="py-6"

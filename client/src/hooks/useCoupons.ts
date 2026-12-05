@@ -107,16 +107,22 @@ export function useBulkOrder(reference: string | null) {
   return useQuery({
     queryKey: ['purchases', 'bulk', 'detail', reference],
     queryFn: async () => {
+      const previous = queryClient.getQueryData<BulkOrder>(['purchases', 'bulk', 'detail', reference]);
       const order = await getData<BulkOrder>(`/purchases/bulk/${reference}`);
-      // Wallet and history change as each number is processed.
-      void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
+      // Refresh the wallet only when a number's outcome actually changed, not
+      // on every poll: polling must stay well inside the API's rate limit.
+      if (!previous || JSON.stringify(previous.counts) !== JSON.stringify(order.counts)) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.wallet });
+      }
       return order;
     },
     enabled: Boolean(reference),
     refetchInterval: (query) => {
       const order = query.state.data;
-      if (!order) return 3000;
-      return order.status !== 'COMPLETED' || order.counts.inProgress > 0 ? 3000 : false;
+      if (!order) return 4000;
+      if (order.status !== 'COMPLETED') return 4000;
+      // Finished, but a provider is still confirming some numbers: check gently.
+      return order.counts.inProgress > 0 ? 15_000 : false;
     },
   });
 }

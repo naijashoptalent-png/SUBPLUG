@@ -168,7 +168,7 @@ export function AdminAuditPage() {
             ))}
           </div>
         ) : auditQuery.isError ? (
-          <ErrorState title="Audit logs could not load" onRetry={() => void auditQuery.refetch()} />
+          <ErrorState error={auditQuery.error} title="Audit logs could not load" onRetry={() => void auditQuery.refetch()} />
         ) : auditQuery.data?.logs.length ? (
           <>
             <div className="table-wrap">
