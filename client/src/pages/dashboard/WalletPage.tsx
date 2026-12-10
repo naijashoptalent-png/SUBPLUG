@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Helmet } from 'react-helmet-async';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -25,6 +25,7 @@ import { SandboxNotice } from '@/components/ui/SandboxNotice';
 import { useFundings, useLedger, useWallet } from '@/hooks/useWallet';
 import { formatNaira, formatPaymentGateway, formatRelative, LEDGER_LABELS } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { isNativeApp, openCheckout } from '@/lib/native';
 import type { LedgerType } from '@/types';
 
 const ledgerTypes: Array<{ value: '' | LedgerType; label: string }> = [
@@ -37,6 +38,7 @@ const ledgerTypes: Array<{ value: '' | LedgerType; label: string }> = [
 ];
 
 export function WalletPage() {
+  const navigate = useNavigate();
   const openWalletFunding = useOpenWalletFunding();
   const { isBalanceHidden, toggleBalanceVisibility } = useBalanceVisibility();
   const [tab, setTab] = useState<'ledger' | 'fundings'>('ledger');
@@ -324,6 +326,14 @@ export function WalletPage() {
                   {funding.status === 'PENDING' && funding.authorizationUrl ? (
                     <a
                       href={funding.authorizationUrl}
+                      onClick={(event) => {
+                        if (!isNativeApp || !funding.authorizationUrl) return;
+                        // App: continue paying in a secure browser tab, then check the result.
+                        event.preventDefault();
+                        void openCheckout(funding.authorizationUrl, () =>
+                          navigate(`/wallet/funding/callback?reference=${encodeURIComponent(funding.reference)}`)
+                        );
+                      }}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
                     >
                       Continue <ExternalLink className="h-3 w-3" aria-hidden="true" />

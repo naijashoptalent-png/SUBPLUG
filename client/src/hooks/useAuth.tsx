@@ -9,6 +9,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getData, postData } from '@/lib/api';
 import { queryKeys } from '@/lib/queryClient';
+import { clearSession } from '@/lib/native';
 import type { User, Wallet } from '@/types';
 
 interface SessionUser extends User {
@@ -149,6 +150,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } finally {
       queryClient.setQueryData(queryKeys.me, null);
       queryClient.clear();
+      // The app keeps its session in the device keystore: forget it.
+      await clearSession();
     }
   }, [queryClient]);
 

@@ -4,6 +4,15 @@ import axios, {
   type InternalAxiosRequestConfig,
 } from 'axios';
 import { ApiError, toApiError } from './errors';
+import {
+  clearSession,
+  getAccessToken,
+  getRefreshToken,
+  isNativeApp,
+  nativePlatform,
+  saveSession,
+  type SessionTokens,
+} from './native';
 
 const API_ORIGIN = (import.meta.env.VITE_API_URL ?? '').replace(/\/$/, '');
 export const API_BASE = `${API_ORIGIN}/api/v1`;
@@ -22,6 +31,7 @@ let lastSessionEvent = 0;
 function emitSessionExpired() {
   if (Date.now() - lastSessionEvent < 1500) return;
   lastSessionEvent = Date.now();
+  if (isNativeApp) void clearSession();
   window.dispatchEvent(new CustomEvent('qt:session-expired'));
 }
 
@@ -49,14 +59,32 @@ export function resetCsrfToken() {
   csrfToken = null;
 }
 
+/** Headers the mobile app sends instead of cookies and CSRF tokens. */
+function nativeHeaders(): Record<string, string> {
+  const headers: Record<string, string> = { 'X-SubPlug-Client': nativePlatform };
+  const token = getAccessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return headers;
+}
+
 export const api = axios.create({
   baseURL: API_BASE,
-  withCredentials: true,
+  // The website uses httpOnly cookies; the app uses Bearer tokens instead.
+  withCredentials: !isNativeApp,
   timeout: 30000,
   headers: { Accept: 'application/json' },
 });
 
 api.interceptors.request.use(async (config) => {
+  if (isNativeApp) {
+    config.headers = AxiosHeaders.from(config.headers ?? {});
+    for (const [name, value] of Object.entries(nativeHeaders())) config.headers.set(name, value);
+    // Logout must name the refresh token to revoke; the app has no cookie for it.
+    if (config.url?.startsWith('/auth/logout')) {
+      config.data = { ...(typeof config.data === 'object' && config.data ? config.data : {}), refreshToken: getRefreshToken() };
+    }
+    return config;
+  }
   const method = (config.method ?? 'get').toUpperCase();
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
     try {
@@ -77,6 +105,18 @@ api.interceptors.request.use(async (config) => {
 async function refreshAccessToken() {
   if (!refreshPromise) {
     refreshPromise = (async () => {
+      if (isNativeApp) {
+        const refreshToken = getRefreshToken();
+        if (!refreshToken) throw new Error('Signed out');
+        const response = await axios.post<{ data: { tokens?: SessionTokens } }>(
+          `${API_BASE}/auth/refresh`,
+          { refreshToken },
+          { timeout: 15000, headers: { Accept: 'application/json', 'X-SubPlug-Client': nativePlatform } }
+        );
+        if (!response.data.data.tokens) throw new Error('No session returned');
+        await saveSession(response.data.data.tokens);
+        return;
+      }
       await ensureCsrfToken();
       await axios.post(
         `${API_BASE}/auth/refresh`,
@@ -111,7 +151,16 @@ function isRefreshableRequest(url: string | undefined) {
 }
 
 api.interceptors.response.use(
-  (response) => response,
+  async (response) => {
+    // Sign-in responses carry the app's tokens: store them, and keep them out
+    // of the data the rest of the app (and React Query's cache) sees.
+    const body = response.data as { data?: { tokens?: SessionTokens } } | undefined;
+    if (isNativeApp && body?.data?.tokens) {
+      await saveSession(body.data.tokens);
+      delete body.data.tokens;
+    }
+    return response;
+  },
   async (error: AxiosError) => {
     const config = error.config as RetryConfig | undefined;
     const status = error.response?.status;

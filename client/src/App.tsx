@@ -37,6 +37,7 @@ const TransactionsPage = lazy(() => import('@/pages/dashboard/TransactionsPage')
 const TransactionDetailPage = lazy(() => import('@/pages/dashboard/TransactionDetailPage').then((m) => ({ default: m.TransactionDetailPage })));
 const ReferralsPage = lazy(() => import('@/pages/dashboard/ReferralsPage').then((m) => ({ default: m.ReferralsPage })));
 const BulkPurchasePage = lazy(() => import('@/pages/dashboard/BulkPurchasePage').then((m) => ({ default: m.BulkPurchasePage })));
+const PaymentCompletePage = lazy(() => import('@/pages/funding/PaymentCompletePage').then((m) => ({ default: m.PaymentCompletePage })));
 const AgentPage = lazy(() => import('@/pages/dashboard/AgentPage').then((m) => ({ default: m.AgentPage })));
 const SupportPage = lazy(() => import('@/pages/dashboard/SupportPage').then((m) => ({ default: m.SupportPage })));
 const SupportTicketPage = lazy(() => import('@/pages/dashboard/SupportTicketPage').then((m) => ({ default: m.SupportTicketPage })));
@@ -103,6 +104,9 @@ export default function App() {
             <Route path="/two-factor" element={<TwoFactorPage />} />
           </Route>
         </Route>
+
+        {/* Public: the payment gateway returns here inside the app's browser tab. */}
+        <Route path="/payment-complete" element={<PaymentCompletePage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/wallet/funding/callback" element={<FundingCallbackPage />} />

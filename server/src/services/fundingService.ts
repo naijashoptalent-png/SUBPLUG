@@ -8,6 +8,7 @@ import { hashRequestPayload } from '../utils/crypto';
 import { sanitizeProviderPayload } from '../utils/redact';
 import { getPaymentProvider } from '../providers/paymentIndex';
 import { assertGatewayOffered } from './fundingOptionsService';
+import { isMobileClient } from './tokenService';
 import { PaymentVerificationResult } from '../providers/paymentTypes';
 import { creditWallet } from './walletService';
 import { getSetting } from './settingsService';
@@ -309,7 +310,11 @@ export async function initializeFunding(input: {
       email: user.email,
       amountMinor: input.amountMinor,
       currency: env.PAYMENT_CURRENCY,
-      callbackUrl: `${env.CLIENT_URL}/wallet/funding/callback`,
+      // Checkouts from the mobile app finish in a browser tab with no session,
+      // so they return to a public "go back to the app" page instead.
+      callbackUrl: isMobileClient(input.req)
+        ? `${env.CLIENT_URL}/payment-complete`
+        : `${env.CLIENT_URL}/wallet/funding/callback`,
       metadata: { userId: String(user._id), fundingReference: reference },
     });
     funding.authorizationUrl = initialized.authorizationUrl;

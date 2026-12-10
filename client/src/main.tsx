@@ -9,20 +9,32 @@ import { queryClient } from '@/lib/queryClient';
 import { ensureCsrfToken } from '@/lib/api';
 import { AuthProvider } from '@/hooks/useAuth';
 import { ThemeProvider } from '@/hooks/useTheme';
-
-// Warm the CSRF double-submit cookie so the first mutating request is ready.
-void ensureCsrfToken().catch(() => undefined);
+import { NativeBridge } from '@/components/layout/NativeBridge';
+import { isNativeApp, loadSession } from '@/lib/native';
 
 const container = document.getElementById('root');
 if (!container) throw new Error('Root container missing');
 
-createRoot(container).render(
+async function start() {
+  if (isNativeApp) {
+    // The app signs in with tokens from the device keystore, not cookies.
+    await loadSession();
+  } else {
+    // Warm the CSRF double-submit cookie so the first mutating request is ready.
+    void ensureCsrfToken().catch(() => undefined);
+  }
+  render();
+}
+
+function render() {
+  createRoot(container!).render(
   <StrictMode>
     <HelmetProvider>
       <QueryClientProvider client={queryClient}>
         <ThemeProvider>
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <AuthProvider>
+              <NativeBridge />
               <App />
             </AuthProvider>
           </BrowserRouter>
@@ -30,4 +42,7 @@ createRoot(container).render(
       </QueryClientProvider>
     </HelmetProvider>
   </StrictMode>
-);
+  );
+}
+
+void start();

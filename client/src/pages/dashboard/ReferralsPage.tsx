@@ -10,6 +10,7 @@ import { CopyButton } from '@/components/ui/CopyButton';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
 import { useReferrals } from '@/hooks/useReferrals';
 import { formatDate, formatNaira } from '@/lib/format';
+import { publicSiteUrl } from '@/lib/native';
 
 const statusTone = {
   PENDING: 'warning',
@@ -21,7 +22,8 @@ const statusTone = {
 export function ReferralsPage() {
   const referralsQuery = useReferrals();
   const data = referralsQuery.data;
-  const link = data?.code ? `${window.location.origin}/register?ref=${encodeURIComponent(data.code)}` : '';
+  // Shared links must point at the public website, even when viewed in the app.
+  const link = data?.code ? `${publicSiteUrl()}/register?ref=${encodeURIComponent(data.code)}` : '';
 
   return (
     <>

@@ -23,6 +23,8 @@ const envSchema = z.object({
   API_BASE_URL: z.string().url().default('http://localhost:4000'),
   CLIENT_URL: z.string().url().default('http://localhost:5173'),
   ADDITIONAL_CORS_ORIGINS: z.string().optional().default(''),
+  // Origins of the SubPlug mobile app's web view (see client/capacitor.config.ts).
+  MOBILE_APP_ORIGINS: z.string().optional().default('https://app.subplug.local,capacitor://app.subplug.local'),
 
   MONGODB_URI: z.string().min(1),
   REQUIRE_REPLICA_SET: bool(true),
@@ -219,6 +221,7 @@ if (isProduction) {
 export const corsOrigins = [
   env.CLIENT_URL,
   ...env.ADDITIONAL_CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
+  ...env.MOBILE_APP_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
 ];
 
 const LOOPBACK_ORIGIN = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d{1,5})?$/;

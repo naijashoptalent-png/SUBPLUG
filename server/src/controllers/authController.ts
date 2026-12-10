@@ -2,7 +2,15 @@ import { Request, Response } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
 import { COOKIES } from '../config/constants';
 import { generateCsrfToken } from '../utils/reference';
-import { clearAuthCookies, revokeAllSessions, revokeRefreshToken, rotateRefreshToken, setAuthCookies, setCsrfCookie } from '../services/tokenService';
+import {
+  clearAuthCookies,
+  deliverSession,
+  isMobileClient,
+  revokeAllSessions,
+  revokeRefreshToken,
+  rotateRefreshToken,
+  setCsrfCookie,
+} from '../services/tokenService';
 import * as authService from '../services/authService';
 import { getWallet } from '../services/walletService';
 import { AppError } from '../utils/AppError';
@@ -34,8 +42,17 @@ export const twoFactorLogin = asyncHandler(async (req: Request, res: Response) =
   res.json({ data: result });
 });
 
+/** The website sends its refresh token as a cookie; the mobile app sends it in the body. */
+function refreshTokenFrom(req: Request): string | undefined {
+  if (isMobileClient(req)) {
+    const token = (req.body as { refreshToken?: unknown } | undefined)?.refreshToken;
+    return typeof token === 'string' && token.length <= 200 ? token : undefined;
+  }
+  return req.cookies?.[COOKIES.refresh];
+}
+
 export const logout = asyncHandler(async (req: Request, res: Response) => {
-  await revokeRefreshToken(req.cookies?.[COOKIES.refresh]);
+  await revokeRefreshToken(refreshTokenFrom(req));
   clearAuthCookies(res);
   if (req.user) {
     await writeAudit({
@@ -51,12 +68,11 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
 });
 
 export const refresh = asyncHandler(async (req: Request, res: Response) => {
-  const token = req.cookies?.[COOKIES.refresh];
+  const token = refreshTokenFrom(req);
   if (!token) throw AppError.unauthorized('Session expired. Please sign in.', 'NO_REFRESH_TOKEN');
   try {
     const session = await rotateRefreshToken(token, req);
-    setAuthCookies(res, session.accessToken, session.refreshToken);
-    res.json({ data: { refreshed: true } });
+    res.json({ data: { refreshed: true, ...deliverSession(req, res, session) } });
   } catch (error) {
     clearAuthCookies(res);
     throw error;

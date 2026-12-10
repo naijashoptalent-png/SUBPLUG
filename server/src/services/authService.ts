@@ -15,6 +15,7 @@ import { notify } from './notificationService';
 import { getSetting } from './settingsService';
 import {
   createSession,
+  deliverSession,
   signAccessToken,
   signTwoFactorChallenge,
   setAuthCookies,
@@ -253,7 +254,7 @@ export async function loginUser(
   await user.save();
 
   const session = await createSession(user, req);
-  setAuthCookies(res, session.accessToken, session.refreshToken);
+  const delivered = deliverSession(req, res, session);
 
   await writeAudit({
     actorId: String(user._id),
@@ -264,7 +265,7 @@ export async function loginUser(
     req,
   });
 
-  return { user: publicUser(user.toObject()) };
+  return { user: publicUser(user.toObject()), ...delivered };
 }
 
 export async function completeTwoFactorLogin(
@@ -286,7 +287,7 @@ export async function completeTwoFactorLogin(
   user.lastLoginAt = new Date();
   await user.save();
   const session = await createSession(user, req);
-  setAuthCookies(res, session.accessToken, session.refreshToken);
+  const delivered = deliverSession(req, res, session);
   await writeAudit({
     actorId: String(user._id),
     actorRole: user.role,
@@ -295,7 +296,7 @@ export async function completeTwoFactorLogin(
     entityId: String(user._id),
     req,
   });
-  return { user: publicUser(user.toObject()) };
+  return { user: publicUser(user.toObject()), ...delivered };
 }
 
 export async function getProfile(userId: string) {

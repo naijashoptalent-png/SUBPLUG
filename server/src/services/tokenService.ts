@@ -102,6 +102,31 @@ export interface IssuedSession {
   refreshToken: string;
 }
 
+/**
+ * The SubPlug mobile app identifies itself with this header. A browser page
+ * on another site cannot send a custom header without passing CORS, so the
+ * header doubles as CSRF protection for app requests (custom-header defence).
+ */
+export const MOBILE_CLIENT_HEADER = 'x-subplug-client';
+const MOBILE_CLIENTS = new Set(['android', 'ios']);
+
+export function isMobileClient(req: Request): boolean {
+  return MOBILE_CLIENTS.has(String(req.get(MOBILE_CLIENT_HEADER) ?? '').toLowerCase());
+}
+
+/**
+ * Hands a new session to the caller: as httpOnly cookies for the website, or
+ * in the response body for the mobile app, which keeps the tokens in the
+ * device's encrypted keystore and sends them as a Bearer header.
+ */
+export function deliverSession(req: Request, res: Response, session: IssuedSession) {
+  if (isMobileClient(req)) {
+    return { tokens: { accessToken: session.accessToken, refreshToken: session.refreshToken } };
+  }
+  setAuthCookies(res, session.accessToken, session.refreshToken);
+  return {};
+}
+
 export async function createSession(user: { _id: unknown; role: Role }, req: Request): Promise<IssuedSession> {
   const refreshToken = randomToken(48);
   await Session.create({

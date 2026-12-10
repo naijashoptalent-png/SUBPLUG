@@ -13,6 +13,7 @@ import { parseNairaToMinor } from '@/lib/format';
 import { getErrorMessage } from '@/lib/errors';
 import { useManualFundingSettings } from '@/hooks/useWallet';
 import { ManualFundingCard } from '@/components/wallet/ManualFundingCard';
+import { isNativeApp, openCheckout } from '@/lib/native';
 
 const presets = [1000, 2000, 5000, 10000, 20000];
 
@@ -96,6 +97,11 @@ export function FundWalletDialog({
       onOpenChange(false);
       if (url.origin === window.location.origin) {
         navigate(`${url.pathname}${url.search}`);
+      } else if (isNativeApp) {
+        // App: pay in a secure browser tab, then check the result in the app.
+        await openCheckout(url.toString(), () =>
+          navigate(`/wallet/funding/callback?reference=${encodeURIComponent(result.reference)}`)
+        );
       } else {
         window.location.assign(url.toString());
       }
