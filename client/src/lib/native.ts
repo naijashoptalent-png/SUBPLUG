@@ -22,10 +22,25 @@ const REFRESH_KEY = 'session.refresh';
 let accessToken: string | null = null;
 let refreshToken: string | null = null;
 
-async function storage() {
-  const { SecureStorage } = await import('@aparajita/capacitor-secure-storage');
-  await SecureStorage.setKeyPrefix('subplug.');
-  return SecureStorage;
+/**
+ * The keystore plugin, wrapped in a plain object. Never return a Capacitor
+ * plugin directly from an async function: the plugin proxy claims to have a
+ * `then` method, so the promise tries to call SecureStorage.then() and never
+ * settles. That froze app start-up on the splash screen.
+ */
+let storagePromise: Promise<{ store: (typeof import('@aparajita/capacitor-secure-storage'))['SecureStorage'] }> | null =
+  null;
+function storage() {
+  storagePromise ??= import('@aparajita/capacitor-secure-storage').then(async ({ SecureStorage }) => {
+    await SecureStorage.setKeyPrefix('subplug.');
+    return { store: SecureStorage };
+  });
+  return storagePromise;
+}
+
+/** Resolves `fallback` if `promise` takes longer than `ms`, so storage can never block start-up. */
+function withTimeout<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return Promise.race([promise, new Promise<T>((resolve) => setTimeout(() => resolve(fallback), ms))]);
 }
 
 export interface SessionTokens {
@@ -43,12 +58,16 @@ export function getRefreshToken() {
 
 export async function loadSession() {
   if (!isNativeApp) return;
+  const read = async () => {
+    const { store } = await storage();
+    return { access: await store.getItem(ACCESS_KEY), refresh: await store.getItem(REFRESH_KEY) };
+  };
   try {
-    const store = await storage();
-    accessToken = await store.getItem(ACCESS_KEY);
-    refreshToken = await store.getItem(REFRESH_KEY);
+    // A slow or broken keystore means "signed out", never a frozen app.
+    const tokens = await withTimeout(read(), 4000, { access: null, refresh: null });
+    accessToken = tokens.access;
+    refreshToken = tokens.refresh;
   } catch {
-    // A corrupted or unavailable keystore entry just means "signed out".
     accessToken = null;
     refreshToken = null;
   }
@@ -58,9 +77,13 @@ export async function saveSession(tokens: SessionTokens) {
   accessToken = tokens.accessToken;
   refreshToken = tokens.refreshToken;
   if (!isNativeApp) return;
-  const store = await storage();
-  await store.setItem(ACCESS_KEY, tokens.accessToken);
-  await store.setItem(REFRESH_KEY, tokens.refreshToken);
+  try {
+    const { store } = await storage();
+    await store.setItem(ACCESS_KEY, tokens.accessToken);
+    await store.setItem(REFRESH_KEY, tokens.refreshToken);
+  } catch {
+    // Still signed in for this session; the user signs in again next launch.
+  }
 }
 
 export async function clearSession() {
@@ -68,7 +91,7 @@ export async function clearSession() {
   refreshToken = null;
   if (!isNativeApp) return;
   try {
-    const store = await storage();
+    const { store } = await storage();
     await store.removeItem(ACCESS_KEY);
     await store.removeItem(REFRESH_KEY);
   } catch {
@@ -82,13 +105,16 @@ export async function clearSession() {
 
 export async function initNativeApp(options: { onResume: () => void; goBack: () => void; canGoBack: () => boolean }) {
   if (!isNativeApp) return;
-  await loadSession();
+  // The session was already loaded in main.tsx before the first render.
 
   const [{ App }, { StatusBar, Style }, { SplashScreen }] = await Promise.all([
     import('@capacitor/app'),
     import('@capacitor/status-bar'),
     import('@capacitor/splash-screen'),
   ]);
+
+  // First: the screen is painted, so take the splash away. Nothing below may delay this.
+  requestAnimationFrame(() => void SplashScreen.hide({ fadeOutDuration: 200 }).catch(() => undefined));
 
   try {
     await StatusBar.setStyle({ style: Style.Dark });
@@ -97,17 +123,17 @@ export async function initNativeApp(options: { onResume: () => void; goBack: () 
     // Not supported on every device.
   }
 
-  // Back button: go back inside the app; leave the app only from the root screens.
-  await App.addListener('backButton', () => {
-    if (options.canGoBack()) options.goBack();
-    else void App.exitApp();
-  });
-
-  // Coming back to the app (e.g. after paying in the browser tab): refresh data.
-  await App.addListener('resume', () => options.onResume());
-
-  // Hide the splash once the first screen has painted.
-  requestAnimationFrame(() => void SplashScreen.hide({ fadeOutDuration: 200 }));
+  try {
+    // Back button: go back inside the app; leave the app only from the root screens.
+    await App.addListener('backButton', () => {
+      if (options.canGoBack()) options.goBack();
+      else void App.exitApp();
+    });
+    // Coming back to the app (e.g. after paying in the browser tab): refresh data.
+    await App.addListener('resume', () => options.onResume());
+  } catch {
+    // The app still works without these conveniences.
+  }
 }
 
 /**

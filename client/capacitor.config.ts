@@ -22,8 +22,11 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      // Hidden by the app itself once the first screen has painted.
-      launchAutoHide: false,
+      // The app hides the splash as soon as its first screen paints. Android
+      // also hides it after 3 seconds regardless, so a start-up problem can
+      // never leave customers stuck on the splash.
+      launchAutoHide: true,
+      launchShowDuration: 3000,
       backgroundColor: '#263d0d',
       showSpinner: false,
       androidScaleType: 'CENTER_CROP',
