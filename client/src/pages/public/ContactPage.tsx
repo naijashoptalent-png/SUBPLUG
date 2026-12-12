@@ -67,7 +67,7 @@ export function ContactPage() {
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 Email
               </div>
-              <a href={`mailto:${settings.support.email}`} className="mt-2 block text-sm font-semibold text-ink hover:text-brand-700 dark:hover:text-brand-300">
+              <a href={`mailto:${settings.support.email}`} className="mt-2 block text-sm font-semibold text-ink hover:underline">
                 {settings.support.email}
               </a>
               <p className="mt-1 text-xs leading-5 text-muted">Best for detailed issues and attachments.</p>
@@ -78,7 +78,7 @@ export function ContactPage() {
                 <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                 Phone
               </div>
-              <a href={`tel:${settings.support.phone}`} className="mt-2 block text-sm font-semibold text-ink hover:text-brand-700 dark:hover:text-brand-300">
+              <a href={`tel:${settings.support.phone}`} className="mt-2 block text-sm font-semibold text-ink hover:underline">
                 {settings.support.phone}
               </a>
               <p className="mt-1 text-xs leading-5 text-muted">Call during published support hours.</p>
@@ -94,9 +94,9 @@ export function ContactPage() {
             </Card>
 
             {isAuthenticated ? (
-              <div className="rounded-2xl border border-brand-500/20 bg-brand-500/5 p-5">
+              <div className="rounded-[14px] border border-volt-deep/60 bg-volt/10 p-5">
                 <div className="flex items-center gap-2">
-                  <MessageSquareText className="h-4 w-4 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+                  <MessageSquareText className="h-4 w-4 text-ink " aria-hidden="true" />
                   <p className="text-sm font-semibold">Already signed in?</p>
                 </div>
                 <p className="mt-1 text-xs leading-5 text-muted">
@@ -112,7 +112,7 @@ export function ContactPage() {
           <Card className="p-6">
             {sent ? (
               <div className="flex flex-col items-center py-8 text-center">
-                <span className="grid h-14 w-14 place-items-center rounded-2xl bg-success/10 text-success">
+                <span className="grid h-14 w-14 place-items-center rounded-[14px] bg-success/10 text-success">
                   <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
                 </span>
                 <h2 className="mt-4 text-xl font-semibold">Message received</h2>

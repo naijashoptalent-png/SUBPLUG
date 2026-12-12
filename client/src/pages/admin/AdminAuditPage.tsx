@@ -208,7 +208,7 @@ export function AdminAuditPage() {
                       <td className="max-w-[280px]">
                         {log.metadata && Object.keys(log.metadata).length ? (
                           <details className="group">
-                            <summary className="cursor-pointer text-[11px] font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                            <summary className="cursor-pointer text-[11px] font-semibold text-ink hover:underline ">
                               View metadata
                             </summary>
                             <pre className="scroll-thin mt-2 max-h-56 overflow-auto rounded-xl border border-line bg-surface p-3 text-[10px] leading-5">

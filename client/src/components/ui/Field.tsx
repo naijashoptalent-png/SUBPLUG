@@ -218,7 +218,7 @@ export const Checkbox = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInp
           ref={ref}
           id={id}
           type="checkbox"
-          className="mt-0.5 h-4 w-4 shrink-0 rounded border-line text-brand-700 accent-brand-700 focus:ring-brand-500"
+          className="mt-0.5 h-4 w-4 shrink-0 rounded border-line text-ink accent-ink focus:ring-ink"
           {...props}
         />
         <label htmlFor={id} className="text-sm leading-5 text-muted">

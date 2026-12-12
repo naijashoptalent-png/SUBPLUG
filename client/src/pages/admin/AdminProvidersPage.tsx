@@ -156,7 +156,7 @@ export function AdminProvidersPage() {
               <>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
+                    <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
                       <Wifi className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div>
@@ -218,7 +218,7 @@ export function AdminProvidersPage() {
               <>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-info/10 text-info">
+                    <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-info/10 text-info">
                       <CreditCard className="h-5 w-5" aria-hidden="true" />
                     </span>
                     <div>
@@ -243,7 +243,7 @@ export function AdminProvidersPage() {
                 </div>
 
                 {data.payments.length > 0 ? (
-                  <ul className="mt-5 divide-y divide-line rounded-2xl border border-line">
+                  <ul className="mt-5 divide-y divide-line rounded-[14px] border border-line">
                     {data.payments.map((payment) => (
                       <li key={payment.key} className="flex items-center justify-between gap-3 px-4 py-3">
                         <div className="min-w-0">

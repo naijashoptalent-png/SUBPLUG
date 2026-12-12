@@ -94,7 +94,7 @@ export function HowItWorksPage() {
           {journey.map((step, index) => (
             <Card key={step.title} className="p-6">
               <div className="flex items-start gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
                   <step.icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
@@ -132,9 +132,9 @@ export function HowItWorksPage() {
           </div>
         </div>
 
-        <div className="mt-14 rounded-3xl bg-brand-950 p-6 text-white sm:p-8">
+        <div className="mt-14 balance-card rounded-[18px] p-6 text-white sm:p-8">
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-brand-300" aria-hidden="true" />
+            <ShieldCheck className="mt-0.5 h-6 w-6 shrink-0 text-volt" aria-hidden="true" />
             <div>
               <h2 className="text-xl font-semibold text-white">Your records are the same records support sees</h2>
               <p className="mt-2 text-sm leading-7 text-white/70">
@@ -149,8 +149,8 @@ export function HowItWorksPage() {
               { icon: ReceiptText, label: 'Purchase receipts', copy: 'Provider references & tokens' },
               { icon: CircleHelp, label: 'Support tickets', copy: 'Linked to transaction references' },
             ].map((item) => (
-              <div key={item.label} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                <item.icon className="h-4 w-4 text-brand-300" aria-hidden="true" />
+              <div key={item.label} className="rounded-[14px] border border-white/10 bg-white/5 p-4">
+                <item.icon className="h-4 w-4 text-volt" aria-hidden="true" />
                 <p className="mt-2 text-xs font-semibold text-white">{item.label}</p>
                 <p className="mt-0.5 text-[11px] leading-5 text-white/60">{item.copy}</p>
               </div>

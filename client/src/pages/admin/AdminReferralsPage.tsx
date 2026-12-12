@@ -42,7 +42,7 @@ function PersonCell({ person, showCode = false }: { person: ReferralPerson; show
     <div className="min-w-0">
       <Link
         to={`/admin/users/${person.id}`}
-        className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+        className="text-xs font-semibold text-ink hover:underline "
       >
         {person.fullName}
       </Link>
@@ -114,7 +114,7 @@ export function AdminReferralsPage() {
             : 'Who introduced whom, and what each referrer earned.'
         }
         actions={
-          <Link to="/admin/settings" className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300">
+          <Link to="/admin/settings" className="text-xs font-semibold text-ink hover:underline ">
             Referral settings
           </Link>
         }
@@ -324,7 +324,7 @@ export function AdminReferralsPage() {
                           <div>
                             <Link
                               to={`/admin/transactions/${referral.qualifyingTransaction.reference}`}
-                              className="font-mono text-[10px] text-brand-700 hover:underline dark:text-brand-300"
+                              className="font-mono text-[10px] text-ink hover:underline "
                             >
                               {referral.qualifyingTransaction.reference}
                             </Link>

@@ -3,7 +3,6 @@ import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ShieldCheck } from 'lucide-react';
 import { toast } from 'sonner';
 import { Input } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
@@ -58,11 +57,8 @@ export function TwoFactorPage() {
       </Helmet>
 
       <div className="mb-8">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
-          <ShieldCheck className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <h1 className="mt-4 text-2xl font-semibold sm:text-3xl">Enter your authenticator code</h1>
-        <p className="mt-1.5 text-sm text-muted">
+        <h1 className="text-[32px] font-semibold leading-[1] tracking-[-0.035em] sm:text-[38px]">Enter your authenticator code</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">
           Open your authenticator app and enter the current 6-digit code for SubPlug.
         </p>
       </div>
@@ -92,7 +88,7 @@ export function TwoFactorPage() {
 
       <p className="mt-6 text-center text-sm text-muted">
         Lost access to your authenticator?{' '}
-        <Link to="/contact" className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
+        <Link to="/contact" className="font-semibold text-ink underline decoration-volt-deep decoration-2 underline-offset-4 hover:decoration-ink">
           Contact support
         </Link>
       </p>

@@ -114,23 +114,23 @@ export function SupportTicketPage() {
               return (
                 <div key={message._id ?? index} className={cn('flex gap-2.5', fromCustomer ? 'justify-end' : 'justify-start')}>
                   {!fromCustomer ? (
-                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300">
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
                       <LifeBuoy className="h-3.5 w-3.5" aria-hidden="true" />
                     </span>
                   ) : null}
                   <div
                     className={cn(
-                      'max-w-[85%] rounded-2xl px-4 py-3 text-sm',
+                      'max-w-[85%] rounded-[14px] px-4 py-3 text-sm',
                       fromCustomer
-                        ? 'rounded-br-md bg-brand-700 text-white dark:bg-brand-500 dark:text-brand-950'
+                        ? 'rounded-br-md bg-ink text-surface'
                         : 'rounded-bl-md border border-line bg-surface text-ink'
                     )}
                   >
-                    <p className={cn('text-[10px] font-semibold uppercase tracking-wider', fromCustomer ? 'text-white/65 dark:text-brand-950/60' : 'text-subtle')}>
+                    <p className={cn('text-[10px] font-semibold uppercase tracking-wider', fromCustomer ? 'text-surface/65' : 'text-subtle')}>
                       {mine ? 'You' : message.authorRole === 'CUSTOMER' ? message.authorName : `Support · ${message.authorName}`}
                     </p>
                     <p className="mt-1 whitespace-pre-wrap leading-6">{message.body}</p>
-                    <p className={cn('mt-1.5 text-[10px]', fromCustomer ? 'text-white/55 dark:text-brand-950/50' : 'text-subtle')}>
+                    <p className={cn('mt-1.5 text-[10px]', fromCustomer ? 'text-surface/55' : 'text-subtle')}>
                       {formatDateTime(message.createdAt)}
                     </p>
                   </div>
@@ -183,7 +183,7 @@ export function SupportTicketPage() {
                     value: ticket.transactionReference ? (
                       <Link
                         to={`/dashboard/transactions/${ticket.transactionReference}`}
-                        className="font-mono text-xs text-brand-700 hover:underline dark:text-brand-300"
+                        className="font-mono text-xs text-ink hover:underline "
                       >
                         {ticket.transactionReference}
                       </Link>

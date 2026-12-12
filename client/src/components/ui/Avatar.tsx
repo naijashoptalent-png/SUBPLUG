@@ -18,7 +18,7 @@ export function Avatar({
   return (
     <span
       className={cn(
-        'inline-grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-600 to-brand-800 font-semibold uppercase text-white dark:from-brand-400 dark:to-brand-600 dark:text-brand-950',
+        'inline-grid shrink-0 place-items-center rounded-full bg-volt font-semibold uppercase text-[#17200f] ring-1 ring-inset ring-black/10',
         sizes,
         className
       )}

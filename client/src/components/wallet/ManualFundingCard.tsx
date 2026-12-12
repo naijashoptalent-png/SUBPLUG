@@ -35,7 +35,7 @@ export function ManualFundingCard({
       <Card className={embedded ? 'space-y-3 p-5' : 'mt-6 space-y-3 p-5'} aria-label="Loading manual transfer details">
         <div className="h-5 w-48 animate-pulse rounded bg-surface" />
         <div className="h-4 w-full animate-pulse rounded bg-surface" />
-        <div className="h-16 w-full animate-pulse rounded-2xl bg-surface" />
+        <div className="h-16 w-full animate-pulse rounded-[14px] bg-surface" />
       </Card>
     );
   }
@@ -111,7 +111,7 @@ export function ManualFundingCard({
             Transfer to this account, then submit your transfer details. Your wallet is credited after verification.
           </p>
         ) : null}
-        <div className="grid min-w-0 gap-3 rounded-2xl border border-line bg-surface p-3 sm:grid-cols-3 sm:p-4">
+        <div className="grid min-w-0 gap-3 rounded-[14px] border border-line bg-surface p-3 sm:grid-cols-3 sm:p-4">
           <div className="min-w-0">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-subtle">Bank</p>
             <p className="mt-1 text-sm font-semibold text-ink">{manual.bankName}</p>

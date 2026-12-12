@@ -218,7 +218,7 @@ export function PayCablePage() {
 
             {validationError ? <Alert variant="danger">{validationError}</Alert> : null}
             {validation ? (
-              <div className="rounded-2xl border border-success/25 bg-success/10 p-4">
+              <div className="rounded-[14px] border border-success/25 bg-success/10 p-4">
                 <div className="flex items-start gap-3">
                   <CircleUserRound className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                   <div>
@@ -236,13 +236,13 @@ export function PayCablePage() {
               </div>
 
               {!cableProvider ? (
-                <div className="rounded-2xl border border-dashed border-line bg-surface px-4 py-6 text-center text-xs text-muted">
+                <div className="rounded-[14px] border border-dashed border-line bg-surface px-4 py-6 text-center text-xs text-muted">
                   Select a provider to load its packages.
                 </div>
               ) : packagesQuery.isLoading ? (
                 <div className="grid gap-2 sm:grid-cols-2">
                   {Array.from({ length: 4 }).map((_, index) => (
-                    <Skeleton key={index} className="h-20 w-full rounded-2xl" />
+                    <Skeleton key={index} className="h-20 w-full rounded-[14px]" />
                   ))}
                 </div>
               ) : packagesQuery.isError ? (
@@ -271,17 +271,17 @@ export function PayCablePage() {
                         onClick={() =>
                           form.setValue('providerPlanId', pkg.providerPlanId, { shouldValidate: true })
                         }
-                        className={`flex items-center justify-between gap-3 rounded-2xl border p-4 text-left transition ${
+                        className={`flex items-center justify-between gap-3 rounded-[14px] border p-4 text-left transition ${
                           selected
-                            ? 'border-brand-500 bg-brand-500/10 ring-2 ring-brand-500/10'
-                            : 'border-line bg-surface hover:border-brand-400/50'
+                            ? 'border-ink bg-volt/25 ring-2 ring-volt/40'
+                            : 'border-line bg-surface hover:border-ink/30'
                         }`}
                       >
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold">{pkg.name}</p>
                           <p className="mt-0.5 text-[11px] text-muted">{pkg.validity ?? 'Provider-defined duration'}</p>
                         </div>
-                        <p className="shrink-0 text-right text-sm font-semibold text-brand-800 dark:text-brand-200">
+                        <p className="shrink-0 text-right text-sm font-semibold text-ink ">
                           {formatNaira(pkg.priceMinor)}
                           {pkg.standardPriceMinor && pkg.standardPriceMinor > pkg.priceMinor ? (
                             <s className="block text-[10px] font-medium text-subtle" title="Standard price">
@@ -301,7 +301,7 @@ export function PayCablePage() {
 
             <CouponField service="CABLE" orderMinor={selectedPackage?.priceMinor ?? 0} value={coupon} onChange={setCoupon} />
 
-            <div className="rounded-2xl border border-line bg-surface p-4">
+            <div className="rounded-[14px] border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-muted">Package price</span>
                 <span className="font-semibold">
@@ -316,7 +316,7 @@ export function PayCablePage() {
               ) : null}
               <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2">
                 <span className="text-sm font-medium">Total to pay</span>
-                <span className="text-lg font-semibold text-brand-800 dark:text-brand-200">
+                <span className="text-lg font-semibold text-ink ">
                   {selectedPackage ? formatNaira(coupon ? coupon.payableMinor : selectedPackage.priceMinor) : '—'}
                 </span>
               </div>
@@ -352,7 +352,7 @@ export function PayCablePage() {
           </Card>
           <Card className="p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <ShieldCheck className="h-4 w-4 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-ink " aria-hidden="true" />
               Subscription timing
             </h2>
             <p className="mt-2 text-xs leading-6 text-muted">
@@ -385,7 +385,7 @@ export function PayCablePage() {
       >
         {receipt ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
+            <div className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-4">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-success/10 text-success">
                   <CheckCircle2 className="h-5 w-5" aria-hidden="true" />

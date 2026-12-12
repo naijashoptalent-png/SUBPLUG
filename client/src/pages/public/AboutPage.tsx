@@ -65,7 +65,7 @@ export function AboutPage() {
         <div className="grid gap-4 sm:grid-cols-2">
           {principles.map((principle) => (
             <Card key={principle.title} className="p-5">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
                 <principle.icon className="h-4 w-4" aria-hidden="true" />
               </span>
               <h2 className="mt-3.5 text-base font-semibold">{principle.title}</h2>
@@ -136,8 +136,8 @@ export function AboutPage() {
                 copy: 'Roles separate customers, support staff and administrators. Wallet adjustments, refund decisions and settings changes produce audit entries with actor and context.',
               },
             ].map((item) => (
-              <div key={item.title} className="flex items-start gap-3.5 rounded-2xl border border-line bg-raised p-4">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-brand-700 dark:text-brand-300">
+              <div key={item.title} className="flex items-start gap-3.5 rounded-[14px] border border-line bg-raised p-4">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-ink ">
                   <item.icon className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -149,9 +149,9 @@ export function AboutPage() {
           </div>
         </section>
 
-        <section className="mt-14 rounded-3xl border border-brand-500/20 bg-brand-500/5 p-6 sm:p-8">
+        <section className="mt-14 rounded-[18px] border border-volt-deep/60 bg-volt/10 p-6 sm:p-8">
           <div className="flex items-start gap-3">
-            <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+            <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-ink " aria-hidden="true" />
             <div>
               <h2 className="text-xl font-semibold">Built for the realities of the market</h2>
               <p className="mt-2 text-sm leading-7 text-muted">

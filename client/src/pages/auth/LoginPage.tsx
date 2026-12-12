@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-do
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowRight, LockKeyhole } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { Input, PasswordInput } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
@@ -67,11 +67,8 @@ export function LoginPage() {
       </Helmet>
 
       <div className="mb-8">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
-          <LockKeyhole className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <h1 className="mt-4 text-2xl font-semibold sm:text-3xl">Welcome back</h1>
-        <p className="mt-1.5 text-sm text-muted">Sign in to continue to your wallet and recent transactions.</p>
+        <h1 className="text-[32px] font-semibold leading-[1] tracking-[-0.035em] sm:text-[38px]">Welcome back</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">Sign in to top up, pay and find your receipts.</p>
       </div>
 
       {state.message ? (
@@ -103,7 +100,7 @@ export function LoginPage() {
             {...register('password')}
           />
           <div className="mt-2 text-right">
-            <Link to="/forgot-password" className="text-xs font-medium text-brand-700 hover:underline dark:text-brand-300">
+            <Link to="/forgot-password" className="text-xs font-semibold text-ink underline decoration-volt-deep decoration-2 underline-offset-4 hover:decoration-ink">
               Forgot password?
             </Link>
           </div>
@@ -116,13 +113,13 @@ export function LoginPage() {
 
       <p className="mt-6 text-center text-sm text-muted">
         New to SubPlug?{' '}
-        <Link to="/register" className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
+        <Link to="/register" className="font-semibold text-ink underline decoration-volt-deep decoration-2 underline-offset-4 hover:decoration-ink">
           Create an account
         </Link>
       </p>
 
-      <p className="mt-8 rounded-2xl border border-line bg-surface/70 px-4 py-3 text-center text-[11px] leading-5 text-subtle">
-        Access is protected by rate limiting and account lockout. Never share your password or one-time codes with anyone.
+      <p className="mt-8 border-t border-dashed border-line pt-5 text-center text-xs leading-5 text-subtle">
+        SubPlug staff will never ask for your password or one-time code. Not on the phone, not on WhatsApp.
       </p>
     </div>
   );

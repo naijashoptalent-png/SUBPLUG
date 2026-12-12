@@ -91,7 +91,7 @@ export function WalletPage() {
       ) : null}
 
       <div className="mt-6 grid gap-4 md:grid-cols-3">
-        <div className="balance-card relative overflow-hidden rounded-[1.75rem] p-6 text-white shadow-glow md:col-span-1">
+        <div className="balance-card relative overflow-hidden rounded-[18px] p-6 text-white shadow-glow md:col-span-1">
           <div className="absolute -right-10 -top-12 h-36 w-36 rounded-full border border-white/10" aria-hidden="true" />
           <div className="flex items-center justify-between gap-2 text-white/70">
             <div className="flex items-center gap-2">
@@ -261,7 +261,7 @@ export function WalletPage() {
                           {entry.transaction?.reference ? (
                             <Link
                               to={`/dashboard/transactions/${entry.transaction.reference}`}
-                              className="font-mono text-[10px] text-brand-700 hover:underline dark:text-brand-300"
+                              className="font-mono text-[10px] text-ink hover:underline "
                             >
                               {entry.reference}
                             </Link>
@@ -310,7 +310,7 @@ export function WalletPage() {
             <ul className="divide-y divide-line">
               {fundingsQuery.data.fundings.map((funding) => (
                 <li key={funding.reference} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
+                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
                     <Banknote className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
@@ -334,14 +334,14 @@ export function WalletPage() {
                           navigate(`/wallet/funding/callback?reference=${encodeURIComponent(funding.reference)}`)
                         );
                       }}
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:underline "
                     >
                       Continue <ExternalLink className="h-3 w-3" aria-hidden="true" />
                     </a>
                   ) : funding.status === 'SUCCESSFUL' ? (
                     <Link
                       to={`/wallet/funding/callback?reference=${funding.reference}`}
-                      className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                      className="text-xs font-semibold text-ink hover:underline "
                     >
                       Receipt
                     </Link>

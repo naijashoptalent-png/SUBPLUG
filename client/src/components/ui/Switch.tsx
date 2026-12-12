@@ -33,12 +33,12 @@ export function Switch({
         onClick={() => onCheckedChange(!checked)}
         className={cn(
           'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors disabled:opacity-50',
-          checked ? 'border-brand-600 bg-brand-600' : 'border-line bg-surface'
+          checked ? 'border-ink bg-ink' : 'border-line bg-surface'
         )}
       >
         <span
           className={cn(
-            'inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform',
+            'inline-block h-4 w-4 transform rounded-full bg-raised shadow ring-1 ring-black/10 transition-transform',
             checked ? 'translate-x-6' : 'translate-x-1'
           )}
         />

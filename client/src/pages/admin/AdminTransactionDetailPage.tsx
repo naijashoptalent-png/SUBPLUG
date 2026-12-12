@@ -56,7 +56,7 @@ export function AdminTransactionDetailPage() {
       <div className="space-y-5">
         <Skeleton className="h-9 w-48" />
         <Card className="space-y-4 p-6">
-          <Skeleton className="h-16 w-16 rounded-2xl" />
+          <Skeleton className="h-16 w-16 rounded-[14px]" />
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-40 w-full" />
         </Card>
@@ -273,9 +273,9 @@ export function AdminTransactionDetailPage() {
                 <Alert variant="danger" title="Failure reason" className="mt-5">{transaction.failureReason}</Alert>
               ) : null}
               {transaction.fulfillment.token ? (
-                <div className="mt-5 rounded-2xl border border-brand-500/25 bg-brand-500/10 p-4">
+                <div className="mt-5 rounded-[14px] border border-volt-deep/60 bg-volt/30 p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-brand-800 dark:text-brand-200">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink ">
                       Prepaid token
                     </p>
                     <CopyButton value={transaction.fulfillment.token} />
@@ -289,7 +289,7 @@ export function AdminTransactionDetailPage() {
           <Card>
             <CardHeader title="Provider payload" description="Redacted provider response retained for investigation" />
             <div className="p-5">
-              <pre className="scroll-thin max-h-96 overflow-auto rounded-2xl border border-line bg-surface p-4 text-[11px] leading-5">
+              <pre className="scroll-thin max-h-96 overflow-auto rounded-[14px] border border-line bg-surface p-4 text-[11px] leading-5">
                 {transaction.providerPayload
                   ? JSON.stringify(transaction.providerPayload, null, 2)
                   : 'No provider payload recorded.'}
@@ -431,7 +431,7 @@ export function AdminTransactionDetailPage() {
       >
         <div className="space-y-4 text-sm">
           {actionError ? <Alert variant="danger">{actionError}</Alert> : null}
-          <div className="rounded-2xl border border-line bg-surface px-4 py-3">
+          <div className="rounded-[14px] border border-line bg-surface px-4 py-3">
             <div className="flex justify-between gap-3">
               <span className="text-muted">Amount to return</span>
               <span className="font-semibold text-ink">{formatNaira(transaction.payableMinor)}</span>
@@ -463,7 +463,7 @@ export function AdminTransactionDetailPage() {
             onChange={(event) => setRefundReason(event.target.value)}
           />
           {refundNeedsConfirmation ? (
-            <label className="flex items-start gap-2.5 rounded-2xl border border-line p-3 text-xs text-ink">
+            <label className="flex items-start gap-2.5 rounded-[14px] border border-line p-3 text-xs text-ink">
               <input
                 type="checkbox"
                 className="mt-0.5 h-4 w-4 accent-current"

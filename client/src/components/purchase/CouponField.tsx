@@ -80,7 +80,7 @@ export function CouponField({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+        className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink hover:underline "
       >
         <BadgePercent className="h-3.5 w-3.5" aria-hidden="true" />
         Have a coupon code?

@@ -115,7 +115,7 @@ function Redemptions({ coupon }: { coupon: Coupon }) {
             {query.data.redemptions.map((r) => (
               <tr key={r.id}>
                 <td>
-                  <Link to={`/admin/users/${r.customer.id}`} className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                  <Link to={`/admin/users/${r.customer.id}`} className="text-xs font-semibold text-ink hover:underline ">
                     {r.customer.fullName}
                   </Link>
                   {r.customer.email ? <p className="text-[11px] text-muted">{r.customer.email}</p> : null}
@@ -124,7 +124,7 @@ function Redemptions({ coupon }: { coupon: Coupon }) {
                   {r.transaction ? (
                     <Link
                       to={`/admin/transactions/${r.transaction.reference}`}
-                      className="font-mono text-[10px] text-brand-700 hover:underline dark:text-brand-300"
+                      className="font-mono text-[10px] text-ink hover:underline "
                     >
                       {r.transaction.reference}
                     </Link>
@@ -490,7 +490,7 @@ export function AdminCouponsPage() {
                 onChange={(event) => set('expiresAt', event.target.value)}
               />
             </div>
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="coupon-active"
                 label="Switched on"

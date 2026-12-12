@@ -25,7 +25,7 @@ export function Alert({
   const config = variants[variant];
   const Icon = config.icon;
   return (
-    <div className={cn('flex items-start gap-3 rounded-2xl border px-4 py-3', config.classes, className)} role="note">
+    <div className={cn('flex items-start gap-3 rounded-[14px] border px-4 py-3', config.classes, className)} role="note">
       <span className="mt-0.5 shrink-0">{icon ?? <Icon className="h-4 w-4" aria-hidden="true" />}</span>
       <div className="min-w-0 text-sm">
         {title ? <p className="font-semibold">{title}</p> : null}

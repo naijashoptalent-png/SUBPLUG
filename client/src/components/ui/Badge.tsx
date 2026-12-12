@@ -6,13 +6,13 @@ import type { FundingStatus, TransactionStatus } from '@/types';
 export type BadgeTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger' | 'info' | 'purple';
 
 const tones: Record<BadgeTone, string> = {
-  neutral: 'bg-surface text-muted border-line',
-  brand: 'bg-brand-500/10 text-brand-700 border-brand-500/20 dark:text-brand-300',
-  success: 'bg-success/10 text-success border-success/20',
-  warning: 'bg-warning/10 text-warning border-warning/25',
-  danger: 'bg-danger/10 text-danger border-danger/25',
-  info: 'bg-info/10 text-info border-info/25',
-  purple: 'bg-purple-500/10 text-purple-700 border-purple-500/20 dark:text-purple-300',
+  neutral: 'bg-sunken/70 text-muted border-line',
+  brand: 'bg-volt/35 text-ink border-volt-deep/50 dark:bg-volt/15 dark:text-volt',
+  success: 'bg-success/[0.08] text-success border-success/30',
+  warning: 'bg-warning/[0.08] text-warning border-warning/30',
+  danger: 'bg-danger/[0.08] text-danger border-danger/30',
+  info: 'bg-info/[0.08] text-info border-info/30',
+  purple: 'bg-purple-500/[0.08] text-purple-700 border-purple-500/30 dark:text-purple-300',
 };
 
 export function Badge({
@@ -24,7 +24,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold leading-5',
+        'inline-flex items-center gap-1.5 rounded-md border px-1.5 py-px font-mono text-[10.5px] font-medium uppercase leading-5 tracking-[0.04em]',
         tones[tone],
         className
       )}

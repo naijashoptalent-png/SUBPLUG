@@ -4,6 +4,12 @@ import { BrowserRouter } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { HelmetProvider } from 'react-helmet-async';
 import App from './App';
+// Self-hosted so the Android app renders the right type offline, with no
+// third-party font request on every page load.
+import '@fontsource-variable/bricolage-grotesque/opsz.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
 import './index.css';
 import { queryClient } from '@/lib/queryClient';
 import { ensureCsrfToken } from '@/lib/api';

@@ -62,13 +62,13 @@ export function UserMenu({ compact = false }: { compact?: boolean }) {
 
       {open ? (
         <div
-          className="absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-2xl border border-line bg-raised shadow-lift"
+          className="absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-[14px] border border-line bg-raised shadow-lift"
           role="menu"
         >
           <div className="border-b border-line px-4 py-3">
             <p className="truncate text-sm font-semibold text-ink">{user.fullName}</p>
             <p className="truncate text-xs text-muted">{user.email}</p>
-            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-brand-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300">
+            <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-volt/30 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-ink ">
               {user.role === 'CUSTOMER' ? 'Customer' : user.role === 'ADMIN' ? 'Administrator' : 'Support'}
             </span>
           </div>

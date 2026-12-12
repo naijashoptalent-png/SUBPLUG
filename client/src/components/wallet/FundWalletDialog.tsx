@@ -172,10 +172,10 @@ export function FundWalletDialog({
                 type="button"
                 onClick={() => updateAmount(String(preset))}
                 className={cn(
-                  'min-h-10 rounded-xl border px-2 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500',
+                  'min-h-10 rounded-xl border px-2 py-2 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink',
                   minor === preset * 100
-                    ? 'border-brand-500 bg-brand-500/10 text-brand-700 dark:text-brand-300'
-                    : 'border-line bg-surface text-muted hover:border-brand-400/50 hover:text-ink'
+                    ? 'border-ink bg-volt/25 text-ink'
+                    : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
                 )}
               >
                 ₦{preset.toLocaleString('en-NG')}
@@ -196,10 +196,10 @@ export function FundWalletDialog({
                   <label
                     key={method.key}
                     className={cn(
-                      'flex min-w-0 cursor-pointer items-center gap-3 rounded-2xl border px-3 py-3 transition focus-within:ring-2 focus-within:ring-brand-500 sm:px-3.5',
+                      'flex min-w-0 cursor-pointer items-center gap-3 rounded-[14px] border px-3 py-3 transition focus-within:ring-2 focus-within:ring-ink sm:px-3.5',
                       selected
-                        ? 'border-brand-500 bg-brand-500/5 ring-1 ring-brand-500/30'
-                        : 'border-line bg-surface hover:border-brand-400/50'
+                        ? 'border-ink bg-volt/15 ring-1 ring-volt/50'
+                        : 'border-line bg-surface hover:border-ink/30'
                     )}
                   >
                     <input
@@ -213,7 +213,7 @@ export function FundWalletDialog({
                     <span
                       className={cn(
                         'grid h-9 w-9 shrink-0 place-items-center rounded-xl',
-                        selected ? 'bg-brand-500/15 text-brand-700 dark:text-brand-300' : 'bg-raised text-muted'
+                        selected ? 'bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt' : 'bg-raised text-muted'
                       )}
                     >
                       {method.key === 'manual' ? (
@@ -234,15 +234,15 @@ export function FundWalletDialog({
                         <span className="mt-0.5 block text-[10px] text-muted">Secure hosted checkout</span>
                       )}
                     </span>
-                    {selected ? <Check className="h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" /> : null}
+                    {selected ? <Check className="h-4 w-4 shrink-0 text-ink " aria-hidden="true" /> : null}
                   </label>
                 );
               })}
             </div>
           </fieldset>
         ) : selectedMethod ? (
-          <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
+          <div className="flex items-center gap-3 rounded-[14px] border border-line bg-surface px-4 py-3">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
               <CreditCard className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0 flex-1">
@@ -253,9 +253,9 @@ export function FundWalletDialog({
           </div>
         ) : null}
 
-        {!isManualFunding ? <div className="rounded-2xl border border-line bg-surface p-4">
+        {!isManualFunding ? <div className="rounded-[14px] border border-line bg-surface p-4">
           <div className="flex items-start gap-2.5">
-            <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+            <Wallet className="mt-0.5 h-4 w-4 shrink-0 text-ink " aria-hidden="true" />
             <p className="text-xs leading-6 text-muted">
               Your wallet is credited only after the gateway result is verified. Returning to SubPlug does not credit
               the balance by itself. If wallet funding is in test mode, the next page lets you approve or fail the test payment.

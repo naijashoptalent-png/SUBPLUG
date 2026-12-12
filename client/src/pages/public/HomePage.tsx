@@ -1,104 +1,100 @@
 import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
-import {
-  ArrowRight,
-  ArrowUpRight,
-  Banknote,
-  CheckCircle2,
-  ChevronRight,
-  CircleDollarSign,
-  Fingerprint,
-  History,
-  KeyRound,
-  LockKeyhole,
-  Phone,
-  PlugZap,
-  ReceiptText,
-  ShieldCheck,
-  Smartphone,
-  // Sparkles,
-  Tv,
-  Wifi,
-  Zap,
-} from 'lucide-react';
+import type { CSSProperties } from 'react';
+import { ArrowRight, ArrowUpRight, Plus, RotateCcw, ScanSearch, ReceiptText, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePublicSettings } from '@/hooks/usePublicSettings';
 import { useNetworks } from '@/hooks/useCatalogue';
-import { useServices } from '@/hooks/useCatalogue';
 import { buttonStyles } from '@/components/ui/Button';
-// import { SandboxBadge } from '@/components/ui/SandboxNotice';
 import { BrandMark } from '@/components/ui/BrandMark';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
-import { Card } from '@/components/ui/Card';
-import { Badge } from '@/components/ui/Badge';
 import type { ServiceType } from '@/types';
 
-const services = [
+/** Each network's own colour, so the strip reads like the stickers on a kiosk. */
+const NETWORK_COLOURS: Record<string, string> = {
+  MTN: '#ffcc00',
+  AIRTEL: '#e40000',
+  GLO: '#43b02a',
+  '9MOBILE': '#006e52',
+  ETISALAT: '#006e52',
+};
+
+const services: Array<{ key: ServiceType; path: string; title: string; copy: string; tags: string[] }> = [
   {
-    key: 'AIRTIME' as ServiceType,
-    title: 'Airtime, instantly',
-    description: 'Top up any Nigerian mobile number from your wallet, with the discounted price shown before you confirm.',
-    icon: Phone,
-    points: ['MTN, Airtel, Glo & 9mobile', 'Discount shown upfront', 'Provider-confirmed delivery'],
+    key: 'AIRTIME',
+    path: 'airtime',
+    title: 'Airtime',
+    copy: 'Recharge any MTN, Airtel, Glo or 9mobile line, yours or your mum’s. You see the discounted price before you pay.',
+    tags: ['All four networks', 'Discount shown upfront'],
   },
   {
-    key: 'DATA' as ServiceType,
-    title: 'Data for every routine',
-    description: 'Browse the live catalogue of data bundles, synced from the provider so prices and validity stay current.',
-    icon: Wifi,
-    points: ['Catalogue synced from provider', 'Clear volume & validity', 'Confirmation before debit'],
+    key: 'DATA',
+    path: 'data',
+    title: 'Data bundles',
+    copy: 'Daily, weekly and monthly plans, with prices kept in step with the networks so what you see is what you pay.',
+    tags: ['Daily to monthly plans', 'Clear validity'],
   },
   {
-    key: 'ELECTRICITY' as ServiceType,
-    title: 'Electricity without the queue',
-    description: 'Pay prepaid or postpaid bills and receive the provider token as soon as the payment is confirmed.',
-    icon: Zap,
-    points: ['Prepaid and postpaid meters', 'Meter validation', 'Token stored on your receipt'],
+    key: 'ELECTRICITY',
+    path: 'electricity',
+    title: 'Electricity',
+    copy: 'Buy prepaid tokens or settle a postpaid bill. We confirm the meter owner’s name before taking a kobo.',
+    tags: ['Prepaid & postpaid', 'Token on your receipt'],
   },
   {
-    key: 'CABLE' as ServiceType,
-    title: 'Cable TV renewals',
-    description: 'Renew DStv, GOtv and StarTimes packages, with the customer name checked before payment.',
-    icon: Tv,
-    points: ['Smartcard validation', 'Package pricing in Naira', 'Receipt kept in your history'],
+    key: 'CABLE',
+    path: 'cable',
+    title: 'Cable TV',
+    copy: 'Renew DStv, GOtv or StarTimes before the match starts. The smartcard name shows up first, so you never pay the wrong box.',
+    tags: ['DStv · GOtv · StarTimes', 'Name check first'],
   },
 ];
 
 const steps = [
+  { title: 'Open a wallet', copy: 'Sign up with your email and phone number. It’s free and takes about a minute.' },
+  { title: 'Top it up', copy: 'Pay in by card or bank transfer. Your balance updates once the payment is confirmed.' },
+  { title: 'Pay for anything', copy: 'Pick airtime, data, light or TV, check the details, and tap pay. Receipt included.' },
+];
+
+const promises = [
   {
-    icon: Fingerprint,
-    title: 'Create your account',
-    copy: 'Verify your email and set a strong password. Two-factor authentication can be enabled from settings.',
+    icon: RotateCcw,
+    title: 'Failed? Your money comes back.',
+    copy: 'If a network or biller says a purchase failed, the amount goes straight back into your wallet. No forms, no chasing.',
   },
   {
-    icon: Banknote,
-    title: 'Fund your wallet',
-    copy: 'Pay through the configured gateway. Your balance is credited only after a verified payment result.',
-  },
-  {
-    icon: Smartphone,
-    title: 'Pick a service',
-    copy: 'Choose airtime, a data plan, electricity or cable. Every price is shown before you approve the debit.',
+    icon: ScanSearch,
+    title: 'We check before we charge.',
+    copy: 'Meter numbers and smartcards are verified first, and you see the customer name before you confirm.',
   },
   {
     icon: ReceiptText,
-    title: 'Keep the receipt',
-    copy: 'The provider outcome, reference and ledger entry stay in your transaction history for auditing.',
+    title: 'A receipt for every naira.',
+    copy: 'Every top-up and payment sits in your history with a reference number you can quote to support.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Locked down like a bank app.',
+    copy: 'Turn on two-step login so only you can get in, even if someone learns your password.',
   },
 ];
 
-const faqPreview = [
+const questions = [
   {
-    q: 'When is my wallet credited after a payment?',
-    a: 'Only after the payment gateway result is verified — through a signed webhook or a server-side verification call. A redirect back to SubPlug alone is never treated as proof of payment.',
+    q: 'How quickly does my wallet get funded?',
+    a: 'Card and transfer payments show up as soon as the payment provider confirms them, usually in moments. Manual bank transfers are checked by our team before your balance is credited.',
   },
   {
-    q: 'What happens if a provider fails to deliver?',
-    a: 'Failed purchases are refunded to your wallet. If the provider result is uncertain, the transaction is held for review and never marked successful without confirmation.',
+    q: 'What if my airtime or data doesn’t arrive?',
+    a: 'If the network reports a failure, the money is returned to your wallet automatically. If the result is unclear, we hold the order for review rather than guess, and you can follow its status in your history.',
   },
   {
-    q: 'Are my transaction details auditable?',
-    a: 'Every wallet movement is written to an immutable ledger with a running balance. Your dashboard shows the same entries support uses during a review.',
+    q: 'Can I buy for someone else?',
+    a: 'Yes. Enter any Nigerian number, meter or smartcard. Many people use SubPlug to keep their family’s lines and light running.',
+  },
+  {
+    q: 'I sell airtime and data. Can I use SubPlug for my business?',
+    a: 'Yes. Apply to become a SubPlug agent from your dashboard. Approved agents buy at reseller prices and can send to many numbers at once.',
   },
 ];
 
@@ -106,7 +102,6 @@ export function HomePage() {
   const { isAuthenticated, user } = useAuth();
   const { settings } = usePublicSettings();
   const { data: networkData } = useNetworks();
-  const { data: serviceData } = useServices();
 
   const networks = networkData?.length
     ? networkData
@@ -116,423 +111,330 @@ export function HomePage() {
         { code: 'GLO', name: 'Glo' },
         { code: '9MOBILE', name: '9mobile' },
       ];
-  const electricityCount = serviceData?.services.find((service) => service.key === 'ELECTRICITY')?.providers?.length ?? 0;
-  const cableCount = serviceData?.services.find((service) => service.key === 'CABLE')?.providers?.length ?? 0;
   const dashboardHref = user?.role === 'CUSTOMER' ? '/dashboard' : '/admin';
-  const registerHref = isAuthenticated ? dashboardHref : '/register';
+  const startHref = isAuthenticated ? dashboardHref : '/register';
+  const startLabel = isAuthenticated ? 'Go to my wallet' : 'Open a free wallet';
 
   return (
     <>
       <Helmet>
-        <title>SubPlug — Airtime, data, electricity & cable in one wallet</title>
+        <title>SubPlug: airtime, data, electricity & cable TV from one wallet</title>
         <meta
           name="description"
-          content="Fund one secure wallet and pay for airtime, mobile data, electricity and cable TV in Nigeria. Provider-confirmed results and an auditable ledger."
+          content="Recharge any network, buy data, pay electricity and renew DStv, GOtv or StarTimes from one SubPlug wallet. Automatic refunds if anything fails, and a receipt every time."
         />
       </Helmet>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 -z-10" aria-hidden="true">
-          <div className="absolute inset-0 grid-lines opacity-70" />
-          <div className="absolute -left-32 top-0 h-80 w-80 rounded-full bg-brand-400/15 blur-3xl" />
-          <div className="absolute -right-24 top-24 h-96 w-96 rounded-full bg-brand-500/10 blur-3xl" />
-        </div>
-
-        <div className="container-page py-6 sm:py-10 lg:py-14">
-          <div className="hero-panel grid items-center gap-14 overflow-hidden rounded-[2rem] border border-line/80 px-6 py-10 shadow-lift sm:px-10 sm:py-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)] lg:px-14 lg:py-16">
-          <div className="animate-fade-up">
-            {/* <div className="flex flex-wrap items-center gap-2">
-              <span className="section-eyebrow">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Everyday bills, one wallet
-              </span>
-              <SandboxBadge />
-            </div> */}
-
-            <h1 className="mt-6 max-w-2xl font-display text-[2.65rem] font-semibold leading-[1.02] tracking-[-0.03em] text-ink sm:text-6xl lg:text-[4.2rem]">
-              Top up life, <span className="text-gradient">simply.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-base leading-7 text-muted sm:text-lg sm:leading-8">
-              Airtime, mobile data, electricity and cable TV — paid from one secure wallet, with prices in Naira and a
-              provider-confirmed result on every order.
-            </p>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to={registerHref} className={buttonStyles('primary', 'lg', 'shadow-glow')}>
-                {isAuthenticated ? 'Open your dashboard' : 'Create a free account'}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link to="/how-it-works" className={buttonStyles('outline', 'lg')}>
+      {/* ── Hero ─────────────────────────────────────────────── */}
+      <section className="container-page grid items-center gap-14 pb-16 pt-10 sm:pt-16 lg:grid-cols-[1.12fr_0.88fr] lg:gap-10 lg:pb-24 lg:pt-20">
+        <div>
+          <p className="section-eyebrow animate-fade-up">Airtime · Data · Electricity · Cable TV</p>
+          <h1
+            className="mt-6 animate-fade-up text-[3.4rem] font-semibold leading-[0.9] tracking-[-0.05em] sm:text-[5.2rem] lg:text-[6.1rem]"
+            style={{ animationDelay: '60ms' }}
+          >
+            Top up life,
+            <br />
+            <span className="relative inline-block">
+              simply.
+              <svg
+                className="absolute -bottom-[0.12em] left-0 h-[0.26em] w-full overflow-visible text-volt-deep"
+                viewBox="0 0 300 24"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M4 16 C 46 5, 82 6, 118 13 S 186 22, 226 12 S 280 5, 296 10"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="7"
+                  strokeLinecap="round"
+                  pathLength={1}
+                  strokeDasharray="1"
+                  className="animate-draw"
+                />
+              </svg>
+            </span>
+          </h1>
+          <p className="mt-8 max-w-[34rem] animate-fade-up text-lg leading-relaxed text-muted sm:text-xl" style={{ animationDelay: '120ms' }}>
+            Recharge any network, buy data, pay your light bill and renew DStv, all from one wallet. Fund it once, pay in
+            a few taps, and get a receipt every single time.
+          </p>
+          <div className="mt-9 flex animate-fade-up flex-wrap items-center gap-x-6 gap-y-4" style={{ animationDelay: '180ms' }}>
+            <Link to={startHref} className={buttonStyles('primary', 'lg')}>
+              {startLabel}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link to="/how-it-works" className="group inline-flex items-center gap-1.5 text-[15px] font-semibold text-ink">
+              <span className="underline decoration-line decoration-2 underline-offset-[6px] transition group-hover:decoration-volt-deep">
                 See how it works
-              </Link>
-            </div>
-
-            <dl className="mt-9 grid max-w-xl gap-4 sm:grid-cols-3">
-              {[
-                { icon: ShieldCheck, label: 'Verified payments', copy: 'Signed webhooks & server checks' },
-                { icon: LockKeyhole, label: 'Protected account', copy: 'Session rotation & 2FA' },
-                { icon: History, label: 'Auditable ledger', copy: 'Every movement recorded' },
-              ].map((item) => (
-                <div key={item.label} className="flex items-start gap-2.5">
-                  <item.icon className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
-                  <div>
-                    <dt className="text-xs font-semibold text-ink">{item.label}</dt>
-                    <dd className="mt-0.5 text-[11px] leading-5 text-muted">{item.copy}</dd>
-                  </div>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          {/* Wallet visual */}
-          <div className="relative mx-auto w-full max-w-md animate-fade-up lg:mx-0" style={{ animationDelay: '120ms' }}>
-            <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-br from-brand-500/15 via-transparent to-brand-300/10 blur-2xl" aria-hidden="true" />
-            <div className="balance-card relative rotate-[-2deg] overflow-hidden rounded-[2rem] p-6 text-white shadow-lift transition duration-500 hover:rotate-0">
-              <div className="absolute -right-20 -top-24 h-64 w-64 rounded-full border border-white/10" aria-hidden="true" />
-              <div className="absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-white/5" aria-hidden="true" />
-
-              <div className="relative flex items-start justify-between">
-                <BrandMark variant="mark" />
-                <div className="text-right">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/50">SubPlug wallet</p>
-                  <p className="mt-1 text-[11px] text-white/70">NGN · Nigeria</p>
-                </div>
-              </div>
-
-              <p className="relative mt-14 font-display text-2xl font-medium leading-snug text-white/90">
-                One balance for
-                <br />
-                the bills that matter.
-              </p>
-
-              <div className="relative mt-6 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50">
-                <span className="h-1 w-1 rounded-full bg-brand-300" aria-hidden="true" />
-                Provider-confirmed
-              </div>
-
-              <div className="relative mt-3 flex flex-wrap gap-1.5">
-                {['Airtime', 'Data', 'Electricity', 'Cable TV'].map((label) => (
-                  <span key={label} className="rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-[10px] font-medium text-white/80">
-                    {label}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="absolute -bottom-8 -left-4 w-[15rem] rounded-2xl border border-line bg-raised p-4 shadow-lift sm:-left-8">
-              <div className="flex items-center justify-between">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-subtle">Latest result</p>
-                <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
-              </div>
-              <p className="mt-2 text-sm font-semibold text-ink">Purchase confirmed</p>
-              <p className="mt-0.5 text-[11px] text-muted">Outcome received from provider</p>
-              <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-line">
-                <div className="h-full w-full rounded-full bg-success/70" />
-              </div>
-            </div>
-
-            <div className="absolute -right-3 -top-6 hidden w-[12.5rem] rotate-3 rounded-2xl border border-line bg-raised p-3.5 shadow-soft sm:block">
-              <div className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-500/10 text-brand-700 dark:text-brand-300">
-                  <ReceiptText className="h-4 w-4" aria-hidden="true" />
-                </span>
-                <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wider text-subtle">Ledger entry</p>
-                  <p className="text-xs font-semibold text-ink">Credits & debits</p>
-                </div>
-              </div>
-              <div className="mt-3 space-y-2">
-                {['Wallet funding', 'Airtime purchase', 'Refund issued'].map((label, index) => (
-                  <div key={label} className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] text-muted">{label}</span>
-                    <span className={`text-[10px] font-semibold ${index === 1 ? 'text-ink' : 'text-success'}`}>
-                      {index === 1 ? 'Debit' : 'Credit'}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-          </div>
-        </div>
-
-        <div className="mx-auto mt-4 max-w-[80rem] border-y border-line bg-raised/60 sm:mt-6">
-          <div className="container-page flex flex-wrap items-center gap-x-8 gap-y-3 py-5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-subtle">Networks supported</p>
-            <div className="flex flex-wrap items-center gap-2">
-              {networks.map((network) => (
-                <span key={network.code} className="rounded-lg border border-line bg-raised px-3 py-1.5 text-xs font-semibold text-muted">
-                  {network.name}
-                </span>
-              ))}
-            </div>
-            <p className="ml-auto hidden text-[11px] text-subtle sm:block">
-              {electricityCount > 0 ? `${electricityCount} electricity providers` : 'Electricity providers synced from the live catalogue'}
-              {cableCount > 0 ? ` · ${cableCount} cable networks` : ' · DStv, GOtv & StarTimes'}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Services */}
-      <section className="container-page py-16 sm:py-24">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <span className="section-eyebrow">What you can pay for</span>
-            <h2 className="mt-4 max-w-xl text-3xl font-semibold sm:text-4xl">Four essentials. One checkout.</h2>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-muted">
-              No separate apps, no saved card for every bill. Fund the wallet once and pay from the same balance.
-            </p>
-          </div>
-          <Link to="/services" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">
-            Explore all services
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="mt-9 grid gap-4 sm:grid-cols-2">
-          {services.map((service) => (
-            <Card key={service.key} className="card-hover group relative overflow-hidden p-6">
-              <div className="flex items-start justify-between">
-                <ServiceIcon service={service.key} size="lg" />
-                <Link
-                  to={isAuthenticated ? `/dashboard/${service.key.toLowerCase() === 'electricity' ? 'electricity' : service.key.toLowerCase()}` : '/register'}
-                  className="grid h-9 w-9 place-items-center rounded-full border border-line text-muted transition group-hover:border-brand-400/50 group-hover:text-brand-700 dark:group-hover:text-brand-300"
-                  aria-label={`Open ${service.title}`}
-                >
-                  <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </div>
-              <h3 className="mt-5 text-lg font-semibold">{service.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-muted">{service.description}</p>
-              <ul className="mt-4 space-y-1.5">
-                {service.points.map((point) => (
-                  <li key={point} className="flex items-center gap-2 text-xs text-muted">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-brand-500" aria-hidden="true" />
-                    {point}
-                  </li>
-                ))}
-              </ul>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* How it works */}
-      <section className="border-y border-line bg-raised">
-        <div className="container-page py-16 sm:py-24">
-          <div className="max-w-2xl">
-            <span className="section-eyebrow">How it works</span>
-            <h2 className="mt-4 text-3xl font-semibold sm:text-4xl">From sign-up to receipt in four steps.</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">
-              The flow is deliberately short. The controls behind it are not.
-            </p>
-          </div>
-
-          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step, index) => (
-              <li key={step.title} className="relative">
-                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
-                  <step.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="absolute right-0 top-0 font-display text-xs font-bold text-subtle">0{index + 1}</span>
-                <h3 className="mt-4 text-base font-semibold">{step.title}</h3>
-                <p className="mt-1.5 text-sm leading-6 text-muted">{step.copy}</p>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-10">
-            <Link to="/how-it-works" className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">
-              Read the full flow
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </span>
             </Link>
           </div>
-        </div>
-      </section>
-
-      {/* Trust & ledger */}
-      <section className="container-page py-16 sm:py-24">
-        <div className="grid items-center gap-12 lg:grid-cols-2">
-          <div>
-            <span className="section-eyebrow">Built with financial discipline</span>
-            <h2 className="mt-4 text-3xl font-semibold sm:text-4xl">Money that behaves like money.</h2>
-            <p className="mt-3 text-sm leading-7 text-muted">
-              Balances are not edited in place. They are projected from an append-only ledger, written in integer kobo,
-              with a unique idempotency key on every financial operation.
-            </p>
-
-            <div className="mt-7 space-y-5">
-              {[
-                {
-                  icon: CircleDollarSign,
-                  title: 'Integer kobo, always',
-                  copy: 'No floating-point arithmetic on balances, discounts or fees. ₦1 is stored as 100 kobo.',
-                },
-                {
-                  icon: PlugZap,
-                  title: 'No fake success',
-                  copy: 'A purchase only becomes successful from a provider result. A redirect or page refresh cannot mark it paid.',
-                },
-                {
-                  icon: KeyRound,
-                  title: 'Idempotent by design',
-                  copy: 'Retrying a funding or purchase request with the same key cannot double-charge your wallet.',
-                },
-                {
-                  icon: ShieldCheck,
-                  title: 'Verified webhooks',
-                  copy: 'Gateway webhooks are checked against their signature and the expected reference, amount and currency.',
-                },
-              ].map((item) => (
-                <div key={item.title} className="flex items-start gap-3.5">
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-line bg-raised text-brand-700 dark:text-brand-300">
-                    <item.icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <h3 className="text-sm font-semibold">{item.title}</h3>
-                    <p className="mt-0.5 text-sm leading-6 text-muted">{item.copy}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <Card className="overflow-hidden">
-            <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <div>
-                <p className="text-sm font-semibold">Ledger, illustrated</p>
-                <p className="text-xs text-muted">How movements appear in your history</p>
-              </div>
-              <Badge tone="brand">
-                <History className="h-3 w-3" aria-hidden="true" />
-                Append-only
-              </Badge>
-            </div>
-            <div className="divide-y divide-line">
-              {[
-                { label: 'Wallet funding', type: 'FUNDING_CREDIT', direction: 'CREDIT' as const, icon: Banknote },
-                { label: 'Mobile data purchase', type: 'PURCHASE_DEBIT', direction: 'DEBIT' as const, icon: Wifi },
-                { label: 'Refund for failed order', type: 'REFUND', direction: 'CREDIT' as const, icon: ReceiptText },
-              ].map((entry) => (
-                <div key={entry.type} className="flex items-center gap-3 px-5 py-4">
-                  <span className="grid h-9 w-9 place-items-center rounded-xl bg-surface text-muted">
-                    <entry.icon className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-ink">{entry.label}</p>
-                    <p className="text-[11px] text-subtle">{entry.type}</p>
-                  </div>
-                  <span className={entry.direction === 'CREDIT' ? 'text-xs font-bold text-success' : 'text-xs font-bold text-ink'}>
-                    {entry.direction === 'CREDIT' ? 'Credit' : 'Debit'}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="border-t border-line bg-surface/60 px-5 py-3 text-[11px] leading-5 text-subtle">
-              Illustrative entry types. Your actual history contains the reference, balance after each movement and the
-              linked transaction.
-            </div>
-          </Card>
-        </div>
-      </section>
-
-      {/* Catalogue reach */}
-      <section className="border-y border-line bg-brand-950 text-white">
-        <div className="container-page grid gap-10 py-16 sm:py-20 lg:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/70">
-              <Zap className="h-3 w-3 text-brand-300" aria-hidden="true" />
-              Live catalogue
-            </span>
-            <h2 className="mt-5 max-w-xl text-3xl font-semibold text-white sm:text-4xl">
-              Prices and packages come from the provider, not a screenshot.
-            </h2>
-            <p className="mt-3 max-w-xl text-sm leading-7 text-white/65">
-              The catalogue syncs with the configured VTU provider and applies the platform markup once. Plans that
-              disappear from the provider are disabled instead of deleted, so old receipts remain intact.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-2">
-              {networks.map((network) => (
-                <span key={network.code} className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white/85">
-                  {network.name}
+          <ul className="mt-10 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted">
+            {['Refund if it fails', 'Receipts for everything', 'Two-step login'].map((item) => (
+              <li key={item} className="flex items-center gap-2">
+                <span className="grid h-4 w-4 place-items-center rounded-full bg-volt text-[#17200f]" aria-hidden="true">
+                  <svg viewBox="0 0 12 12" className="h-2.5 w-2.5" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M2.5 6.2 5 8.5l4.5-5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
                 </span>
-              ))}
-              <span className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white/85">DSTV</span>
-              <span className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white/85">GOtv</span>
-              <span className="rounded-xl border border-white/15 bg-white/5 px-3.5 py-2 text-xs font-semibold text-white/85">StarTimes</span>
-            </div>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {[
-              { icon: Zap, title: 'Electricity', copy: 'Prepaid tokens and postpaid bill payments, validated before payment.' },
-              { icon: Tv, title: 'Cable TV', copy: 'Provider packages with smartcard checks and stored receipts.' },
-              { icon: Wifi, title: 'Mobile data', copy: 'Bundle prices kept in step with the provider catalogue.' },
-              { icon: Phone, title: 'Airtime', copy: 'Discounted top-ups with the exact payable amount shown first.' },
-            ].map((item) => (
-              <div key={item.title} className="rounded-2xl border border-white/10 bg-white/5 p-4">
-                <item.icon className="h-5 w-5 text-brand-300" aria-hidden="true" />
-                <p className="mt-3 text-sm font-semibold text-white">{item.title}</p>
-                <p className="mt-1 text-[11px] leading-5 text-white/60">{item.copy}</p>
-              </div>
+                {item}
+              </li>
             ))}
-          </div>
+          </ul>
+        </div>
+
+        <ReceiptStack />
+      </section>
+
+      {/* ── Networks ─────────────────────────────────────────── */}
+      <section className="border-y border-line bg-raised/60">
+        <div className="container-page flex flex-wrap items-center gap-x-6 gap-y-4 py-6">
+          <p className="kicker">Works with</p>
+          <ul className="flex flex-wrap items-center gap-2">
+            {networks.map((network) => (
+              <li
+                key={network.code}
+                className="inline-flex items-center gap-2 rounded-full border border-line bg-raised py-1.5 pl-2 pr-3.5 text-sm font-semibold"
+              >
+                <span
+                  className="h-3.5 w-3.5 rounded-full ring-1 ring-inset ring-black/10"
+                  style={{ background: NETWORK_COLOURS[network.code.toUpperCase()] ?? 'rgb(var(--subtle))' }}
+                  aria-hidden="true"
+                />
+                {network.name}
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-muted sm:ml-auto">
+            Plus DStv, GOtv, StarTimes and the electricity companies.
+          </p>
         </div>
       </section>
 
-      {/* FAQ preview */}
-      <section className="container-page py-16 sm:py-24">
-        <div className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr]">
+      {/* ── Services ─────────────────────────────────────────── */}
+      <section className="container-page py-20 sm:py-28">
+        <div className="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
           <div>
-            <span className="section-eyebrow">Questions, answered</span>
-            <h2 className="mt-4 text-3xl font-semibold sm:text-4xl">The things people ask first.</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">
-              Straight answers about timing, failures and the records behind each payment.
-            </p>
-            <Link to="/faq" className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">
-              Read all FAQs
+            <p className="section-eyebrow">What you can pay for</p>
+            <h2 className="mt-5 text-[2.6rem] font-semibold leading-[0.95] tracking-[-0.04em] sm:text-[3.6rem]">
+              Four everyday bills. <span className="mark">One</span> wallet.
+            </h2>
+          </div>
+          <p className="max-w-md text-[17px] leading-relaxed text-muted lg:justify-self-end">
+            No more saving your card on five different apps, or walking to the kiosk when the data runs out at night.
+          </p>
+        </div>
+
+        <ol className="mt-14 border-t border-ink/80">
+          {services.map((service, index) => (
+            <li key={service.key}>
+              <Link
+                to={isAuthenticated ? `/dashboard/${service.path}` : '/register'}
+                className="group grid grid-cols-[auto_1fr_auto] items-start gap-x-4 gap-y-3 border-b border-dashed border-line py-7 transition-colors hover:bg-raised/70 sm:grid-cols-[3.5rem_auto_minmax(0,16rem)_1fr_auto] sm:items-center sm:gap-x-6 sm:px-3"
+              >
+                <span className="money hidden text-sm text-subtle sm:block">0{index + 1}</span>
+                <ServiceIcon service={service.key} size="lg" />
+                <h3 className="self-center text-[1.65rem] font-semibold leading-none tracking-[-0.03em] sm:text-[2rem]">
+                  {service.title}
+                </h3>
+                <div className="col-span-3 sm:col-span-1">
+                  <p className="max-w-xl text-[15px] leading-relaxed text-muted">{service.copy}</p>
+                  <p className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.06em] text-subtle">
+                    {service.tags.map((tag) => (
+                      <span key={tag}>{tag}</span>
+                    ))}
+                  </p>
+                </div>
+                <span className="col-start-3 row-start-1 grid h-11 w-11 place-items-center self-center rounded-full border border-line text-ink transition group-hover:border-ink group-hover:bg-ink group-hover:text-surface sm:col-start-auto sm:row-start-auto">
+                  <ArrowUpRight className="h-[18px] w-[18px]" aria-hidden="true" />
+                  <span className="sr-only">Pay for {service.title.toLowerCase()}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      {/* ── How it works ─────────────────────────────────────── */}
+      <section className="balance-card">
+        <div className="container-page py-20 sm:py-28">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div>
+              <p className="section-eyebrow !text-on-contrast/60">How it works</p>
+              <h2 className="mt-5 max-w-2xl text-[2.6rem] font-semibold leading-[0.95] tracking-[-0.04em] text-on-contrast sm:text-[3.6rem]">
+                Three steps. Then it’s just tap and done.
+              </h2>
+            </div>
+            <Link to="/how-it-works" className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-volt hover:underline">
+              The longer version
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
-          <div className="divide-y divide-line rounded-3xl border border-line bg-raised">
-            {faqPreview.map((item) => (
-              <div key={item.q} className="p-5 sm:p-6">
-                <h3 className="text-sm font-semibold">{item.q}</h3>
-                <p className="mt-2 text-sm leading-6 text-muted">{item.a}</p>
+
+          <ol className="mt-16 grid gap-10 md:grid-cols-3 md:gap-0">
+            {steps.map((step, index) => (
+              <li key={step.title} className="relative md:px-8 md:first:pl-0 md:[&:not(:first-child)]:border-l md:[&:not(:first-child)]:border-dashed md:[&:not(:first-child)]:border-on-contrast/15">
+                <span className="block font-display text-[5.5rem] font-semibold leading-[0.8] tracking-[-0.06em] text-volt">
+                  {index + 1}
+                </span>
+                <h3 className="mt-6 text-2xl font-semibold text-on-contrast">{step.title}</h3>
+                <p className="mt-2 max-w-xs text-[15px] leading-relaxed text-on-contrast/65">{step.copy}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ── Promises ─────────────────────────────────────────── */}
+      <section className="container-page py-20 sm:py-28">
+        <div className="grid gap-14 lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <p className="section-eyebrow">Why people stay</p>
+            <h2 className="mt-5 text-[2.6rem] font-semibold leading-[0.95] tracking-[-0.04em] sm:text-[3.6rem]">
+              Your money, <span className="mark">accounted for</span> to the last kobo.
+            </h2>
+            <p className="mt-6 max-w-md text-[17px] leading-relaxed text-muted">
+              Small payments deserve the same care as big ones. Here’s what we promise on every single one.
+            </p>
+          </div>
+
+          <div className="grid gap-px overflow-hidden rounded-[18px] border border-line bg-line sm:grid-cols-2">
+            {promises.map((item) => (
+              <div key={item.title} className="bg-raised p-7">
+                <item.icon className="h-6 w-6 text-ink" strokeWidth={1.75} aria-hidden="true" />
+                <h3 className="mt-8 text-xl font-semibold leading-snug">{item.title}</h3>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-muted">{item.copy}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="container-page pb-16 sm:pb-24">
-        <div className="relative overflow-hidden rounded-[2rem] border border-brand-500/20 bg-gradient-to-br from-brand-500/10 via-raised to-raised p-8 sm:p-12">
-          <div className="absolute -right-20 -top-20 h-64 w-64 rounded-full border border-brand-500/15" aria-hidden="true" />
-          <div className="absolute -bottom-24 right-24 h-56 w-56 rounded-full bg-brand-400/10 blur-2xl" aria-hidden="true" />
-          <div className="relative max-w-2xl">
-            <h2 className="text-3xl font-semibold sm:text-4xl">Ready when your day needs it.</h2>
-            <p className="mt-2 text-sm leading-7 text-muted">
-              Create an account, fund your wallet and make your first payment in minutes. Your ledger and receipts stay
-              with you.
-            </p>
-            <div className="mt-6 flex flex-col gap-2 sm:flex-row">
-              <Link to={registerHref} className={buttonStyles('primary', 'lg')}>
-                {isAuthenticated ? 'Go to dashboard' : 'Create your account'}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link to="/contact" className={buttonStyles('outline', 'lg')}>
-                Talk to support
-              </Link>
-            </div>
-            <p className="mt-4 text-[11px] text-subtle">
-              Support hours: {settings.support.hours} · {settings.support.email}
-            </p>
+      {/* ── Questions ────────────────────────────────────────── */}
+      <section className="border-t border-line">
+        <div className="container-page grid gap-12 py-20 sm:py-28 lg:grid-cols-[0.8fr_1.2fr]">
+          <div>
+            <p className="section-eyebrow">Questions</p>
+            <h2 className="mt-5 text-[2.6rem] font-semibold leading-[0.95] tracking-[-0.04em] sm:text-[3.2rem]">
+              What people ask us first.
+            </h2>
+            <Link to="/faq" className={buttonStyles('outline', 'sm', 'mt-8')}>
+              All questions
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="border-t border-ink/80">
+            {questions.map((item, index) => (
+              <details key={item.q} className="group border-b border-dashed border-line" open={index === 0}>
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-6 py-6 text-lg font-semibold leading-snug [&::-webkit-details-marker]:hidden">
+                  {item.q}
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-line transition group-open:rotate-45 group-open:border-ink group-open:bg-ink group-open:text-surface">
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                </summary>
+                <p className="-mt-1 max-w-2xl pb-7 pr-14 text-[15px] leading-relaxed text-muted">{item.a}</p>
+              </details>
+            ))}
           </div>
         </div>
       </section>
+
+      {/* ── Closing ──────────────────────────────────────────── */}
+      <section className="container-page pb-20 sm:pb-28">
+        <div className="relative overflow-hidden rounded-[22px] bg-volt px-6 py-14 text-center text-[#17200f] sm:px-12 sm:py-20">
+          <h2 className="mx-auto max-w-3xl text-[2.8rem] font-semibold leading-[0.92] tracking-[-0.045em] sm:text-[4.4rem]">
+            Fund once. Pay for everything.
+          </h2>
+          <p className="mx-auto mt-5 max-w-lg text-[17px] leading-relaxed text-[#17200f]/75">
+            Open your wallet today and make your first recharge in minutes.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              to={startHref}
+              className="inline-flex h-14 items-center gap-2 rounded-full bg-[#17200f] px-7 text-base font-semibold text-[#f4f1e8] transition hover:bg-[#17200f]/85"
+            >
+              {startLabel}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/contact"
+              className="inline-flex h-14 items-center rounded-full border border-[#17200f]/25 px-7 text-base font-semibold transition hover:border-[#17200f]"
+            >
+              Talk to a human
+            </Link>
+          </div>
+          <p className="mt-7 font-mono text-xs uppercase tracking-[0.06em] text-[#17200f]/60">
+            Support: {settings.support.hours}
+          </p>
+        </div>
+      </section>
     </>
+  );
+}
+
+/**
+ * The hero picture: an example SubPlug receipt "printing" in front of an
+ * electricity token stub. Plain markup, so it stays sharp on every screen.
+ */
+function ReceiptStack() {
+  return (
+    <div className="relative mx-auto w-full max-w-[25rem] pb-6 pt-4 lg:mr-0" aria-label="Example SubPlug receipt" role="img">
+      {/* Token stub behind */}
+      <div
+        className="ticket absolute -right-2 top-0 w-[78%] rotate-[5deg] rounded-[14px] bg-svc-power px-5 pb-4 pt-5 text-[#17200f] shadow-soft sm:-right-6"
+        style={{ '--notch': '58%' } as CSSProperties}
+        aria-hidden="true"
+      >
+        <p className="font-mono text-[10px] uppercase tracking-[0.08em] opacity-70">Electricity · Prepaid</p>
+        <p className="mt-1 text-sm font-semibold">Token ready</p>
+        <div className="mt-6 border-t-2 border-dashed border-[#17200f]/25" />
+        <p className="money mt-3 whitespace-nowrap text-[12.5px] font-semibold sm:text-[15px]">4521 8890 1123 6547 0098</p>
+      </div>
+
+      {/* Receipt in front */}
+      <div
+        className="edge-scallop relative mt-24 w-[88%] animate-print-in bg-raised px-6 pt-6 text-ink shadow-lift [--tilt:-2.5deg] dark:bg-[#f7f4ea] dark:text-[#17200f]"
+        style={{ borderTopLeftRadius: 14, borderTopRightRadius: 14, animationDelay: '250ms' }}
+      >
+        <div className="flex items-center justify-between">
+          <BrandMark variant="mark" className="[&_img]:h-8" />
+          <div className="text-right font-mono text-[10px] uppercase leading-4 tracking-[0.06em] opacity-60">
+            <p>Receipt</p>
+            <p>12 Dec · 08:42</p>
+          </div>
+        </div>
+
+        <div className="mt-6 space-y-2.5 font-mono text-[13px]">
+          <p className="leader"><span>MTN airtime</span><span>₦1,000.00</span></p>
+          <p className="leader"><span>To</span><span>0803 ••• 4567</span></p>
+          <p className="leader"><span>Discount</span><span>−₦20.00</span></p>
+        </div>
+
+        <div className="mt-4 border-t-2 border-dashed border-current opacity-20" />
+        <div className="mt-3 flex items-baseline justify-between">
+          <span className="font-mono text-[11px] uppercase tracking-[0.06em] opacity-60">You paid</span>
+          <span className="money text-[28px] font-semibold">₦980.00</span>
+        </div>
+
+        <div className="relative mt-5 flex items-end justify-between pb-5">
+          <div>
+            <div
+              className="h-9 w-36 opacity-80"
+              style={{
+                background:
+                  'repeating-linear-gradient(90deg, currentColor 0 2px, transparent 2px 4px, currentColor 4px 5px, transparent 5px 8px, currentColor 8px 11px, transparent 11px 12px)',
+              }}
+              aria-hidden="true"
+            />
+            <p className="mt-1.5 font-mono text-[10px] tracking-[0.12em] opacity-55">SP-7Q2K-91XD</p>
+          </div>
+          <span className="mb-1 -rotate-[9deg] rounded-md border-[2.5px] border-success px-2.5 py-1 font-mono text-[13px] font-semibold uppercase tracking-[0.1em] text-success opacity-90 mix-blend-multiply dark:mix-blend-normal">
+            Delivered
+          </span>
+        </div>
+      </div>
+    </div>
   );
 }

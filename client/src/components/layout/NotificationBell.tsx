@@ -35,7 +35,7 @@ export function NotificationBell() {
       <button
         type="button"
         onClick={() => setOpen((current) => !current)}
-        className="relative grid h-11 w-11 place-items-center rounded-xl border border-line bg-raised text-muted transition hover:border-brand-400/50 hover:text-ink"
+        className="relative grid h-11 w-11 place-items-center rounded-xl border border-line bg-raised text-muted transition hover:border-ink/30 hover:text-ink"
         aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
         aria-expanded={open}
         aria-haspopup="true"
@@ -50,7 +50,7 @@ export function NotificationBell() {
 
       {open ? (
         <div
-          className="fixed inset-x-3 top-[4.5rem] z-50 flex max-h-[calc(100dvh-5.25rem)] flex-col overflow-hidden rounded-2xl border border-line bg-raised shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:max-h-[none] sm:w-[min(22rem,calc(100vw-2rem))]"
+          className="fixed inset-x-3 top-[4.5rem] z-50 flex max-h-[calc(100dvh-5.25rem)] flex-col overflow-hidden rounded-[14px] border border-line bg-raised shadow-lift sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-2 sm:max-h-[none] sm:w-[min(22rem,calc(100vw-2rem))]"
           role="dialog"
           aria-label="Notifications"
         >
@@ -59,7 +59,7 @@ export function NotificationBell() {
             {unread > 0 ? (
               <button
                 type="button"
-                className="inline-flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline dark:text-brand-300"
+                className="inline-flex items-center gap-1 text-xs font-medium text-ink hover:underline "
                 onClick={() => markAll.mutate()}
                 disabled={markAll.isPending}
               >
@@ -85,7 +85,7 @@ export function NotificationBell() {
                         <p className={cn('text-sm', notification.readAt ? 'font-medium text-muted' : 'font-semibold text-ink')}>
                           {notification.title}
                         </p>
-                        {!notification.readAt ? <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-500" /> : null}
+                        {!notification.readAt ? <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-ink" /> : null}
                       </div>
                       <p className="mt-0.5 line-clamp-2 text-xs text-muted">{notification.body}</p>
                       <p className="mt-1 text-[11px] text-subtle">{formatRelative(notification.createdAt)}</p>
@@ -127,7 +127,7 @@ export function NotificationBell() {
           <Link
             to="/dashboard/notifications"
             onClick={() => setOpen(false)}
-            className="block shrink-0 border-t border-line px-4 py-2.5 text-center text-xs font-semibold text-brand-700 hover:bg-surface dark:text-brand-300"
+            className="block shrink-0 border-t border-line px-4 py-2.5 text-center text-xs font-semibold text-ink hover:bg-surface "
           >
             View all notifications
           </Link>

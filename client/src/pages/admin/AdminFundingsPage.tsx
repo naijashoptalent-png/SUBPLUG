@@ -182,7 +182,7 @@ export function AdminFundingsPage() {
                         {funding.userId ? (
                           <Link
                             to={`/admin/users/${funding.userId}`}
-                            className="font-mono text-[10px] text-brand-700 hover:underline dark:text-brand-300"
+                            className="font-mono text-[10px] text-ink hover:underline "
                           >
                             {funding.userId}
                           </Link>
@@ -323,13 +323,13 @@ export function AdminFundingsPage() {
               columns={2}
             />
             {selected.failureReason ? (
-              <div className="rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
+              <div className="rounded-[14px] border border-danger/25 bg-danger/10 px-4 py-3 text-sm text-danger">
                 <p className="font-semibold">Failure reason</p>
                 <p className="mt-0.5">{selected.failureReason}</p>
               </div>
             ) : null}
             {selected.reviewReason ? (
-              <div className="rounded-2xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+              <div className="rounded-[14px] border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
                 <p className="font-semibold">Review reason</p>
                 <p className="mt-0.5">{selected.reviewReason}</p>
               </div>
@@ -337,7 +337,7 @@ export function AdminFundingsPage() {
             {selected.userId ? (
               <Link
                 to={`/admin/users/${selected.userId}`}
-                className="inline-flex text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                className="inline-flex text-xs font-semibold text-ink hover:underline "
               >
                 Open customer account
               </Link>

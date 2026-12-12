@@ -128,10 +128,10 @@ export function BuyAirtimePage() {
                       role="radio"
                       aria-checked={selected}
                       onClick={() => form.setValue('network', item.code, { shouldValidate: true })}
-                      className={`flex items-center gap-2 rounded-2xl border px-3 py-3 text-left transition ${
+                      className={`flex items-center gap-2 rounded-[14px] border px-3 py-3 text-left transition ${
                         selected
-                          ? 'border-brand-500 bg-brand-500/10 ring-2 ring-brand-500/10'
-                          : 'border-line bg-surface hover:border-brand-400/50'
+                          ? 'border-ink bg-volt/25 ring-2 ring-volt/40'
+                          : 'border-line bg-surface hover:border-ink/30'
                       }`}
                     >
                       <span className={`grid h-8 w-8 place-items-center rounded-lg ${item.bg} ${item.accent}`}>
@@ -175,7 +175,7 @@ export function BuyAirtimePage() {
                     key={preset}
                     type="button"
                     onClick={() => form.setValue('amount', String(preset), { shouldValidate: true })}
-                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:border-brand-400/50 hover:text-ink"
+                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:border-ink/30 hover:text-ink"
                   >
                     ₦{preset.toLocaleString('en-NG')}
                   </button>
@@ -185,7 +185,7 @@ export function BuyAirtimePage() {
 
             <CouponField service="AIRTIME" orderMinor={quote?.payableMinor ?? 0} value={coupon} onChange={setCoupon} />
 
-            <div className="rounded-2xl border border-line bg-surface p-4">
+            <div className="rounded-[14px] border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-muted">Face value</span>
                 <span className="font-semibold">{formatNaira(amountMinor)}</span>
@@ -206,7 +206,7 @@ export function BuyAirtimePage() {
               ) : null}
               <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2 text-sm">
                 <span className="font-medium text-ink">You pay</span>
-                <span className="text-lg font-semibold text-brand-800 dark:text-brand-200">
+                <span className="text-lg font-semibold text-ink ">
                   {quote ? formatNaira(coupon ? coupon.payableMinor : quote.payableMinor) : '—'}
                 </span>
               </div>
@@ -238,15 +238,15 @@ export function BuyAirtimePage() {
             <h2 className="text-sm font-semibold">Before you pay</h2>
             <ul className="mt-3 space-y-3 text-xs leading-6 text-muted">
               <li className="flex gap-2.5">
-                <ShieldCheck className="mt-1 h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+                <ShieldCheck className="mt-1 h-3.5 w-3.5 shrink-0 text-ink " aria-hidden="true" />
                 Check the number carefully. Airtime delivered to a wrong number cannot be recalled.
               </li>
               <li className="flex gap-2.5">
-                <ShieldCheck className="mt-1 h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+                <ShieldCheck className="mt-1 h-3.5 w-3.5 shrink-0 text-ink " aria-hidden="true" />
                 We debit your wallet before sending to the provider. Failed orders are refunded to your ledger.
               </li>
               <li className="flex gap-2.5">
-                <ShieldCheck className="mt-1 h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+                <ShieldCheck className="mt-1 h-3.5 w-3.5 shrink-0 text-ink " aria-hidden="true" />
                 Keep the reference. Support can trace your order end-to-end with it.
               </li>
             </ul>
@@ -287,7 +287,7 @@ export function BuyAirtimePage() {
       >
         {receipt ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
+            <div className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-4">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-success/10 text-success">
                   <CheckCircle2 className="h-5 w-5" aria-hidden="true" />

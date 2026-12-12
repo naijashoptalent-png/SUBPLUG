@@ -15,13 +15,13 @@ export function PageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn('flex flex-col gap-4 rounded-2xl border border-line bg-raised px-4 py-4 sm:flex-row sm:items-end sm:justify-between sm:px-6 sm:py-6', className)}>
+    <div className={cn('flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="min-w-0">
         {eyebrow ? (
-          <p className="mb-2 text-xs font-medium uppercase tracking-[0.12em] text-brand-700 dark:text-brand-300">{eyebrow}</p>
+          <p className="section-eyebrow mb-3">{eyebrow}</p>
         ) : null}
-        <h1 className="text-2xl font-semibold text-ink sm:text-3xl">{title}</h1>
-        {description ? <p className="mt-2 max-w-2xl text-base text-muted">{description}</p> : null}
+        <h1 className="text-[28px] font-semibold leading-[1.05] text-ink sm:text-[36px]">{title}</h1>
+        {description ? <p className="mt-2.5 max-w-2xl text-[15px] leading-relaxed text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>

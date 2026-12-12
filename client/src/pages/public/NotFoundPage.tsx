@@ -11,8 +11,8 @@ export function NotFoundPage() {
       </Helmet>
       <div className="container-page flex min-h-[70vh] items-center justify-center py-16">
         <div className="max-w-lg text-center">
-          <p className="font-display text-[6rem] font-bold leading-none tracking-tighter text-brand-500/20 dark:text-brand-300/20">404</p>
-          <span className="mx-auto mt-2 grid h-12 w-12 place-items-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
+          <p className="font-display text-[6rem] font-bold leading-none tracking-tighter text-ink/10">404</p>
+          <span className="mx-auto mt-2 grid h-12 w-12 place-items-center rounded-[14px] bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
             <Compass className="h-6 w-6" aria-hidden="true" />
           </span>
           <h1 className="mt-4 text-2xl font-semibold sm:text-3xl">This page is not on the map</h1>

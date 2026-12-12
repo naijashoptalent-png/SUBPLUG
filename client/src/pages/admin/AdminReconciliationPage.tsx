@@ -87,7 +87,7 @@ export function AdminReconciliationPage() {
             <CardHeader title="What this run checks" description="A read-only integrity pass over wallet records" />
             <div className="space-y-4 p-5 sm:p-6">
               <div className="flex items-start gap-3">
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
                   <Scale className="h-4 w-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -233,7 +233,7 @@ export function AdminReconciliationPage() {
                         <td className="text-right">
                           <Link
                             to={`/admin/users/${item.userId}`}
-                            className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                            className="text-xs font-semibold text-ink hover:underline "
                           >
                             Inspect
                           </Link>

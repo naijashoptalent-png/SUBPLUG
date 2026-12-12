@@ -264,7 +264,7 @@ export function SettingsPage() {
               ) : null}
               {user?.twoFactorEnabled ? (
                 <>
-                  <div className="flex items-start gap-3 rounded-2xl border border-success/25 bg-success/10 p-4">
+                  <div className="flex items-start gap-3 rounded-[14px] border border-success/25 bg-success/10 p-4">
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                     <p className="text-xs leading-6 text-muted">
                       Two-factor authentication is active. You will need a 6-digit code from your authenticator app when
@@ -277,8 +277,8 @@ export function SettingsPage() {
                 </>
               ) : (
                 <>
-                  <div className="flex items-start gap-3 rounded-2xl border border-line bg-surface p-4">
-                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+                  <div className="flex items-start gap-3 rounded-[14px] border border-line bg-surface p-4">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-ink " aria-hidden="true" />
                     <p className="text-xs leading-6 text-muted">
                       Use Google Authenticator, Authy, or another TOTP app. Setup takes about a minute and protects against
                       stolen passwords.
@@ -334,7 +334,7 @@ export function SettingsPage() {
         {setup ? (
           <div className="space-y-4">
             {twoFactorError ? <Alert variant="danger">{twoFactorError}</Alert> : null}
-            <div className="flex justify-center rounded-2xl border border-line bg-white p-4">
+            <div className="flex justify-center rounded-[14px] border border-line bg-white p-4">
               <img src={setup.qrCodeDataUrl} alt="Authenticator QR code" className="h-48 w-48" />
             </div>
             <div>

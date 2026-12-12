@@ -74,7 +74,7 @@ export function MockPaymentPage() {
               title="Missing payment reference"
               description="Open this page from a wallet funding request."
               action={
-                <Link to="/dashboard/wallet" className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">
+                <Link to="/dashboard/wallet" className="text-sm font-semibold text-ink hover:underline ">
                   Return to wallet
                 </Link>
               }
@@ -114,7 +114,7 @@ export function MockPaymentPage() {
               <p className="mt-2 font-display text-4xl font-semibold tracking-tight">{formatNaira(funding.amountMinor, { decimals: true })}</p>
               <p className="mt-1 text-xs text-muted">Wallet funding · {funding.gateway} gateway</p>
 
-              <div className="mx-auto mt-6 max-w-sm rounded-2xl border border-line bg-surface px-4 py-3 text-left">
+              <div className="mx-auto mt-6 max-w-sm rounded-[14px] border border-line bg-surface px-4 py-3 text-left">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs text-muted">Reference</span>
                   <span className="flex items-center gap-2">
@@ -154,7 +154,7 @@ export function MockPaymentPage() {
                   </Button>
                 </div>
               ) : funding.status === 'SUCCESSFUL' ? (
-                <div className="mx-auto mt-6 max-w-sm rounded-2xl border border-success/25 bg-success/10 p-4">
+                <div className="mx-auto mt-6 max-w-sm rounded-[14px] border border-success/25 bg-success/10 p-4">
                   <CheckCircle2 className="mx-auto h-6 w-6 text-success" aria-hidden="true" />
                   <p className="mt-2 text-sm font-semibold text-success">This test payment was approved</p>
                   <Link
@@ -165,13 +165,13 @@ export function MockPaymentPage() {
                   </Link>
                 </div>
               ) : funding.status === 'FAILED' ? (
-                <div className="mx-auto mt-6 max-w-sm rounded-2xl border border-danger/25 bg-danger/10 p-4">
+                <div className="mx-auto mt-6 max-w-sm rounded-[14px] border border-danger/25 bg-danger/10 p-4">
                   <XCircle className="mx-auto h-6 w-6 text-danger" aria-hidden="true" />
                   <p className="mt-2 text-sm font-semibold text-danger">This test payment was marked failed</p>
                   <p className="mt-1 text-xs text-muted">No wallet credit was made.</p>
                 </div>
               ) : (
-                <div className="mx-auto mt-6 max-w-sm rounded-2xl border border-line bg-surface p-4">
+                <div className="mx-auto mt-6 max-w-sm rounded-[14px] border border-line bg-surface p-4">
                   <p className="text-sm font-semibold">This funding is in review</p>
                   <p className="mt-1 text-xs text-muted">Contact support with the reference above.</p>
                 </div>

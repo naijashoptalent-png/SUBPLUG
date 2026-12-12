@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ArrowLeft, MailCheck } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { postData } from '@/lib/api';
 import { forgotPasswordSchema, type ForgotPasswordForm } from '@/lib/schemas';
 import { getErrorMessage } from '@/lib/errors';
@@ -43,11 +43,8 @@ export function ForgotPasswordPage() {
       </Helmet>
 
       <div className="mb-8">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
-          <MailCheck className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <h1 className="mt-4 text-2xl font-semibold sm:text-3xl">Reset your password</h1>
-        <p className="mt-1.5 text-sm text-muted">
+        <h1 className="text-[32px] font-semibold leading-[1] tracking-[-0.035em] sm:text-[38px]">Reset your password</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">
           Enter the email on your account. If it exists, we’ll send a reset link that expires in one hour.
         </p>
       </div>
@@ -66,7 +63,7 @@ export function ForgotPasswordPage() {
               .
             </Alert>
           ) : null}
-          <Link to="/login" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline dark:text-brand-300">
+          <Link to="/login" className="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:underline ">
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to sign in
           </Link>

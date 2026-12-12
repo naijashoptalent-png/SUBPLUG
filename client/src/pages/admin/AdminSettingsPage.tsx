@@ -403,7 +403,7 @@ export function AdminSettingsPage() {
                 />
               </div>
               {draft.branding.companyName?.trim() ? (
-                <div className="rounded-2xl border border-dashed border-line bg-surface p-4 text-xs leading-relaxed text-muted">
+                <div className="rounded-[14px] border border-dashed border-line bg-surface p-4 text-xs leading-relaxed text-muted">
                   <p className="mb-1 font-semibold uppercase tracking-[0.12em] text-subtle">Footer preview</p>
                   <p>
                     <strong className="text-ink">{draft.branding.name}</strong> is owned and operated by{' '}
@@ -485,7 +485,7 @@ export function AdminSettingsPage() {
                 const blockedList = draft.fundingMethods.blockedGateways ?? [];
                 const allowed = !blockedList.includes(gateway.key);
                 return (
-                  <div key={gateway.key} className="rounded-2xl border border-line p-4">
+                  <div key={gateway.key} className="rounded-[14px] border border-line p-4">
                     <Switch
                       id={`funding-${gateway.key}`}
                       label={`${gateway.name}${gateway.isSandbox ? ' (test mode)' : ''}`}
@@ -513,7 +513,7 @@ export function AdminSettingsPage() {
                   </div>
                 );
               })}
-              <div className="rounded-2xl border border-line p-4">
+              <div className="rounded-[14px] border border-line p-4">
                 <Switch
                   id="funding-virtual-account"
                   label="Dedicated bank accounts"
@@ -532,7 +532,7 @@ export function AdminSettingsPage() {
                   }
                 />
               </div>
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-line p-4 text-sm">
+              <div className="flex items-center justify-between gap-3 rounded-[14px] border border-dashed border-line p-4 text-sm">
                 <div>
                   <p className="font-medium text-ink">Manual bank transfer</p>
                   <p className="text-xs text-muted">Switched on or off in the Manual bank funding section below.</p>
@@ -564,7 +564,7 @@ export function AdminSettingsPage() {
           onSave={() => requestSave('manualFunding')}
           note="Only approve a request after confirming the transfer in your bank account."
         >
-          <div className="rounded-2xl border border-line p-4">
+          <div className="rounded-[14px] border border-line p-4">
             <Switch
               id="manual-funding-enabled"
               label="Offer manual bank transfers"
@@ -639,7 +639,7 @@ export function AdminSettingsPage() {
                 Customers are blocked from purchasing and funding while this is enabled.
               </Alert>
             ) : null}
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="maintenance-enabled"
                 label="Enable maintenance mode"
@@ -664,7 +664,7 @@ export function AdminSettingsPage() {
                 }))
               }
             />
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="maintenance-admins"
                 label="Allow administrators to bypass"
@@ -687,7 +687,7 @@ export function AdminSettingsPage() {
             saving={isSaving('registration')}
             onSave={() => requestSave('registration')}
           >
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="registration-enabled"
                 label="Allow new registrations"
@@ -701,7 +701,7 @@ export function AdminSettingsPage() {
                 }
               />
             </div>
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="registration-phone"
                 label="Require phone verification"
@@ -715,7 +715,7 @@ export function AdminSettingsPage() {
                 }
               />
             </div>
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="registration-referrals"
                 label="Allow referrals"
@@ -848,7 +848,7 @@ export function AdminSettingsPage() {
                 }
               />
             </div>
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="pricing-manual"
                 label="Preserve manual plan pricing"
@@ -873,7 +873,7 @@ export function AdminSettingsPage() {
             saving={isSaving('referrals')}
             onSave={() => requestSave('referrals')}
           >
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="referrals-enabled"
                 label="Enable referral rewards"
@@ -924,7 +924,7 @@ export function AdminSettingsPage() {
             onSave={() => requestSave('notifications')}
             note="Email delivery depends on configured SMTP credentials."
           >
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="notifications-purchase-email"
                 label="Email on purchase"
@@ -938,7 +938,7 @@ export function AdminSettingsPage() {
                 }
               />
             </div>
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="notifications-funding-email"
                 label="Email on wallet funding"
@@ -952,7 +952,7 @@ export function AdminSettingsPage() {
                 }
               />
             </div>
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="notifications-purchase-sms"
                 label="SMS on purchase"
@@ -978,7 +978,7 @@ export function AdminSettingsPage() {
             onSave={() => requestSave('agentPricing')}
             note="An agent price never goes below provider cost."
           >
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="agent-pricing-enabled"
                 label="Apply agent prices"
@@ -992,7 +992,7 @@ export function AdminSettingsPage() {
                 }
               />
             </div>
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="agent-applications-open"
                 label="Accept new applications"
@@ -1034,7 +1034,7 @@ export function AdminSettingsPage() {
                 }
               />
             </div>
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="agent-waive-fees"
                 label="Waive fees for agents"
@@ -1056,7 +1056,7 @@ export function AdminSettingsPage() {
         </div>
       </div>
 
-      <div className="mt-6 flex items-start gap-2.5 rounded-2xl border border-line bg-raised px-4 py-3 text-[11px] leading-5 text-muted">
+      <div className="mt-6 flex items-start gap-2.5 rounded-[14px] border border-line bg-raised px-4 py-3 text-[11px] leading-5 text-muted">
         <Settings2 className="mt-0.5 h-4 w-4 shrink-0 text-subtle" aria-hidden="true" />
         <p>
           Settings are cached for 15 seconds; a saved change may take a moment to affect public pages. Financial limits

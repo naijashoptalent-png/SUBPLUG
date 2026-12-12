@@ -207,8 +207,8 @@ export function PayElectricityPage() {
                     onClick={() => form.setValue('meterType', type, { shouldValidate: true })}
                     className={`rounded-xl border px-4 py-2.5 text-sm font-semibold capitalize transition ${
                       meterType === type
-                        ? 'border-brand-500 bg-brand-500/10 text-brand-800 dark:text-brand-200'
-                        : 'border-line bg-surface text-muted hover:border-brand-400/50'
+                        ? 'border-ink bg-volt/25 text-ink'
+                        : 'border-line bg-surface text-muted hover:border-ink/30'
                     }`}
                   >
                     {type.toLowerCase()}
@@ -241,7 +241,7 @@ export function PayElectricityPage() {
 
             {validationError ? <Alert variant="danger">{validationError}</Alert> : null}
             {validation ? (
-              <div className="rounded-2xl border border-success/25 bg-success/10 p-4">
+              <div className="rounded-[14px] border border-success/25 bg-success/10 p-4">
                 <div className="flex items-start gap-3">
                   <CircleUserRound className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
                   <div>
@@ -275,7 +275,7 @@ export function PayElectricityPage() {
                     key={preset}
                     type="button"
                     onClick={() => form.setValue('amount', String(preset), { shouldValidate: true })}
-                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:border-brand-400/50 hover:text-ink"
+                    className="rounded-lg border border-line bg-surface px-3 py-1.5 text-xs font-semibold text-muted transition hover:border-ink/30 hover:text-ink"
                   >
                     ₦{preset.toLocaleString('en-NG')}
                   </button>
@@ -285,7 +285,7 @@ export function PayElectricityPage() {
 
             <CouponField service="ELECTRICITY" orderMinor={amountMinor > 0 ? amountMinor + feeMinor : 0} value={coupon} onChange={setCoupon} />
 
-            <div className="rounded-2xl border border-line bg-surface p-4">
+            <div className="rounded-[14px] border border-line bg-surface p-4">
               <div className="flex items-center justify-between gap-3 text-sm">
                 <span className="text-muted">Meter value</span>
                 <span className="font-semibold">{formatNaira(amountMinor)}</span>
@@ -302,7 +302,7 @@ export function PayElectricityPage() {
               ) : null}
               <div className="mt-2 flex items-center justify-between gap-3 border-t border-line pt-2 text-sm">
                 <span className="font-medium">Total to pay</span>
-                <span className="text-lg font-semibold text-brand-800 dark:text-brand-200">
+                <span className="text-lg font-semibold text-ink ">
                   {formatNaira(coupon ? coupon.payableMinor : amountMinor + feeMinor)}
                 </span>
               </div>
@@ -328,7 +328,7 @@ export function PayElectricityPage() {
         <div className="space-y-4">
           <Card className="p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <Zap className="h-4 w-4 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+              <Zap className="h-4 w-4 text-ink " aria-hidden="true" />
               Prepaid vs postpaid
             </h2>
             <p className="mt-2 text-xs leading-6 text-muted">
@@ -338,7 +338,7 @@ export function PayElectricityPage() {
           </Card>
           <Card className="p-5">
             <h2 className="flex items-center gap-2 text-sm font-semibold">
-              <ShieldCheck className="h-4 w-4 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+              <ShieldCheck className="h-4 w-4 text-ink " aria-hidden="true" />
               Keep your token safe
             </h2>
             <p className="mt-2 text-xs leading-6 text-muted">
@@ -372,7 +372,7 @@ export function PayElectricityPage() {
       >
         {receipt ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
+            <div className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-4">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-success/10 text-success">
                   <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
@@ -388,14 +388,14 @@ export function PayElectricityPage() {
             </div>
 
             {receipt.fulfillment.token ? (
-              <div className="rounded-2xl border border-brand-500/25 bg-brand-500/10 p-4">
+              <div className="rounded-[14px] border border-volt-deep/60 bg-volt/30 p-4">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-brand-800 dark:text-brand-200">
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink ">
                     Prepaid token
                   </p>
                   <CopyButton value={receipt.fulfillment.token} />
                 </div>
-                <p className="mt-2 break-all font-mono text-lg font-semibold text-brand-950 dark:text-brand-100">
+                <p className="mt-2 break-all font-mono text-lg font-semibold text-ink">
                   {receipt.fulfillment.token}
                 </p>
                 {receipt.fulfillment.units ? (

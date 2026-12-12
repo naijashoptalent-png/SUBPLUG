@@ -72,7 +72,7 @@ function EmailProgress({ announcement }: { announcement: Announcement }) {
         {sent.toLocaleString()} / {total.toLocaleString()}
       </p>
       <div className="mt-1 h-1 overflow-hidden rounded-full bg-surface" aria-hidden="true">
-        <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${Math.max(percent, 3)}%` }} />
+        <div className="h-full rounded-full bg-ink transition-all" style={{ width: `${Math.max(percent, 3)}%` }} />
       </div>
     </div>
   );
@@ -234,7 +234,7 @@ export function AdminAnnouncementsPage() {
               />
             </div>
 
-            <div className="space-y-3 rounded-2xl border border-line p-4">
+            <div className="space-y-3 rounded-[14px] border border-line p-4">
               <Switch
                 id="announce-inapp"
                 label="In-app notification"
@@ -280,7 +280,7 @@ export function AdminAnnouncementsPage() {
         <Card className="h-fit">
           <CardHeader title="Preview" description="How the banner looks on the dashboard" />
           <div className="p-5">
-            <div className={cn('flex items-start gap-3 rounded-2xl border px-4 py-3', preview.classes)}>
+            <div className={cn('flex items-start gap-3 rounded-[14px] border px-4 py-3', preview.classes)}>
               <PreviewIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               <div className="min-w-0 text-sm">
                 <p className="font-semibold">{draft.title.trim() || 'Your title'}</p>

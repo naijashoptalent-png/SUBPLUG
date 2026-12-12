@@ -61,7 +61,7 @@ export function FundingCallbackPage() {
               icon={Wallet}
               title="No funding reference"
               description="Return to your wallet to see your funding history."
-              action={<Link to="/dashboard/wallet" className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">Open wallet</Link>}
+              action={<Link to="/dashboard/wallet" className="text-sm font-semibold text-ink hover:underline ">Open wallet</Link>}
             />
           </Card>
         ) : isLoading ? (
@@ -137,7 +137,7 @@ export function FundingCallbackPage() {
                 </Alert>
               ) : null}
 
-              <div className="mx-auto mt-6 max-w-md rounded-2xl border border-line bg-surface p-4 text-left">
+              <div className="mx-auto mt-6 max-w-md rounded-[14px] border border-line bg-surface p-4 text-left">
                 <div className="flex items-center justify-between gap-3">
                   <span className="text-xs text-muted">Reference</span>
                   <span className="flex items-center gap-2">
@@ -161,7 +161,7 @@ export function FundingCallbackPage() {
                 {awaitingApproval ? (
                   <Link
                     to="/dashboard/transactions"
-                    className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950"
+                    className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-surface hover:bg-ink/85"
                   >
                     Transaction history
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -178,7 +178,7 @@ export function FundingCallbackPage() {
                 ) : (
                   <Link
                     to={funding.status === 'SUCCESSFUL' ? '/dashboard/wallet' : '/dashboard/support'}
-                    className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-brand-700 px-4 text-sm font-semibold text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950"
+                    className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-ink px-4 text-sm font-semibold text-surface hover:bg-ink/85"
                   >
                     {funding.status === 'SUCCESSFUL' ? 'Open wallet' : 'Contact support'}
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />

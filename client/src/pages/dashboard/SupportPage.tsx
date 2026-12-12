@@ -116,7 +116,7 @@ export function SupportPage() {
                       to={`/dashboard/support/${ticket._id}`}
                       className="flex items-center gap-3 px-5 py-4 transition hover:bg-surface"
                     >
-                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
                         <LifeBuoy className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">

@@ -142,16 +142,16 @@ export function AdminSupportTicketPage() {
                   ) : null}
                   <div
                     className={cn(
-                      'max-w-[85%] rounded-2xl px-4 py-3 text-sm',
+                      'max-w-[85%] rounded-[14px] px-4 py-3 text-sm',
                       fromCustomer
                         ? 'rounded-bl-md border border-line bg-surface text-ink'
-                        : 'rounded-br-md bg-brand-700 text-white dark:bg-brand-500 dark:text-brand-950'
+                        : 'rounded-br-md bg-ink text-surface'
                     )}
                   >
                     <p
                       className={cn(
                         'text-[10px] font-semibold uppercase tracking-wider',
-                        fromCustomer ? 'text-subtle' : 'text-white/65 dark:text-brand-950/60'
+                        fromCustomer ? 'text-subtle' : 'text-surface/65'
                       )}
                     >
                       {fromCustomer
@@ -164,7 +164,7 @@ export function AdminSupportTicketPage() {
                     <p
                       className={cn(
                         'mt-1.5 text-[10px]',
-                        fromCustomer ? 'text-subtle' : 'text-white/55 dark:text-brand-950/50'
+                        fromCustomer ? 'text-subtle' : 'text-surface/55'
                       )}
                     >
                       {formatDateTime(message.createdAt)}
@@ -235,7 +235,7 @@ export function AdminSupportTicketPage() {
                     value: ticket.transactionReference ? (
                       <Link
                         to={`/admin/transactions/${ticket.transactionReference}`}
-                        className="font-mono text-xs text-brand-700 hover:underline dark:text-brand-300"
+                        className="font-mono text-xs text-ink hover:underline "
                       >
                         {ticket.transactionReference}
                       </Link>
@@ -256,7 +256,7 @@ export function AdminSupportTicketPage() {
               <p className="mt-2 break-all font-mono text-[10px] text-subtle">{customer.id}</p>
               <Link
                 to={`/admin/users/${customer.id}`}
-                className="mt-3 inline-flex text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                className="mt-3 inline-flex text-xs font-semibold text-ink hover:underline "
               >
                 Open customer account
               </Link>
@@ -271,7 +271,7 @@ export function AdminSupportTicketPage() {
             {ticket.transactionReference ? (
               <Link
                 to={`/admin/transactions/${ticket.transactionReference}`}
-                className="mt-3 inline-flex text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                className="mt-3 inline-flex text-xs font-semibold text-ink hover:underline "
               >
                 Review related transaction
               </Link>

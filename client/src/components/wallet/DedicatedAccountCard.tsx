@@ -37,12 +37,11 @@ export function DedicatedAccountCard() {
   if (settingsLoading || settings.environment.virtualAccountEnabled === false) return null;
 
   return (
-    <Card className="relative overflow-hidden border-brand-500/20 bg-gradient-to-r from-brand-500/[0.08] via-raised to-raised">
-      <div className="absolute -right-12 -top-14 h-40 w-40 rounded-full border border-brand-500/10" aria-hidden="true" />
+    <Card className="relative overflow-hidden border-ink/15 bg-raised">
       <div className="relative p-4 sm:px-5 sm:py-4">
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-brand-500/15 text-brand-700 dark:text-brand-300">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
               <Landmark className="h-4 w-4" aria-hidden="true" />
             </span>
             <div className="min-w-0">
@@ -61,7 +60,7 @@ export function DedicatedAccountCard() {
         ) : account?.status === 'ACTIVE' && account.accountNumber ? (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-raised text-brand-700 shadow-sm dark:text-brand-300">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-raised text-ink shadow-sm ">
                 <Building2 className="h-4 w-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">

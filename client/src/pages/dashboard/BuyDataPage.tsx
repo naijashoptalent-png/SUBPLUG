@@ -161,10 +161,10 @@ export function BuyDataPage() {
                     role="radio"
                     aria-checked={network === item.code}
                     onClick={() => changeNetwork(item.code)}
-                    className={`rounded-2xl border px-3 py-3 text-center text-sm font-semibold transition ${
+                    className={`rounded-[14px] border px-3 py-3 text-center text-sm font-semibold transition ${
                       network === item.code
-                        ? 'border-brand-500 bg-brand-500/10 text-brand-800 ring-2 ring-brand-500/10 dark:text-brand-200'
-                        : 'border-line bg-surface text-muted hover:border-brand-400/50 hover:text-ink'
+                        ? 'border-ink bg-volt/25 text-ink ring-2 ring-volt/40'
+                        : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
                     }`}
                   >
                     <span className={item.accent}>{item.label}</span>
@@ -197,8 +197,8 @@ export function BuyDataPage() {
                     onClick={() => changeCategory('ALL')}
                     className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                       activeCategory === 'ALL'
-                        ? 'border-brand-500 bg-brand-500/10 text-brand-800 dark:text-brand-200'
-                        : 'border-line bg-surface text-muted hover:border-brand-400/50 hover:text-ink'
+                        ? 'border-ink bg-volt/25 text-ink'
+                        : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
                     }`}
                   >
                     All
@@ -212,8 +212,8 @@ export function BuyDataPage() {
                       onClick={() => changeCategory(category.code)}
                       className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
                         activeCategory === category.code
-                          ? 'border-brand-500 bg-brand-500/10 text-brand-800 dark:text-brand-200'
-                          : 'border-line bg-surface text-muted hover:border-brand-400/50 hover:text-ink'
+                          ? 'border-ink bg-volt/25 text-ink'
+                          : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
                       }`}
                     >
                       {category.label}
@@ -226,7 +226,7 @@ export function BuyDataPage() {
               {plansQuery.isLoading ? (
                 <div className="grid gap-2 sm:grid-cols-2">
                   {Array.from({ length: 4 }).map((_, index) => (
-                    <Skeleton key={index} className="h-24 w-full rounded-2xl" />
+                    <Skeleton key={index} className="h-24 w-full rounded-[14px]" />
                   ))}
                 </div>
               ) : plansQuery.isError ? (
@@ -256,10 +256,10 @@ export function BuyDataPage() {
                         onClick={() =>
                           form.setValue('providerPlanId', plan.providerPlanId, { shouldValidate: true })
                         }
-                        className={`relative flex flex-col rounded-2xl border p-4 text-left transition ${
+                        className={`relative flex flex-col rounded-[14px] border p-4 text-left transition ${
                           selected
-                            ? 'border-brand-500 bg-brand-500/10 ring-2 ring-brand-500/10'
-                            : 'border-line bg-surface hover:border-brand-400/50'
+                            ? 'border-ink bg-volt/25 ring-2 ring-volt/40'
+                            : 'border-line bg-surface hover:border-ink/30'
                         }`}
                       >
                         <span className="text-sm font-semibold text-ink">{plan.name}</span>
@@ -268,7 +268,7 @@ export function BuyDataPage() {
                             'Data bundle'}
                         </span>
                         <span className="mt-3 flex items-center justify-between gap-2">
-                          <span className="text-base font-semibold text-brand-800 dark:text-brand-200">
+                          <span className="text-base font-semibold text-ink ">
                             {formatNaira(plan.priceMinor)}
                             {plan.standardPriceMinor && plan.standardPriceMinor > plan.priceMinor ? (
                               <s className="ml-1.5 text-[11px] font-medium text-subtle" title="Standard price">
@@ -292,7 +292,7 @@ export function BuyDataPage() {
 
             <CouponField service="DATA" orderMinor={selectedPlan?.priceMinor ?? 0} value={coupon} onChange={setCoupon} />
 
-            <div className="rounded-2xl border border-line bg-surface p-4">
+            <div className="rounded-[14px] border border-line bg-surface p-4">
               {coupon ? (
                 <div className="mb-2 flex items-center justify-between gap-3 text-sm">
                   <span className="text-muted">Coupon {coupon.code}</span>
@@ -301,7 +301,7 @@ export function BuyDataPage() {
               ) : null}
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm text-muted">Total to pay</span>
-                <span className="text-lg font-semibold text-brand-800 dark:text-brand-200">
+                <span className="text-lg font-semibold text-ink ">
                   {selectedPlan ? formatNaira(coupon ? coupon.payableMinor : selectedPlan.priceMinor) : '—'}
                 </span>
               </div>
@@ -369,7 +369,7 @@ export function BuyDataPage() {
       >
         {receipt ? (
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
+            <div className="flex items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-4">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-success/10 text-success">
                   <CheckCircle2 className="h-5 w-5" aria-hidden="true" />

@@ -54,7 +54,7 @@ export function AnnouncementBanner({ className }: { className?: string }) {
           <div
             key={banner.id}
             role={banner.tone === 'CRITICAL' ? 'alert' : 'status'}
-            className={cn('flex items-start gap-3 rounded-2xl border px-4 py-3', tone.classes)}
+            className={cn('flex items-start gap-3 rounded-[14px] border px-4 py-3', tone.classes)}
           >
             <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <div className="min-w-0 flex-1 text-sm">

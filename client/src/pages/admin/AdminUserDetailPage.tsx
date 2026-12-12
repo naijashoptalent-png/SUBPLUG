@@ -248,7 +248,7 @@ export function AdminUserDetailPage() {
               action={
                 <Link
                   to={`/admin/transactions?userId=${data.user.id}`}
-                  className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                  className="text-xs font-semibold text-ink hover:underline "
                 >
                   View all
                 </Link>
@@ -301,7 +301,7 @@ export function AdminUserDetailPage() {
 
         <div className="space-y-5">
           <Card className="overflow-hidden">
-            <div className="bg-gradient-to-br from-brand-800 to-brand-600 p-5 text-white">
+            <div className="balance-card p-5 text-white">
               <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/65">Wallet balance</p>
               <p className="mt-2 font-display text-3xl font-semibold">
                 {data.wallet ? formatNaira(data.wallet.balanceMinor) : 'No wallet'}

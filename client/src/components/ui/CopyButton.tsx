@@ -29,7 +29,7 @@ export function CopyButton({
         }
       }}
       className={cn(
-        'inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-raised px-2.5 text-xs font-medium text-muted transition hover:border-brand-400/50 hover:text-ink',
+        'inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-raised px-2.5 text-xs font-medium text-muted transition hover:border-ink/30 hover:text-ink',
         className
       )}
       aria-label={`${label} ${value}`}

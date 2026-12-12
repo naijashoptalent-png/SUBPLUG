@@ -44,7 +44,7 @@ export function ServicesPage() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 -z-10 grid-lines opacity-60" aria-hidden="true" />
         <div className="container-page py-6 sm:py-10">
-          <div className="hero-panel max-w-none rounded-[2rem] border border-line/80 px-6 py-12 shadow-soft sm:px-10 sm:py-16">
+          <div className="hero-panel max-w-none rounded-[18px] border border-line/80 px-6 py-12 shadow-soft sm:px-10 sm:py-16">
           <div className="max-w-3xl">
             <span className="section-eyebrow">
               <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
@@ -86,7 +86,7 @@ export function ServicesPage() {
                 <Card key={service.key} className="flex flex-col p-6">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
+                      <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <div>
@@ -133,7 +133,7 @@ export function ServicesPage() {
                     {service.enabled ? (
                       <Link
                         to={isAuthenticated ? `/dashboard/${service.key.toLowerCase()}` : `/register?next=${service.key.toLowerCase()}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-ink hover:underline "
                       >
                         {isAuthenticated ? 'Buy now' : 'Get started'}
                         <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -174,8 +174,8 @@ export function ServicesPage() {
                 className={cn(
                   'rounded-xl border px-4 py-2 text-sm font-semibold transition',
                   selectedNetwork === network.code
-                    ? 'border-brand-600 bg-brand-700 text-white dark:border-brand-400 dark:bg-brand-500 dark:text-brand-950'
-                    : 'border-line bg-raised text-muted hover:border-brand-400/50 hover:text-ink'
+                    ? 'border-ink bg-ink text-surface'
+                    : 'border-line bg-raised text-muted hover:border-ink/30 hover:text-ink'
                 )}
                 aria-pressed={selectedNetwork === network.code}
               >
@@ -188,16 +188,16 @@ export function ServicesPage() {
             {plansQuery.isLoading ? (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {Array.from({ length: 6 }).map((_, index) => (
-                  <Skeleton key={index} className="h-28 w-full rounded-2xl" />
+                  <Skeleton key={index} className="h-28 w-full rounded-[14px]" />
                 ))}
               </div>
             ) : plansQuery.data?.length ? (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {plansQuery.data.slice(0, 9).map((plan) => (
-                  <div key={plan.id} className="rounded-2xl border border-line bg-surface p-4">
+                  <div key={plan.id} className="rounded-[14px] border border-line bg-surface p-4">
                     <div className="flex items-start justify-between gap-2">
                       <p className="text-sm font-semibold">{plan.dataVolume ?? plan.name}</p>
-                      <p className="text-sm font-bold text-brand-700 dark:text-brand-300">{formatNaira(plan.priceMinor)}</p>
+                      <p className="text-sm font-bold text-ink ">{formatNaira(plan.priceMinor)}</p>
                     </div>
                     <p className="mt-1 text-xs text-muted">{plan.name}</p>
                     <p className="mt-3 text-[11px] text-subtle">{plan.validity ?? 'Validity from provider'}</p>
@@ -205,7 +205,7 @@ export function ServicesPage() {
                 ))}
               </div>
             ) : (
-              <p className="rounded-2xl border border-line bg-surface px-4 py-6 text-sm text-muted">
+              <p className="rounded-[14px] border border-line bg-surface px-4 py-6 text-sm text-muted">
                 No plans are listed for this network right now. Please check back or contact support.
               </p>
             )}
@@ -216,7 +216,7 @@ export function ServicesPage() {
       <section className="container-page grid gap-8 py-14 sm:py-20 lg:grid-cols-2">
         <Card className="p-6">
           <div className="flex items-center gap-3">
-            <span className="grid h-10 w-10 place-items-center rounded-xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt">
               <Zap className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
@@ -279,7 +279,7 @@ export function ServicesPage() {
           <ul className="mt-5 space-y-1.5">
             {['Smartcard number validated before payment', 'Customer name shown on the receipt', 'Failed orders refunded to wallet'].map((item) => (
               <li key={item} className="flex items-center gap-2 text-[11px] text-muted">
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-brand-500" aria-hidden="true" />
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-success" aria-hidden="true" />
                 {item}
               </li>
             ))}
@@ -288,7 +288,7 @@ export function ServicesPage() {
       </section>
 
       <section className="container-page pb-16 sm:pb-24">
-        <div className="flex flex-col items-start justify-between gap-5 rounded-3xl border border-line bg-raised p-6 sm:flex-row sm:items-center sm:p-8">
+        <div className="flex flex-col items-start justify-between gap-5 rounded-[18px] border border-line bg-raised p-6 sm:flex-row sm:items-center sm:p-8">
           <div>
             <h2 className="text-xl font-semibold">Not sure which option fits?</h2>
             <p className="mt-1 text-sm text-muted">Support can help with plans, meters and failed orders.</p>

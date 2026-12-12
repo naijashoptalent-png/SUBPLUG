@@ -81,18 +81,15 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         onClick={onNavigate}
         className={({ isActive }) =>
           cn(
-            'flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition',
-            isActive
-              ? 'bg-brand-500/10 text-brand-800 dark:bg-brand-500/15 dark:text-brand-200'
-              : 'text-muted hover:bg-surface hover:text-ink'
+            'group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[14px] font-medium transition',
+            isActive ? 'bg-ink text-surface' : 'text-muted hover:bg-sunken/70 hover:text-ink'
           )
         }
       >
         {({ isActive }) => (
           <>
-            <Icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-brand-600 dark:text-brand-300' : 'text-subtle')} aria-hidden="true" />
+            <Icon className={cn('h-[17px] w-[17px] shrink-0', isActive ? 'text-volt dark:text-brand-700' : 'text-subtle group-hover:text-ink')} aria-hidden="true" />
             {item.label}
-            {isActive ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden="true" /> : null}
           </>
         )}
       </NavLink>
@@ -107,22 +104,22 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         </Link>
       </div>
 
-      <div className="mx-4 mb-4 rounded-2xl border border-line bg-surface/70 p-3">
-        <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-500/10 text-brand-700 dark:text-brand-300">
+      <div className="mx-4 mb-4 rounded-[12px] border border-dashed border-ink/25 p-3">
+        <div className="flex items-center gap-2.5">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-ink text-volt dark:text-brand-700">
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
           </span>
           <div>
             <p className="text-xs font-semibold text-ink">Operations console</p>
-            <p className="text-[10px] uppercase tracking-wider text-subtle">{isAdmin ? 'Administrator' : 'Support agent'}</p>
+            <p className="kicker !text-[10px]">{isAdmin ? 'Administrator' : 'Support agent'}</p>
           </div>
         </div>
       </div>
 
       <nav className="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 pb-4" aria-label="Admin navigation">
-        <p className="px-3 pb-1.5 pt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-subtle">Operations</p>
+        <p className="kicker px-3 pb-2 pt-1">Operations</p>
         {operationsItems.map(renderItem)}
-        <p className="px-3 pb-1.5 pt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-subtle">Platform</p>
+        <p className="kicker px-3 pb-2 pt-6">Platform</p>
         {platformItems.map(renderItem)}
       </nav>
 
@@ -171,8 +168,8 @@ export function AdminLayout() {
   }, [drawerOpen]);
 
   return (
-    <div className="app-shell min-h-dvh bg-surface">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[17rem] border-r border-line/80 bg-raised/95 backdrop-blur lg:block">
+    <div className="app-shell min-h-dvh">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[16.5rem] border-r border-line bg-surface lg:block">
         <AdminSidebarContent />
       </aside>
 
@@ -184,7 +181,7 @@ export function AdminLayout() {
             onClick={() => setDrawerOpen(false)}
             aria-label="Close navigation"
           />
-          <div className="absolute inset-y-0 left-0 w-[84%] max-w-xs border-r border-line bg-raised shadow-lift">
+          <div className="absolute inset-y-0 left-0 w-[84%] max-w-xs border-r border-line bg-surface shadow-lift">
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
@@ -198,26 +195,25 @@ export function AdminLayout() {
         </div>
       ) : null}
 
-      <div className="lg:pl-[17rem]">
-        <header className="sticky top-0 z-20 border-b border-line bg-surface/85 backdrop-blur-xl">
+      <div className="lg:pl-[16.5rem]">
+        <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur-md">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-line bg-raised text-muted lg:hidden"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-raised text-ink lg:hidden"
               aria-label="Open navigation menu"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <div className="flex min-w-0 items-center gap-2">
-              <span className="hidden items-center gap-1 rounded-full border border-brand-500/20 bg-brand-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-brand-700 dark:text-brand-300 sm:inline-flex">
+              <span className="hidden items-center gap-1 rounded-md bg-ink px-2 py-1 font-mono text-[10px] font-medium uppercase tracking-[0.06em] text-volt dark:text-brand-700 sm:inline-flex">
                 <ShieldCheck className="h-3 w-3" aria-hidden="true" />
                 {isAdmin ? 'Admin' : 'Staff'}
               </span>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-ink">{title}</p>
-                <p className="hidden text-[11px] text-muted sm:block">SubPlug operations</p>
+                <p className="truncate font-display text-[17px] font-semibold tracking-[-0.01em] text-ink">{title}</p>
               </div>
             </div>
 
@@ -228,7 +224,7 @@ export function AdminLayout() {
               </Badge>
               <Link
                 to="/admin/reconciliation"
-                className="hidden h-9 items-center gap-1.5 rounded-xl border border-line bg-raised px-3 text-xs font-semibold text-muted transition hover:border-brand-400/50 hover:text-ink md:inline-flex"
+                className="hidden h-10 items-center gap-1.5 rounded-full border border-line bg-raised px-3.5 text-xs font-semibold text-ink transition hover:border-ink/30 md:inline-flex"
               >
                 <BadgeCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 Reconcile

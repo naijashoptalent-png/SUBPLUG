@@ -74,7 +74,7 @@ function BulkProgress({ reference }: { reference: string }) {
       />
       <div className="px-5">
         <div className="h-2 overflow-hidden rounded-full bg-surface" aria-hidden="true">
-          <div className="h-full rounded-full bg-brand-500 transition-all" style={{ width: `${Math.max(percent, 2)}%` }} />
+          <div className="h-full rounded-full bg-ink transition-all" style={{ width: `${Math.max(percent, 2)}%` }} />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
           <p><span className="block text-[11px] text-muted">Delivered</span><strong className="text-success">{order.counts.successful}</strong></p>
@@ -114,7 +114,7 @@ function BulkProgress({ reference }: { reference: string }) {
                       <div className="flex items-center gap-2">
                         <Link
                           to={`/dashboard/transactions/${item.transactionReference}`}
-                          className="font-mono text-[10px] text-brand-700 hover:underline dark:text-brand-300"
+                          className="font-mono text-[10px] text-ink hover:underline "
                         >
                           {item.transactionReference}
                         </Link>
@@ -332,7 +332,7 @@ export function BulkPurchasePage() {
                 </div>
                 <div className="flex justify-between gap-3 border-t border-line pt-2">
                   <dt className="font-medium text-ink">Total</dt>
-                  <dd className="text-lg font-semibold text-brand-800 dark:text-brand-200">{totalMinor ? formatNaira(totalMinor) : '—'}</dd>
+                  <dd className="text-lg font-semibold text-ink ">{totalMinor ? formatNaira(totalMinor) : '—'}</dd>
                 </div>
                 <div className="flex justify-between gap-3 text-xs text-muted">
                   <dt>Wallet balance</dt>

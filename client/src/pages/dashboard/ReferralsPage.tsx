@@ -94,11 +94,11 @@ export function ReferralsPage() {
               <Skeleton className="h-24 w-full" />
             ) : (
               <>
-                <div className="rounded-2xl border border-brand-500/25 bg-gradient-to-br from-brand-500/10 to-brand-500/5 p-5 text-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-700 dark:text-brand-300">
+                <div className="rounded-[14px] border border-volt-deep/60 bg-volt/20 p-5 text-center">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink ">
                     Invite code
                   </p>
-                  <p className="mt-2 font-display text-3xl font-semibold tracking-[0.18em] text-brand-900 dark:text-brand-100">
+                  <p className="mt-2 font-display text-3xl font-semibold tracking-[0.18em] text-ink ">
                     {data?.code || '—'}
                   </p>
                   {data?.code ? (
@@ -126,12 +126,12 @@ export function ReferralsPage() {
 
                 <div className="mt-5 space-y-3 text-xs leading-6 text-muted">
                   <p className="flex items-start gap-2">
-                    <Share2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+                    <Share2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink " aria-hidden="true" />
                     Your friend must sign up with the code or link and complete a purchase of at least{' '}
                     {data ? formatNaira(data.qualifyingPurchaseMinor) : '—'}.
                   </p>
                   <p className="flex items-start gap-2">
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink " aria-hidden="true" />
                     The reward of {data ? formatNaira(data.rewardMinor) : '—'} is credited once, after a successful
                     qualifying purchase.
                   </p>
@@ -168,7 +168,7 @@ export function ReferralsPage() {
             <ul className="divide-y divide-line">
               {data.referrals.map((referral) => (
                 <li key={referral.id} className="flex flex-wrap items-center gap-3 px-5 py-4">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-brand-500/10 text-sm font-semibold text-brand-800 dark:text-brand-200">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-volt/30 text-sm font-semibold text-ink ">
                     {referral.referredName.charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0 flex-1">

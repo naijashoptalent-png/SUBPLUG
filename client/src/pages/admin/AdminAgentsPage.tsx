@@ -156,7 +156,7 @@ export function AdminAgentsPage() {
               Export CSV
             </Button>
             {isAdmin ? (
-              <Link to="/admin/settings#agent-pricing" className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300">
+              <Link to="/admin/settings#agent-pricing" className="text-xs font-semibold text-ink hover:underline ">
                 Agent pricing settings
               </Link>
             ) : null}
@@ -294,7 +294,7 @@ export function AdminAgentsPage() {
                       <td>
                         <Link
                           to={`/admin/users/${agent.id}`}
-                          className="text-xs font-medium text-brand-700 hover:underline dark:text-brand-300"
+                          className="text-xs font-medium text-ink hover:underline "
                         >
                           {agent.fullName}
                         </Link>
@@ -399,20 +399,20 @@ export function AdminAgentsPage() {
               ]}
             />
             {selected.application.note ? (
-              <div className="rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
+              <div className="rounded-[14px] border border-line bg-surface px-4 py-3 text-sm">
                 <p className="text-xs font-semibold text-muted">Applicant note</p>
                 <p className="mt-1 whitespace-pre-line text-ink">{selected.application.note}</p>
               </div>
             ) : null}
             {selected.application.decisionReason ? (
-              <div className="rounded-2xl border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
+              <div className="rounded-[14px] border border-warning/30 bg-warning/10 px-4 py-3 text-sm text-warning">
                 <p className="font-semibold">Last decision reason</p>
                 <p className="mt-0.5">{selected.application.decisionReason}</p>
               </div>
             ) : null}
             <Link
               to={`/admin/users/${selected.id}`}
-              className="inline-flex text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300"
+              className="inline-flex text-xs font-semibold text-ink hover:underline "
             >
               Open customer account
             </Link>

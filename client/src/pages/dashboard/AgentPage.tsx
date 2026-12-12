@@ -96,7 +96,7 @@ function ApplyView({ overview }: { overview: AgentOverview }) {
     <div className="mt-6 grid gap-5 lg:grid-cols-[0.9fr_1.1fr]">
       <Card className="overflow-hidden">
         <div className="balance-card relative p-6 text-white">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10">
+          <span className="grid h-11 w-11 place-items-center rounded-[14px] bg-white/10">
             <Store className="h-5 w-5" aria-hidden="true" />
           </span>
           <h2 className="mt-4 text-xl font-semibold">Sell more, pay less</h2>
@@ -107,7 +107,7 @@ function ApplyView({ overview }: { overview: AgentOverview }) {
         <ul className="space-y-3 p-6">
           {benefitLines(overview.benefits).map((line) => (
             <li key={line} className="flex items-start gap-2.5 text-sm text-ink">
-              <BadgePercent className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+              <BadgePercent className="mt-0.5 h-4 w-4 shrink-0 text-ink " aria-hidden="true" />
               {line}
             </li>
           ))}
@@ -218,7 +218,7 @@ function ApplicationSummary({ application }: { application: AgentApplication }) 
     ['Submitted', application.appliedAt ? formatDate(application.appliedAt) : null],
   ].filter(([, value]) => Boolean(value));
   return (
-    <dl className="divide-y divide-line rounded-2xl border border-line">
+    <dl className="divide-y divide-line rounded-[14px] border border-line">
       {rows.map(([label, value]) => (
         <div key={label} className="flex items-center justify-between gap-4 px-4 py-2.5 text-sm">
           <dt className="text-muted">{label}</dt>
@@ -367,7 +367,7 @@ function ServiceBreakdown({ byService }: { byService: AgentDashboard['byService'
               </span>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface" aria-hidden="true">
-              <div className="h-full rounded-full bg-brand-500" style={{ width: `${Math.max(share, 2)}%` }} />
+              <div className="h-full rounded-full bg-ink" style={{ width: `${Math.max(share, 2)}%` }} />
             </div>
           </li>
         );
@@ -596,9 +596,9 @@ function DashboardView() {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5 text-xs font-semibold text-ink transition hover:border-brand-500/40 hover:bg-surface"
+                  className="flex items-center gap-2 rounded-xl border border-line px-3 py-2.5 text-xs font-semibold text-ink transition hover:border-ink/30 hover:bg-surface"
                 >
-                  <item.icon className="h-4 w-4 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+                  <item.icon className="h-4 w-4 text-ink " aria-hidden="true" />
                   {item.label}
                 </Link>
               ))}
@@ -618,7 +618,7 @@ function DashboardView() {
             title="Recent sales"
             description="Your latest orders"
             action={
-              <Link to="/dashboard/transactions" className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300">
+              <Link to="/dashboard/transactions" className="text-xs font-semibold text-ink hover:underline ">
                 All
               </Link>
             }

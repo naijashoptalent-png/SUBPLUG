@@ -6,24 +6,23 @@ export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'dan
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 const base =
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-medium transition-colors duration-200 disabled:pointer-events-none disabled:opacity-55 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold tracking-[-0.005em] transition duration-150 disabled:pointer-events-none disabled:opacity-50 active:translate-y-px active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface';
 
 const variants: Record<ButtonVariant, string> = {
-  primary:
-    'bg-brand-800 text-white hover:bg-brand-900 dark:bg-brand-400 dark:text-brand-950 dark:hover:bg-brand-300',
-  secondary:
-    'bg-brand-50 text-brand-800 hover:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-200 dark:hover:bg-brand-500/25',
-  outline:
-    'border border-line bg-raised text-ink hover:border-brand-400/70 hover:bg-brand-50/70 dark:hover:bg-brand-500/10',
-  ghost: 'text-muted hover:bg-surface hover:text-ink',
-  danger: 'bg-danger text-white hover:opacity-90',
-  link: 'text-brand-700 underline-offset-4 hover:underline dark:text-brand-300',
+  // Ink on paper. In dark mode the tokens flip, so this becomes paper on ink.
+  primary: 'bg-ink text-surface shadow-[inset_0_-2px_0_rgb(0_0_0/0.22)] hover:bg-ink/85',
+  // The highlighter: for the one action you want people to take.
+  secondary: 'bg-volt text-[#17200f] shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)] hover:bg-volt-deep',
+  outline: 'border border-ink/15 bg-raised text-ink hover:border-ink/40 hover:bg-sunken/50',
+  ghost: 'text-muted hover:bg-sunken/70 hover:text-ink',
+  danger: 'bg-danger text-white hover:bg-danger/90',
+  link: 'text-ink underline decoration-volt-deep decoration-2 underline-offset-4 hover:decoration-ink',
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-11 px-4 text-sm',
-  md: 'h-12 px-4 text-base',
-  lg: 'h-14 px-6 text-base',
+  sm: 'h-11 px-5 text-sm',
+  md: 'h-12 px-6 text-[15px]',
+  lg: 'h-14 px-7 text-base',
   icon: 'h-11 w-11',
 };
 

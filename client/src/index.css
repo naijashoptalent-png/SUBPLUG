@@ -2,32 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * SubPlug — "market receipt".
+ * Warm paper, green-black ink, one highlighter. Money is set in mono, like a
+ * till roll. Colour comes from the services themselves, not from gradients.
+ */
 :root {
   color-scheme: light;
-  --surface: 246 248 241;
-  --raised: 255 255 255;
-  --ink: 22 38 30;
-  --muted: 84 99 89;
-  --subtle: 133 145 136;
-  --line: 222 229 218;
-  --success: 35 139 87;
-  --warning: 180 83 9;
-  --danger: 190 32 50;
-  --info: 29 78 216;
+  --surface: 244 241 232;
+  --raised: 255 253 247;
+  --sunken: 235 231 218;
+  --ink: 23 32 15;
+  --muted: 84 92 76;
+  --subtle: 125 131 115;
+  --line: 222 216 199;
+  --contrast: 23 32 15;
+  --on-contrast: 244 241 232;
+  --success: 30 128 70;
+  --warning: 170 92 0;
+  --danger: 192 38 38;
+  --info: 28 88 196;
+  --grain-opacity: 0.05;
 }
 
 .dark {
   color-scheme: dark;
-  --surface: 13 24 19;
-  --raised: 20 34 27;
-  --ink: 241 247 237;
-  --muted: 174 190 177;
-  --subtle: 126 148 132;
-  --line: 44 61 50;
-  --success: 75 205 129;
-  --warning: 251 191 36;
-  --danger: 251 113 133;
-  --info: 96 165 250;
+  --surface: 14 17 11;
+  --raised: 22 26 18;
+  --sunken: 10 12 8;
+  --ink: 236 237 224;
+  --muted: 168 174 157;
+  --subtle: 120 128 110;
+  --line: 43 49 36;
+  --contrast: 33 43 24;
+  --on-contrast: 240 241 228;
+  --success: 98 205 132;
+  --warning: 245 185 66;
+  --danger: 248 118 118;
+  --info: 120 170 250;
+  --grain-opacity: 0.07;
 }
 
 @layer base {
@@ -42,26 +55,41 @@
   }
 
   body {
-    @apply bg-surface text-ink font-sans antialiased;
+    @apply bg-surface font-sans text-ink antialiased;
     min-height: 100%;
     overflow-x: clip;
     text-rendering: optimizeLegibility;
-    background-image: none;
+    font-optical-sizing: auto;
+    font-feature-settings: 'ss01';
+    /* A whisper of paper fibre so large areas never look like flat screen. */
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 180px 180px;
+    background-blend-mode: multiply;
+  }
+
+  .dark body {
+    background-blend-mode: screen;
   }
 
   ::selection {
-    @apply bg-brand-500/25 text-ink;
+    background: #c8f051;
+    color: #17200f;
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-500 ring-offset-2 ring-offset-surface;
+    @apply outline-none ring-2 ring-ink ring-offset-2 ring-offset-surface;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    @apply font-display tracking-tight text-balance;
+    @apply font-display text-balance;
+    letter-spacing: -0.022em;
+  }
+
+  h1 {
+    font-weight: 650;
   }
 
   p {
@@ -112,11 +140,11 @@
   }
 
   .card {
-    @apply rounded-2xl border border-line bg-raised;
+    @apply rounded-[14px] border border-line bg-raised;
   }
 
   .card-hover {
-    @apply transition-colors duration-200 hover:border-brand-400/50 hover:bg-brand-50/30 dark:hover:bg-brand-500/5;
+    @apply transition duration-200 hover:-translate-y-0.5 hover:border-ink/25 hover:shadow-soft;
   }
 
   .label {
@@ -128,22 +156,88 @@
   }
 
   .field {
-    @apply min-h-12 w-full rounded-xl border border-line bg-raised px-4 py-3 text-base text-ink placeholder:text-subtle transition focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20 disabled:cursor-not-allowed disabled:opacity-60;
+    @apply min-h-12 w-full rounded-[10px] border border-line bg-raised px-4 py-3 text-base text-ink transition placeholder:text-subtle focus:border-ink focus:outline-none focus:ring-[3px] focus:ring-volt/60 disabled:cursor-not-allowed disabled:opacity-60;
   }
 
   .field-error {
-    @apply border-danger/60 focus:border-danger focus:ring-danger/10;
+    @apply border-danger/60 focus:border-danger focus:ring-danger/15;
   }
 
+  /* Small mono label, like the column heads on a receipt. */
+  .kicker {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-subtle;
+  }
+
+  /* Old pill eyebrow, re-cut as a plain receipt label with a short rule. */
   .section-eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-brand-500/25 bg-brand-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.12em] text-brand-800 dark:text-brand-200;
+    @apply inline-flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted;
+  }
+  .section-eyebrow::before {
+    content: '';
+    @apply h-px w-6 bg-current opacity-60;
+  }
+
+  /* Highlighter swipe behind a word. */
+  .mark {
+    background-image: linear-gradient(100deg, transparent 0.15em, rgb(200 240 81 / 0.95) 0.2em, rgb(200 240 81 / 0.85) calc(100% - 0.2em), transparent calc(100% - 0.1em));
+    background-repeat: no-repeat;
+    background-size: 100% 0.62em;
+    background-position: 0 78%;
+    padding: 0 0.08em;
+    margin: 0 -0.08em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .dark .mark {
+    background-image: linear-gradient(100deg, transparent 0.15em, rgb(200 240 81 / 0.32) 0.2em, rgb(200 240 81 / 0.26) calc(100% - 0.2em), transparent calc(100% - 0.1em));
+  }
+
+  /* Money and references: fixed-width digits so columns line up. */
+  .money {
+    @apply font-mono tabular-nums;
+    letter-spacing: -0.02em;
+  }
+
+  /* Torn-receipt bottom edge. */
+  .edge-scallop {
+    -webkit-mask: radial-gradient(6px at 50% 100%, #0000 97%, #000) 50% / 15px 100% repeat-x;
+    mask: radial-gradient(6px at 50% 100%, #0000 97%, #000) 50% / 15px 100% repeat-x;
+    padding-bottom: 14px;
+  }
+
+  /* Ticket with a punched notch on each side at --notch (default 64%). */
+  .ticket {
+    -webkit-mask:
+      radial-gradient(circle 11px at 0 var(--notch, 64%), #0000 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 11px at 100% var(--notch, 64%), #0000 98%, #000) right / 51% 100% no-repeat;
+    mask:
+      radial-gradient(circle 11px at 0 var(--notch, 64%), #0000 98%, #000) left / 51% 100% no-repeat,
+      radial-gradient(circle 11px at 100% var(--notch, 64%), #0000 98%, #000) right / 51% 100% no-repeat;
+  }
+
+  /* The dashed tear line that sits on a ticket's notch. */
+  .tear {
+    @apply border-t-2 border-dashed;
+  }
+
+  /* "Airtime ........ ₦1,000" */
+  .leader {
+    @apply flex items-baseline gap-2;
+  }
+  .leader::after {
+    content: '';
+    order: 1;
+    @apply min-w-4 flex-1 translate-y-[-0.25em] border-b border-dotted border-current opacity-30;
+  }
+  .leader > :last-child {
+    order: 2;
   }
 
   .prose-page {
-    @apply text-base leading-6 text-muted;
+    @apply text-base leading-7 text-muted;
   }
   .prose-page h2 {
-    @apply mt-10 text-xl font-semibold text-ink;
+    @apply mt-12 text-2xl font-semibold text-ink;
   }
   .prose-page h3 {
     @apply mt-6 text-base font-semibold text-ink;
@@ -152,10 +246,10 @@
     @apply mt-3;
   }
   .prose-page ul {
-    @apply mt-3 list-disc space-y-2 pl-5;
+    @apply mt-3 list-disc space-y-2 pl-5 marker:text-subtle;
   }
   .prose-page a {
-    @apply font-medium text-brand-700 underline decoration-brand-500/30 underline-offset-4 hover:decoration-brand-500 dark:text-brand-300;
+    @apply font-medium text-ink underline decoration-volt-deep decoration-2 underline-offset-4 hover:decoration-ink;
   }
 
   .table-wrap {
@@ -168,16 +262,16 @@
     @apply w-full min-w-[640px] border-separate border-spacing-0 text-left text-sm;
   }
   .table-base thead th {
-    @apply sticky top-0 z-10 border-b border-line bg-raised/95 px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-subtle backdrop-blur;
+    @apply sticky top-0 z-10 border-b border-line bg-raised px-4 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.06em] text-subtle;
   }
   .table-base tbody td {
-    @apply border-b border-line/70 px-4 py-3.5 align-middle;
+    @apply border-b border-dashed border-line px-4 py-3.5 align-middle;
   }
   .table-base tbody tr:last-child td {
     @apply border-b-0;
   }
   .table-base tbody tr {
-    @apply transition-colors hover:bg-surface/70;
+    @apply transition-colors hover:bg-sunken/50;
   }
 
   @media (max-width: 639px) {
@@ -188,10 +282,10 @@
   }
 
   .skeleton {
-    @apply relative overflow-hidden rounded-lg bg-line/60;
+    @apply relative overflow-hidden rounded-md bg-sunken;
   }
   .skeleton::after {
-    @apply absolute inset-0 animate-shimmer bg-gradient-to-r from-transparent via-white/40 to-transparent content-[''];
+    @apply absolute inset-0 animate-shimmer bg-gradient-to-r from-transparent via-white/50 to-transparent content-[''];
     transform: translateX(-100%);
   }
   .dark .skeleton::after {
@@ -211,36 +305,24 @@
     border-radius: 999px;
   }
 
+  /* Retired decorative helpers: kept as no-ops so old markup stays harmless. */
   .grid-lines {
-    background-image: linear-gradient(to right, rgb(var(--line) / 0.45) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(var(--line) / 0.45) 1px, transparent 1px);
-    background-size: 44px 44px;
-    mask-image: radial-gradient(ellipse at center, black 20%, transparent 78%);
+    background: none;
   }
-
   .text-gradient {
-    @apply bg-gradient-to-r from-brand-900 via-brand-700 to-brand-500 bg-clip-text text-transparent dark:from-brand-100 dark:via-brand-300 dark:to-brand-500;
+    @apply text-ink;
   }
-
   .app-shell {
     background-image: none;
   }
 
+  /* The dark "card" surface: wallet balance, hero tickets, CTA bands. */
   .balance-card {
-    background: #263d0d;
+    @apply bg-contrast text-on-contrast;
   }
 
   .hero-panel {
-    background:
-      radial-gradient(circle at 88% 8%, rgb(203 237 136 / 0.28), transparent 19rem),
-      radial-gradient(circle at 2% 92%, rgb(120 173 29 / 0.16), transparent 22rem),
-      linear-gradient(135deg, rgb(255 255 255 / 0.94), rgb(246 250 232 / 0.82));
-  }
-
-  .dark .hero-panel {
-    background:
-      radial-gradient(circle at 88% 8%, rgb(203 237 136 / 0.12), transparent 19rem),
-      linear-gradient(135deg, rgb(20 39 28), rgb(24 45 25));
+    @apply bg-raised;
   }
 }
 

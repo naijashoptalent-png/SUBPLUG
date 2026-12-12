@@ -35,10 +35,10 @@ import type { ServiceType } from '@/types';
 const dayOptions = [7, 30, 90];
 
 const serviceColors: Record<ServiceType, string> = {
-  AIRTIME: 'bg-amber-500',
-  DATA: 'bg-info',
-  ELECTRICITY: 'bg-brand-500',
-  CABLE: 'bg-purple-500',
+  AIRTIME: 'bg-svc-airtime',
+  DATA: 'bg-svc-data',
+  ELECTRICITY: 'bg-svc-power',
+  CABLE: 'bg-svc-cable',
 };
 
 export function AdminOverviewPage() {
@@ -67,7 +67,7 @@ export function AdminOverviewPage() {
                   aria-selected={days === option}
                   onClick={() => setDays(option)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                    days === option ? 'bg-brand-500/15 text-brand-800 dark:text-brand-200' : 'text-muted hover:text-ink'
+                    days === option ? 'bg-ink text-surface' : 'text-muted hover:text-ink'
                   }`}
                 >
                   {option}d
@@ -163,7 +163,7 @@ export function AdminOverviewPage() {
       </div>
 
       {data && (data.transactions.pending > 0 || data.funding.reviewCount > 0) ? (
-        <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-warning/30 bg-warning/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-4 flex flex-col gap-3 rounded-[14px] border border-warning/30 bg-warning/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-2.5 text-sm text-warning">
             <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
             <p>
@@ -201,8 +201,8 @@ export function AdminOverviewPage() {
                 <AreaChart data={data.daily} margin={{ top: 8, right: 8, left: -12, bottom: 0 }}>
                   <defs>
                     <linearGradient id="adminVolume" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#14a696" stopOpacity={0.3} />
-                      <stop offset="100%" stopColor="#14a696" stopOpacity={0.02} />
+                      <stop offset="0%" stopColor="#c8f051" stopOpacity={0.75} />
+                      <stop offset="100%" stopColor="#c8f051" stopOpacity={0.04} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--line))" vertical={false} />
@@ -235,7 +235,7 @@ export function AdminOverviewPage() {
                   <Area
                     type="monotone"
                     dataKey="volumeMinor"
-                    stroke="#14a696"
+                    stroke="rgb(var(--ink))"
                     strokeWidth={2.5}
                     fill="url(#adminVolume)"
                     dot={false}
@@ -267,9 +267,9 @@ export function AdminOverviewPage() {
                         <span className="font-medium">{SERVICE_LABELS[service.service] ?? service.service}</span>
                         <span className="text-muted">{formatNaira(service.volumeMinor)}</span>
                       </div>
-                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface">
+                      <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-sunken">
                         <div
-                          className={`h-full rounded-full ${serviceColors[service.service] ?? 'bg-brand-500'}`}
+                          className={`h-full rounded-full ${serviceColors[service.service] ?? 'bg-ink'}`}
                           style={{ width: `${Math.max(percentage, 4)}%` }}
                         />
                       </div>
@@ -293,7 +293,7 @@ export function AdminOverviewPage() {
             title="Provider health"
             description="Last recorded health-check result"
             action={
-              <Link to="/admin/providers" className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300">
+              <Link to="/admin/providers" className="text-xs font-semibold text-ink hover:underline ">
                 Manage
               </Link>
             }
@@ -338,7 +338,7 @@ export function AdminOverviewPage() {
             {data ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {Object.entries(data.transactions.statuses).map(([status, count]) => (
-                  <div key={status} className="rounded-2xl border border-line bg-surface p-3.5">
+                  <div key={status} className="rounded-[14px] border border-line bg-surface p-3.5">
                     <StatusBadge status={status} />
                     <p className="mt-2 text-xl font-semibold">{formatNumber(count)}</p>
                   </div>
@@ -347,7 +347,7 @@ export function AdminOverviewPage() {
             ) : (
               <Skeleton className="h-32 w-full" />
             )}
-            <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface p-4">
+            <div className="mt-4 flex items-center justify-between gap-3 rounded-[14px] border border-line bg-surface p-4">
               <div>
                 <p className="text-xs font-semibold">Need the full ledger?</p>
                 <p className="mt-0.5 text-[11px] text-muted">Run a wallet reconciliation for recorded vs computed balances.</p>

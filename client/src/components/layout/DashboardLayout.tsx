@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Bell,
@@ -101,40 +101,41 @@ function SidebarContent({
         </Link>
       </div>
 
-      <div className="px-4 pb-4">
-        <div className="rounded-2xl bg-brand-800 p-4 text-white dark:bg-brand-600">
-          <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-white/70">Wallet balance</p>
-          <p className="mt-1 font-display text-2xl font-semibold tracking-tight">
-            {balance === undefined ? '₦—' : isBalanceHidden ? '••••••' : formatNaira(balance)}
+      <div className="px-4 pb-5">
+        <div className="ticket balance-card rounded-[14px] px-4 pb-3 pt-4" style={{ '--notch': 'calc(100% - 64px)' } as CSSProperties}>
+          <p className="font-mono text-[10.5px] uppercase tracking-[0.08em] text-on-contrast/55">Wallet</p>
+          <p className="money mt-1.5 text-[22px] font-semibold leading-none">
+            {balance === undefined ? '₦—' : isBalanceHidden ? '₦ ••••••' : formatNaira(balance)}
           </p>
+          <div className="mx-1 mt-4 border-t-2 border-dashed border-on-contrast/15" aria-hidden="true" />
           <button
             type="button"
             onClick={() => {
               onNavigate?.();
               onFundWallet();
             }}
-            className="mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-white/15 px-4 text-sm font-medium text-white transition hover:bg-white/25"
+            className="mt-3 inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-volt text-sm font-semibold text-[#17200f] transition hover:bg-volt-deep"
           >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Fund wallet
+            <Plus className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+            Top up wallet
           </button>
         </div>
       </div>
 
       <nav className="scroll-thin min-h-0 flex-1 overflow-y-auto px-3 pb-4" aria-label="Dashboard navigation">
-        <p className="px-3 pb-1.5 pt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-subtle">Overview</p>
+        <p className="kicker px-3 pb-2 pt-1">Money</p>
         {mainItems.map((item) => (
           <SidebarLink key={item.to} item={item} onNavigate={onNavigate} />
         ))}
         {/* Agents are a customer tier; staff review agents from the console. */}
         {!isStaff ? <SidebarLink item={agentItem} onNavigate={onNavigate} /> : null}
 
-        <p className="px-3 pb-1.5 pt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-subtle">Buy & pay</p>
+        <p className="kicker px-3 pb-2 pt-6">Buy & pay</p>
         {buyItems.map((item) => (
           <SidebarLink key={item.to} item={item} onNavigate={onNavigate} />
         ))}
 
-        <p className="px-3 pb-1.5 pt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-subtle">Account</p>
+        <p className="kicker px-3 pb-2 pt-6">Account</p>
         {accountItems.map((item) => (
           <SidebarLink key={item.to} item={item} onNavigate={onNavigate} />
         ))}
@@ -143,7 +144,7 @@ function SidebarContent({
           <Link
             to={user?.role === 'ADMIN' ? '/admin' : '/admin/transactions'}
             onClick={onNavigate}
-            className="mt-3 flex items-center gap-2.5 rounded-xl border border-brand-500/20 bg-brand-500/10 px-3 py-2.5 text-sm font-semibold text-brand-800 transition hover:bg-brand-500/15 dark:text-brand-200"
+            className="mt-4 flex items-center gap-2.5 rounded-[10px] border border-dashed border-ink/25 px-3 py-2.5 text-sm font-semibold text-ink transition hover:border-ink/50 hover:bg-sunken/60"
           >
             <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             {user?.role === 'ADMIN' ? 'Admin console' : 'Operations'}
@@ -156,7 +157,7 @@ function SidebarContent({
         <Link
           to="/contact"
           onClick={onNavigate}
-          className="flex items-center gap-2 rounded-xl px-2 py-2 text-xs text-muted transition hover:text-ink"
+          className="flex items-center gap-2 rounded-lg px-2 py-2 text-xs text-muted transition hover:text-ink"
         >
           <CircleHelp className="h-3.5 w-3.5" aria-hidden="true" />
           Help centre
@@ -183,18 +184,15 @@ function SidebarLink({ item, onNavigate }: { item: NavItem; onNavigate?: () => v
       onClick={onNavigate}
       className={({ isActive }) =>
         cn(
-          'group flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[13.5px] font-medium transition',
-          isActive
-            ? 'bg-brand-500/10 text-brand-800 dark:bg-brand-500/15 dark:text-brand-200'
-            : 'text-muted hover:bg-surface hover:text-ink'
+          'group flex items-center gap-3 rounded-full px-3.5 py-2.5 text-[14px] font-medium transition',
+          isActive ? 'bg-ink text-surface' : 'text-muted hover:bg-sunken/70 hover:text-ink'
         )
       }
     >
       {({ isActive }) => (
         <>
-          <Icon className={cn('h-4 w-4 shrink-0', isActive ? 'text-brand-600 dark:text-brand-300' : 'text-subtle')} aria-hidden="true" />
+          <Icon className={cn('h-[17px] w-[17px] shrink-0', isActive ? 'text-volt dark:text-brand-700' : 'text-subtle group-hover:text-ink')} aria-hidden="true" />
           {item.label}
-          {isActive ? <span className="ml-auto h-1.5 w-1.5 rounded-full bg-brand-500" aria-hidden="true" /> : null}
         </>
       )}
     </NavLink>
@@ -248,7 +246,7 @@ export function DashboardLayout() {
 
   return (
     <BalanceVisibilityProvider value={{ isBalanceHidden, toggleBalanceVisibility }}>
-    <div className="app-shell min-h-dvh bg-surface">
+    <div className="app-shell min-h-dvh">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-xl focus:bg-raised focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:shadow-lift"
@@ -256,7 +254,7 @@ export function DashboardLayout() {
         Skip to content
       </a>
 
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[17rem] border-r border-line/80 bg-raised/95 backdrop-blur lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[16.5rem] border-r border-line bg-surface lg:block">
         <SidebarContent onFundWallet={() => setFundOpen(true)} />
       </aside>
 
@@ -268,7 +266,7 @@ export function DashboardLayout() {
             onClick={() => setDrawerOpen(false)}
             aria-label="Close navigation"
           />
-          <div className="absolute inset-y-0 left-0 w-[84%] max-w-xs border-r border-line bg-raised shadow-lift">
+          <div className="absolute inset-y-0 left-0 w-[84%] max-w-xs border-r border-line bg-surface shadow-lift">
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
@@ -286,37 +284,36 @@ export function DashboardLayout() {
       ) : null}
 
       <WalletFundingProvider value={() => setFundOpen(true)}>
-        <div className="lg:pl-[17rem]">
-          <header className="sticky top-0 z-20 border-b border-line bg-surface/85 backdrop-blur-xl">
+        <div className="lg:pl-[16.5rem]">
+          <header className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur-md">
           <div className="flex h-16 items-center gap-3 px-4 sm:px-6 lg:px-8">
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line bg-raised text-muted lg:hidden"
+              className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-line bg-raised text-ink lg:hidden"
               aria-label="Open navigation menu"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-ink">{title}</p>
-              <p className="hidden text-[11px] text-muted sm:block">SubPlug account</p>
+              <p className="truncate font-display text-[17px] font-semibold tracking-[-0.01em] text-ink">{title}</p>
             </div>
 
             <div className="ml-auto flex items-center gap-2">
               <SandboxBadge className="hidden sm:inline-flex" />
               <Link
                 to="/dashboard/wallet"
-                className="hidden items-center gap-2 rounded-xl border border-line bg-raised px-3 py-2 text-xs font-semibold text-ink transition hover:border-brand-400/50 sm:inline-flex"
+                className="money hidden h-10 items-center gap-2 rounded-full border border-line bg-raised px-3.5 text-[13px] font-medium text-ink transition hover:border-ink/30 sm:inline-flex"
                 aria-label="Wallet balance, open wallet"
               >
-                <WalletIcon className="h-3.5 w-3.5 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+                <WalletIcon className="h-3.5 w-3.5 text-subtle" aria-hidden="true" />
                 {wallet ? (isBalanceHidden ? '••••••' : formatNaira(wallet.wallet.balanceMinor)) : '₦—'}
               </Link>
               <button
                 type="button"
                 onClick={toggleBalanceVisibility}
-                className="grid h-10 w-10 place-items-center rounded-xl border border-line bg-raised text-muted transition hover:border-brand-400/50 hover:text-ink"
+                className="hidden h-10 w-10 place-items-center rounded-full sm:grid border border-line bg-raised text-muted transition hover:border-ink/30 hover:text-ink"
                 aria-label={isBalanceHidden ? 'Show wallet balance' : 'Hide wallet balance'}
               >
                 {isBalanceHidden ? <Eye className="h-4 w-4" aria-hidden="true" /> : <EyeOff className="h-4 w-4" aria-hidden="true" />}
@@ -324,10 +321,10 @@ export function DashboardLayout() {
               <button
                 type="button"
                 onClick={() => setFundOpen(true)}
-                className="hidden h-11 items-center gap-2 rounded-xl bg-brand-700 px-4 text-sm font-medium text-white transition hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400 md:inline-flex"
+                className="hidden h-10 items-center gap-1.5 rounded-full bg-volt px-4 text-sm font-semibold text-[#17200f] shadow-[inset_0_-2px_0_rgb(0_0_0/0.12)] transition hover:bg-volt-deep md:inline-flex"
               >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Fund
+                <Plus className="h-4 w-4" strokeWidth={2.5} aria-hidden="true" />
+                Top up
               </button>
               <NotificationBell />
               <ThemeToggle />
@@ -345,12 +342,22 @@ export function DashboardLayout() {
         </div>
 
       <nav
-        className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-raised/95 backdrop-blur-xl lg:hidden"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur-md lg:hidden"
         aria-label="Mobile dashboard navigation"
       >
         <div className="grid grid-cols-5">
           {mobileItems.map((item) => {
             const Icon = item.icon;
+            if (item.to === '/dashboard/airtime') {
+              return (
+                <NavLink key={item.to} to={item.to} className="flex flex-col items-center gap-1 pb-2 text-[10.5px] font-semibold text-ink">
+                  <span className="-mt-5 grid h-12 w-12 place-items-center rounded-full bg-ink text-volt shadow-lift ring-4 ring-surface dark:text-brand-700">
+                    <Icon className="h-5 w-5" strokeWidth={2.5} aria-hidden="true" />
+                  </span>
+                  {item.label}
+                </NavLink>
+              );
+            }
             return (
               <NavLink
                 key={item.to}
@@ -358,8 +365,8 @@ export function DashboardLayout() {
                 end={item.end}
                 className={({ isActive }) =>
                   cn(
-                    'flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition',
-                    isActive ? 'text-brand-700 dark:text-brand-300' : 'text-subtle'
+                    'flex flex-col items-center gap-1 py-2.5 text-[10.5px] font-medium transition',
+                    isActive ? 'text-ink' : 'text-subtle'
                   )
                 }
               >
@@ -367,8 +374,8 @@ export function DashboardLayout() {
                   <>
                     <span
                       className={cn(
-                        'grid h-7 w-10 place-items-center rounded-lg transition',
-                        isActive && 'bg-brand-500/10'
+                        'grid h-7 w-12 place-items-center rounded-full transition',
+                        isActive && 'bg-volt text-[#17200f]'
                       )}
                     >
                       <Icon className="h-[18px] w-[18px]" aria-hidden="true" />

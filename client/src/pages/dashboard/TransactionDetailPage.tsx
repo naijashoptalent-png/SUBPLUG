@@ -46,7 +46,7 @@ export function TransactionDetailPage() {
       <div className="space-y-5">
         <Skeleton className="h-10 w-48" />
         <Card className="space-y-4 p-6">
-          <Skeleton className="h-14 w-14 rounded-2xl" />
+          <Skeleton className="h-14 w-14 rounded-[14px]" />
           <Skeleton className="h-8 w-64" />
           <Skeleton className="h-40 w-full" />
         </Card>
@@ -187,7 +187,7 @@ export function TransactionDetailPage() {
               />
 
               {transaction.plan ? (
-                <div className="mt-5 rounded-2xl border border-line bg-surface p-4">
+                <div className="mt-5 rounded-[14px] border border-line bg-surface p-4">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-subtle">Plan</p>
                   <p className="mt-1 text-sm font-semibold">{transaction.plan.name ?? transaction.plan.code}</p>
                   <p className="mt-0.5 text-xs text-muted">
@@ -198,10 +198,10 @@ export function TransactionDetailPage() {
               ) : null}
 
               {transaction.fulfillment.token ? (
-                <div className="mt-5 rounded-2xl border border-brand-500/25 bg-brand-500/10 p-4">
+                <div className="mt-5 rounded-[14px] border border-volt-deep/60 bg-volt/30 p-4">
                   <div className="flex items-center justify-between gap-2">
                     <div>
-                      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-brand-800 dark:text-brand-200">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink ">
                         Prepaid token
                       </p>
                       {transaction.fulfillment.units ? (
@@ -210,7 +210,7 @@ export function TransactionDetailPage() {
                     </div>
                     <CopyButton value={transaction.fulfillment.token} />
                   </div>
-                  <p className="mt-2 break-all font-mono text-lg font-semibold text-brand-950 dark:text-brand-100">
+                  <p className="mt-2 break-all font-mono text-lg font-semibold text-ink">
                     {transaction.fulfillment.token}
                   </p>
                   {transaction.isSandbox ? (
@@ -313,7 +313,7 @@ export function TransactionDetailPage() {
 
           <Card className="p-5">
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <LifeBuoy className="h-4 w-4 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+              <LifeBuoy className="h-4 w-4 text-ink " aria-hidden="true" />
               Something wrong?
             </p>
             <p className="mt-1.5 text-xs leading-6 text-muted">

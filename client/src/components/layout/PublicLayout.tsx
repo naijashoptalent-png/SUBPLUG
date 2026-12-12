@@ -37,7 +37,7 @@ export function PublicLayout() {
   }, [location.pathname]);
 
   return (
-    <div className="app-shell flex min-h-dvh flex-col bg-surface">
+    <div className="app-shell flex min-h-dvh flex-col">
       <ScrollToTop />
       <a
         href="#main"
@@ -52,8 +52,8 @@ export function PublicLayout() {
         </div>
       ) : null}
 
-      <header className="sticky top-0 z-40 border-b border-line/70 bg-surface/80 backdrop-blur-xl">
-        <div className="container-page flex h-16 items-center justify-between gap-2 sm:gap-4">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface/90 backdrop-blur-md">
+        <div className="container-page flex h-[68px] items-center justify-between gap-2 sm:gap-4">
           <Link to="/" aria-label="SubPlug home" className="rounded-xl transition hover:opacity-80">
             <BrandMark name={settings.branding.name} variant="full" className="hidden sm:inline-flex" />
             <BrandMark name={settings.branding.name} variant="mark" className="sm:hidden" />
@@ -66,8 +66,8 @@ export function PublicLayout() {
                 to={item.to}
                 className={({ isActive }) =>
                   cn(
-                    'rounded-full px-3.5 py-2 text-sm font-medium transition',
-                    isActive ? 'bg-brand-500/15 text-brand-900 dark:text-brand-100' : 'text-muted hover:bg-raised hover:text-ink'
+                    'relative px-3 py-2 text-[15px] font-medium transition',
+                    isActive ? 'text-ink after:absolute after:inset-x-3 after:bottom-0.5 after:h-[3px] after:rounded-full after:bg-volt' : 'text-muted hover:text-ink'
                   )
                 }
               >
@@ -79,24 +79,24 @@ export function PublicLayout() {
           <div className="flex items-center gap-2">
             <ThemeToggle />
             {isAuthenticated ? (
-              <Link to={user?.role === 'CUSTOMER' ? '/dashboard' : '/admin'} className={buttonStyles('primary', 'sm')}>
+              <Link to={user?.role === 'CUSTOMER' ? '/dashboard' : '/admin'} className={buttonStyles('primary', 'sm', 'h-10')}>
                 {user?.role === 'CUSTOMER' ? 'Dashboard' : 'Admin console'}
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
             ) : (
               <>
-                <Link to="/login" className={buttonStyles('ghost', 'sm', 'hidden sm:inline-flex')}>
+                <Link to="/login" className={buttonStyles('ghost', 'sm', 'hidden h-10 sm:inline-flex')}>
                   Sign in
                 </Link>
-                <Link to="/register" className={buttonStyles('primary', 'sm')}>
-                  <span className="sm:hidden">Join</span>
-                  <span className="hidden sm:inline">Create account</span>
+                <Link to="/register" className={buttonStyles('primary', 'sm', 'h-10')}>
+                  <span className="sm:hidden">Join free</span>
+                  <span className="hidden sm:inline">Open a free wallet</span>
                 </Link>
               </>
             )}
             <button
               type="button"
-              className="grid h-9 w-9 place-items-center rounded-xl border border-line text-muted lg:hidden"
+              className="grid h-10 w-10 place-items-center rounded-full border border-line text-ink lg:hidden"
               onClick={() => setOpen((current) => !current)}
               aria-expanded={open}
               aria-controls="mobile-navigation"
@@ -108,7 +108,7 @@ export function PublicLayout() {
         </div>
 
         {open ? (
-          <div id="mobile-navigation" className="border-t border-line bg-raised lg:hidden">
+          <div id="mobile-navigation" className="border-t border-line bg-surface lg:hidden">
             <nav className="container-page flex flex-col py-3" aria-label="Mobile navigation">
               {navigation.map((item) => (
                 <NavLink
@@ -116,8 +116,8 @@ export function PublicLayout() {
                   to={item.to}
                   className={({ isActive }) =>
                     cn(
-                      'rounded-xl px-3 py-3 text-sm font-medium',
-                      isActive ? 'bg-brand-500/10 text-brand-800 dark:text-brand-200' : 'text-muted'
+                      'border-b border-dashed border-line px-1 py-3.5 font-display text-xl font-semibold tracking-[-0.01em] last:border-0',
+                      isActive ? 'text-ink' : 'text-muted'
                     )
                   }
                 >
@@ -125,7 +125,7 @@ export function PublicLayout() {
                 </NavLink>
               ))}
               {!isAuthenticated ? (
-                <Link to="/login" className="rounded-xl px-3 py-3 text-sm font-medium text-muted">
+                <Link to="/login" className="px-1 py-3.5 font-display text-xl font-semibold tracking-[-0.01em] text-muted">
                   Sign in
                 </Link>
               ) : null}
@@ -139,76 +139,84 @@ export function PublicLayout() {
       </main>
       <WhatsAppButton className="bottom-6" />
 
-      <footer className="border-t border-line/80 bg-raised/80">
-        <div className="container-page grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4">
+      <footer className="balance-card relative overflow-hidden">
+        <div className="container-page grid gap-12 pb-10 pt-16 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
           <div className="sm:col-span-2 lg:col-span-1">
-            <BrandMark name={settings.branding.name} variant="full" className="[&_img]:h-12 [&_img]:max-w-[12.5rem]" />
-            <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
-              {settings.branding.tagline} Airtime, mobile data, electricity and cable TV paid from one secure wallet.
+            <BrandMark name={settings.branding.name} variant="inverse" className="[&_img]:h-11 [&_img]:max-w-[11rem]" />
+            <p className="mt-5 max-w-xs text-[15px] leading-relaxed text-on-contrast/70">
+              {settings.branding.tagline} Airtime, data, light bills and cable TV, paid from one wallet you can trust.
             </p>
-            <p className="mt-4 text-xs font-medium uppercase tracking-[0.14em] text-subtle">Built for Nigeria</p>
+            <p className="mt-6 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.08em] text-on-contrast/50">
+              <span className="inline-block h-2 w-2 rounded-full bg-volt" aria-hidden="true" />
+              Made in Nigeria
+            </p>
           </div>
 
-          <div>
-            <h2 className="text-sm font-semibold text-ink">Services</h2>
-            <ul className="mt-3 space-y-2 text-sm text-muted">
-              <li><Link className="hover:text-ink" to="/dashboard/airtime">Buy airtime</Link></li>
-              <li><Link className="hover:text-ink" to="/dashboard/data">Buy mobile data</Link></li>
-              <li><Link className="hover:text-ink" to="/dashboard/electricity">Pay electricity</Link></li>
-              <li><Link className="hover:text-ink" to="/dashboard/cable">Renew cable TV</Link></li>
-            </ul>
-          </div>
+          <FooterColumn title="Pay for">
+            <li><Link className="hover:text-volt" to="/dashboard/airtime">Airtime</Link></li>
+            <li><Link className="hover:text-volt" to="/dashboard/data">Mobile data</Link></li>
+            <li><Link className="hover:text-volt" to="/dashboard/electricity">Electricity</Link></li>
+            <li><Link className="hover:text-volt" to="/dashboard/cable">Cable TV</Link></li>
+          </FooterColumn>
 
-          <div>
-            <h2 className="text-sm font-semibold text-ink">Company</h2>
-            <ul className="mt-3 space-y-2 text-sm text-muted">
-              <li><Link className="hover:text-ink" to="/about">About SubPlug</Link></li>
-              <li><Link className="hover:text-ink" to="/how-it-works">How it works</Link></li>
-              <li><Link className="hover:text-ink" to="/faq">Help centre</Link></li>
-              <li><Link className="hover:text-ink" to="/contact">Contact support</Link></li>
-            </ul>
-          </div>
+          <FooterColumn title="SubPlug">
+            <li><Link className="hover:text-volt" to="/about">About us</Link></li>
+            <li><Link className="hover:text-volt" to="/how-it-works">How it works</Link></li>
+            <li><Link className="hover:text-volt" to="/faq">Questions</Link></li>
+            <li><Link className="hover:text-volt" to="/contact">Contact</Link></li>
+          </FooterColumn>
 
-          <div>
-            <h2 className="text-sm font-semibold text-ink">Support</h2>
-            <ul className="mt-3 space-y-2.5 text-sm text-muted">
-              <li className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <a href={`mailto:${settings.support.email}`} className="hover:text-ink">{settings.support.email}</a>
-              </li>
-              <li className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <a href={`tel:${settings.support.phone}`} className="hover:text-ink">{settings.support.phone}</a>
-              </li>
-              <li className="flex items-start gap-2">
-                <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{settings.support.hours}</span>
-              </li>
-            </ul>
-          </div>
+          <FooterColumn title="Talk to us">
+            <li className="flex items-center gap-2.5">
+              <Mail className="h-4 w-4 shrink-0 text-on-contrast/40" aria-hidden="true" />
+              <a href={`mailto:${settings.support.email}`} className="break-all hover:text-volt">{settings.support.email}</a>
+            </li>
+            <li className="flex items-center gap-2.5">
+              <Phone className="h-4 w-4 shrink-0 text-on-contrast/40" aria-hidden="true" />
+              <a href={`tel:${settings.support.phone}`} className="money hover:text-volt">{settings.support.phone}</a>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0 text-on-contrast/40" aria-hidden="true" />
+              <span>{settings.support.hours}</span>
+            </li>
+          </FooterColumn>
         </div>
 
         <CompanyStatement branding={settings.branding} />
 
-        <div className="border-t border-line">
-          <div className="container-page flex flex-col gap-3 py-5 text-xs text-subtle sm:flex-row sm:items-center sm:justify-between">
-            <p>© {new Date().getFullYear()} {settings.branding.name}. All rights reserved.</p>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <Link to="/terms" className="hover:text-ink">Terms of service</Link>
-              <Link to="/privacy" className="hover:text-ink">Privacy policy</Link>
-              <Link to="/faq" className="hover:text-ink">Help</Link>
-            </div>
+        <div className="container-page flex flex-col gap-3 border-t border-on-contrast/10 py-6 text-[13px] text-on-contrast/50 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {settings.branding.name}. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link to="/terms" className="hover:text-on-contrast">Terms</Link>
+            <Link to="/privacy" className="hover:text-on-contrast">Privacy</Link>
+            <Link to="/faq" className="hover:text-on-contrast">Help</Link>
           </div>
         </div>
+
+        <p
+          className="pointer-events-none -mb-[0.2em] select-none whitespace-nowrap px-2 text-center font-display text-[25vw] font-bold leading-[0.8] tracking-[-0.07em] text-on-contrast/[0.06] lg:text-[21vw]"
+          aria-hidden="true"
+        >
+          {settings.branding.name.toLowerCase()}
+        </p>
       </footer>
     </div>
   );
 }
 
+function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div>
+      <h2 className="font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-on-contrast/45">{title}</h2>
+      <ul className="mt-4 space-y-2.5 text-[15px] text-on-contrast/80">{children}</ul>
+    </div>
+  );
+}
+
 /** "RC 1234567" whether the admin typed "1234567" or "RC 1234567" (or a BN number). */
-function formatRcNumber(value: string) {
+export function formatRcNumber(value: string) {
   const trimmed = value.trim();
-  return /^d+$/.test(trimmed) ? `RC ${trimmed}` : trimmed.toUpperCase();
+  return /^\d+$/.test(trimmed) ? `RC ${trimmed}` : trimmed.toUpperCase();
 }
 
 /**
@@ -225,18 +233,18 @@ function CompanyStatement({ branding }: { branding: PublicSettings['branding'] }
   if (!description && !company && !registrations.length) return null;
 
   return (
-    <div className="border-t border-line">
-      <div className="container-page py-6 text-sm leading-relaxed text-muted">
+    <div className="container-page border-t border-on-contrast/10 py-6 text-sm leading-relaxed text-on-contrast/60">
+      <div className="max-w-4xl">
         {company ? (
           <p>
-            <strong className="font-semibold text-ink">{branding.name}</strong> is owned and operated by{' '}
-            <strong className="font-semibold text-ink">{company}</strong>
+            <strong className="font-semibold text-on-contrast">{branding.name}</strong> is owned and operated by{' '}
+            <strong className="font-semibold text-on-contrast">{company}</strong>
             {registrations.length ? ` (${registrations.join(', ')})` : ''}.
           </p>
         ) : registrations.length ? (
           <p>Registered business: {registrations.join(', ')}.</p>
         ) : null}
-        {description ? <p className={company || registrations.length ? 'mt-2 max-w-4xl' : 'max-w-4xl'}>{description}</p> : null}
+        {description ? <p className={company || registrations.length ? 'mt-2' : undefined}>{description}</p> : null}
       </div>
     </div>
   );
@@ -254,12 +262,12 @@ export function SimplePageShell({
   children: ReactNode;
 }) {
   return (
-    <div className="container-page py-10 sm:py-16">
-      <div className="hero-panel mx-auto max-w-4xl rounded-[2rem] border border-line/80 px-6 py-10 shadow-soft sm:px-10 sm:py-14">
-        {eyebrow ? <p className="section-eyebrow mb-4">{eyebrow}</p> : null}
-        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
-        {description ? <p className="mt-3 text-base leading-7 text-muted">{description}</p> : null}
-        <div className="mt-10">{children}</div>
+    <div className="container-page py-12 sm:py-20">
+      <div className="mx-auto max-w-3xl">
+        {eyebrow ? <p className="section-eyebrow mb-5">{eyebrow}</p> : null}
+        <h1 className="text-[40px] font-semibold leading-[0.98] tracking-[-0.035em] sm:text-[60px]">{title}</h1>
+        {description ? <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">{description}</p> : null}
+        <div className="mt-12 border-t border-line pt-10">{children}</div>
       </div>
     </div>
   );

@@ -23,7 +23,7 @@ export function StatCard({
   className?: string;
 }) {
   const toneClasses = {
-    brand: 'bg-brand-500/10 text-brand-700 dark:text-brand-300',
+    brand: 'bg-volt text-[#17200f]',
     success: 'bg-success/10 text-success',
     warning: 'bg-warning/10 text-warning',
     info: 'bg-info/10 text-info',
@@ -32,17 +32,17 @@ export function StatCard({
   return (
     <div className={cn('card relative overflow-hidden p-5', className)}>
       <div className="flex items-start justify-between gap-3">
-        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-subtle">{label}</p>
-        <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-xl', toneClasses)}>
+        <p className="kicker">{label}</p>
+        <span className={cn('grid h-8 w-8 shrink-0 place-items-center rounded-full', toneClasses)}>
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
       </div>
       {loading ? (
         <Skeleton className="mt-4 h-8 w-28" />
       ) : (
-        <p className="mt-3 text-2xl font-semibold tracking-tight text-ink sm:text-[26px]">{value}</p>
+        <p className="mt-3 font-display text-[26px] font-semibold tabular-nums leading-none tracking-[-0.03em] text-ink sm:text-[30px]">{value}</p>
       )}
-      <div className="mt-1.5 flex min-h-5 flex-wrap items-center gap-2">
+      <div className="mt-2.5 flex min-h-5 flex-wrap items-center gap-2">
         {trend ? (
           <span
             className={cn(

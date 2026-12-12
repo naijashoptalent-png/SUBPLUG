@@ -30,7 +30,7 @@ export function SandboxNotice({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'flex items-start gap-2.5 rounded-2xl border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning',
+        'flex items-start gap-2.5 rounded-[14px] border border-warning/30 bg-warning/10 px-4 py-3 text-xs text-warning',
         className
       )}
       role="note"

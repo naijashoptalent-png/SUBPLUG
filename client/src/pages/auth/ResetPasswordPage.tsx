@@ -3,7 +3,6 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { KeyRound } from 'lucide-react';
 import { toast } from 'sonner';
 import { postData } from '@/lib/api';
 import { resetPasswordSchema, type ResetPasswordForm } from '@/lib/schemas';
@@ -36,7 +35,7 @@ export function ResetPasswordPage() {
         <Alert variant="danger" title="This reset link is incomplete">
           Request a new password reset email to continue.
         </Alert>
-        <Link to="/forgot-password" className="mt-5 inline-block text-sm font-semibold text-brand-700 hover:underline dark:text-brand-300">
+        <Link to="/forgot-password" className="mt-5 inline-block text-sm font-semibold text-ink hover:underline ">
           Request a new link
         </Link>
       </div>
@@ -65,11 +64,8 @@ export function ResetPasswordPage() {
       </Helmet>
 
       <div className="mb-8">
-        <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-500/10 text-brand-700 dark:text-brand-300">
-          <KeyRound className="h-5 w-5" aria-hidden="true" />
-        </span>
-        <h1 className="mt-4 text-2xl font-semibold sm:text-3xl">Choose a new password</h1>
-        <p className="mt-1.5 text-sm text-muted">
+        <h1 className="text-[32px] font-semibold leading-[1] tracking-[-0.035em] sm:text-[38px]">Choose a new password</h1>
+        <p className="mt-3 text-[15px] leading-relaxed text-muted">
           Use at least 10 characters with uppercase, lowercase, a number and a symbol.
         </p>
       </div>
@@ -100,7 +96,7 @@ export function ResetPasswordPage() {
 
       <p className="mt-6 text-center text-sm text-muted">
         Remembered it?{' '}
-        <Link to="/login" className="font-semibold text-brand-700 hover:underline dark:text-brand-300">
+        <Link to="/login" className="font-semibold text-ink underline decoration-volt-deep decoration-2 underline-offset-4 hover:decoration-ink">
           Sign in
         </Link>
       </p>

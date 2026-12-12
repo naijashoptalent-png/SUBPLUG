@@ -332,7 +332,7 @@ export function AdminPlansPage() {
         {editing ? (
           <div className="space-y-4">
             {editError ? <Alert variant="danger">{editError}</Alert> : null}
-            <div className="grid gap-3 rounded-2xl border border-line bg-surface p-4 text-xs sm:grid-cols-3">
+            <div className="grid gap-3 rounded-[14px] border border-line bg-surface p-4 text-xs sm:grid-cols-3">
               <div>
                 <p className="text-[10px] font-semibold uppercase tracking-wider text-subtle">Service</p>
                 <p className="mt-1 font-medium">{SERVICE_LABELS[editing.service] ?? editing.service}</p>
@@ -358,7 +358,7 @@ export function AdminPlansPage() {
               onChange={setEditPrice}
               hint={`Must be at least the provider cost of ${formatNaira(editing.costMinor)}.`}
             />
-            <div className="rounded-2xl border border-line p-4">
+            <div className="rounded-[14px] border border-line p-4">
               <Switch
                 id="plan-enabled"
                 label="Available to customers"

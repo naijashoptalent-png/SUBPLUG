@@ -30,12 +30,12 @@ const typeConfig: Record<
   NotificationItem['type'],
   { icon: typeof Bell; classes: string; label: string }
 > = {
-  SYSTEM: { icon: Bell, classes: 'bg-brand-500/10 text-brand-700 dark:text-brand-300', label: 'System' },
+  SYSTEM: { icon: Bell, classes: 'bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt', label: 'System' },
   TRANSACTION: { icon: ReceiptText, classes: 'bg-info/10 text-info', label: 'Transaction' },
   FUNDING: { icon: Wallet, classes: 'bg-success/10 text-success', label: 'Funding' },
   SECURITY: { icon: ShieldCheck, classes: 'bg-warning/10 text-warning', label: 'Security' },
   REFERRAL: { icon: Gift, classes: 'bg-purple-500/10 text-purple-700 dark:text-purple-300', label: 'Referral' },
-  SUPPORT: { icon: LifeBuoy, classes: 'bg-brand-500/10 text-brand-700 dark:text-brand-300', label: 'Support' },
+  SUPPORT: { icon: LifeBuoy, classes: 'bg-volt/40 text-ink dark:bg-volt/15 dark:text-volt', label: 'Support' },
   REFUND: { icon: Wallet, classes: 'bg-success/10 text-success', label: 'Refund' },
 };
 
@@ -127,7 +127,7 @@ export function NotificationsPage() {
                 const config = typeConfig[item.type] ?? typeConfig.SYSTEM;
                 const Icon = config.icon;
                 return (
-                  <li key={item._id} className={cn('relative', !item.readAt && 'bg-brand-500/[0.03]')}>
+                  <li key={item._id} className={cn('relative', !item.readAt && 'bg-volt/10')}>
                     <div className="flex items-start gap-3 px-5 py-4 transition hover:bg-surface">
                       <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-xl', config.classes)}>
                         <Icon className="h-4 w-4" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function NotificationsPage() {
                             {item.title}
                           </p>
                           {!item.readAt ? (
-                            <span className="h-1.5 w-1.5 rounded-full bg-brand-500" aria-label="Unread" />
+                            <span className="h-1.5 w-1.5 rounded-full bg-ink" aria-label="Unread" />
                           ) : null}
                         </div>
                         <p className="mt-1 text-xs leading-5 text-muted">{item.body}</p>
@@ -159,7 +159,7 @@ export function NotificationsPage() {
                             void markRead.mutate(item._id);
                           }}
                           disabled={markRead.isPending}
-                          className="shrink-0 rounded-lg px-2 py-1 text-[10px] font-semibold text-brand-700 transition hover:bg-brand-500/10 disabled:cursor-not-allowed disabled:opacity-60 dark:text-brand-300"
+                          className="shrink-0 rounded-lg px-2 py-1 text-[10px] font-semibold text-ink transition hover:bg-volt/30 disabled:cursor-not-allowed disabled:opacity-60 "
                         >
                           Mark read
                         </button>

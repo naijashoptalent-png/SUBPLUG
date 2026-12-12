@@ -144,12 +144,12 @@ export function FaqPage() {
               >
                 {group.title}
               </h2>
-              <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-raised">
+              <div className="divide-y divide-line overflow-hidden rounded-[14px] border border-line bg-raised">
                 {group.items.map((item) => (
                   <details key={item.q} className="group">
                     <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-sm font-medium text-ink transition hover:bg-surface [&::-webkit-details-marker]:hidden">
                       <span className="flex items-start gap-2.5">
-                        <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-300" aria-hidden="true" />
+                        <CircleHelp className="mt-0.5 h-4 w-4 shrink-0 text-ink " aria-hidden="true" />
                         {item.q}
                       </span>
                       <ChevronDown className="h-4 w-4 shrink-0 text-subtle transition group-open:rotate-180" aria-hidden="true" />
@@ -162,9 +162,9 @@ export function FaqPage() {
           ))}
         </div>
 
-        <div className="mt-12 rounded-3xl border border-line bg-raised p-6">
+        <div className="mt-12 rounded-[18px] border border-line bg-raised p-6">
           <div className="flex items-start gap-3">
-            <MessageSquareText className="mt-0.5 h-5 w-5 shrink-0 text-brand-700 dark:text-brand-300" aria-hidden="true" />
+            <MessageSquareText className="mt-0.5 h-5 w-5 shrink-0 text-ink " aria-hidden="true" />
             <div>
               <h2 className="text-lg font-semibold">Still stuck?</h2>
               <p className="mt-1 text-sm text-muted">
