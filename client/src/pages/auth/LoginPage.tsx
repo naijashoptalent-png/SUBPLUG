@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { useForm } from 'react-hook-form';
@@ -39,6 +39,18 @@ export function LoginPage() {
     resolver: zodResolver(loginSchema),
     defaultValues: { email: state.email ?? '', password: '' },
   });
+
+  // A sleeping server can take up to a minute to answer; say so instead of
+  // leaving the button spinning with no explanation.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    if (!isSubmitting) {
+      setSlow(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlow(true), 6000);
+    return () => window.clearTimeout(timer);
+  }, [isSubmitting]);
 
   const onSubmit = async (values: LoginForm) => {
     setError(null);
@@ -109,6 +121,11 @@ export function LoginPage() {
         <Button type="submit" size="lg" className="w-full" isLoading={isSubmitting} rightIcon={<ArrowRight className="h-4 w-4" aria-hidden="true" />}>
           Sign in
         </Button>
+        {slow ? (
+          <p role="status" className="text-center text-xs leading-5 text-muted">
+            Still connecting. SubPlug can take up to a minute to answer after a quiet spell, so please keep this page open.
+          </p>
+        ) : null}
       </form>
 
       <p className="mt-6 text-center text-sm text-muted">

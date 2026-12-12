@@ -12,7 +12,7 @@ import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/600.css';
 import './index.css';
 import { queryClient } from '@/lib/queryClient';
-import { ensureCsrfToken } from '@/lib/api';
+import { ensureCsrfToken, wakeServer } from '@/lib/api';
 import { AuthProvider } from '@/hooks/useAuth';
 import { ThemeProvider } from '@/hooks/useTheme';
 import { NativeBridge } from '@/components/layout/NativeBridge';
@@ -25,8 +25,11 @@ async function start() {
   if (isNativeApp) {
     // The app signs in with tokens from the device keystore, not cookies.
     await loadSession();
+    // Start waking the API (it sleeps when idle) while the first screen renders.
+    void wakeServer();
   } else {
     // Warm the CSRF double-submit cookie so the first mutating request is ready.
+    // This also wakes the API if it has gone to sleep.
     void ensureCsrfToken().catch(() => undefined);
   }
   render();
