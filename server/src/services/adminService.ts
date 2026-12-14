@@ -29,7 +29,8 @@ import { writeAudit } from './auditService';
 import { adminAdjustWallet } from './walletService';
 import { revokeAllSessions } from './tokenService';
 import { notify } from './notificationService';
-import { sendSecurityAlert } from './emailService';
+import { sendPasswordResetEmail, sendSecurityAlert } from './emailService';
+import { randomToken, sha256 } from '../utils/crypto';
 import { getAllSettings, getSetting, updateSetting } from './settingsService';
 import { SETTING_KEYS } from '../config/constants';
 import { agentPricingSettingSchema, brandingSettingSchema, fundingMethodsSettingSchema } from '../validators/schemas';
@@ -163,7 +164,7 @@ export async function listUsers(options: {
 export async function getUserDetail(userId: string) {
   if (!Types.ObjectId.isValid(userId)) throw AppError.badRequest('Invalid user id');
   const [user, wallet, txCounts, recentTx, fundings] = await Promise.all([
-    User.findById(userId).lean(),
+    User.findById(userId).select('+failedLoginAttempts').lean(),
     Wallet.findOne({ userId }).lean(),
     Transaction.aggregate([{ $match: { userId: new Types.ObjectId(userId) } }, { $group: { _id: '$status', count: { $sum: 1 } } }]),
     Transaction.find({ userId }).sort({ createdAt: -1 }).limit(10).lean(),
@@ -184,6 +185,9 @@ export async function getUserDetail(userId: string) {
       suspensionReason: user.suspensionReason,
       createdAt: user.createdAt,
       lastLoginAt: user.lastLoginAt,
+      // Sign-in health, so support can see why someone cannot get in.
+      lockedUntil: user.lockedUntil && user.lockedUntil.getTime() > Date.now() ? user.lockedUntil : null,
+      failedLoginAttempts: user.failedLoginAttempts ?? 0,
     },
     wallet: wallet ? { balanceMinor: wallet.balanceMinor, status: wallet.status, currency: wallet.currency } : null,
     transactionCounts: Object.fromEntries(txCounts.map((t) => [t._id, t.count])),
@@ -231,6 +235,75 @@ export async function setUserStatus(
     req,
   });
   return { id: userId, status: user.status };
+}
+
+interface AdminActor {
+  id: string;
+  name: string;
+  role: string;
+}
+
+/** Account an administrator may help sign in: never their own, never another admin's. */
+async function findSupportableUser(actor: AdminActor, userId: string) {
+  if (actor.role !== 'ADMIN') throw AppError.forbidden('Admin role required');
+  if (!Types.ObjectId.isValid(userId)) throw AppError.badRequest('Invalid user id');
+  if (actor.id === userId) throw AppError.badRequest('Use your own account settings for this', 'SELF_ACTION');
+  const user = await User.findById(userId).select('+failedLoginAttempts');
+  if (!user) throw AppError.notFound('User not found');
+  if (user.role === 'ADMIN') throw AppError.forbidden('Administrator accounts cannot be recovered from here', 'ADMIN_TARGET');
+  if (user.status === 'CLOSED') throw AppError.badRequest('This account is closed', 'ACCOUNT_CLOSED');
+  return user;
+}
+
+/** Clears a lockout from repeated wrong passwords, so the person can try again now. */
+export async function unlockUser(actor: AdminActor, userId: string, req: Request) {
+  const user = await findSupportableUser(actor, userId);
+  user.failedLoginAttempts = 0;
+  user.lockedUntil = null;
+  await user.save();
+  await writeAudit({
+    actorId: actor.id,
+    actorName: actor.name,
+    actorRole: actor.role,
+    action: 'USER_UNLOCKED',
+    entityType: 'User',
+    entityId: userId,
+    req,
+  });
+  return { id: userId, unlocked: true };
+}
+
+const ADMIN_RESET_LINK_HOURS = 24;
+
+/**
+ * Creates a password reset link support can hand to the person directly
+ * (for example on WhatsApp) when the reset email does not reach them. The
+ * link is also emailed. It works once, expires in 24 hours, and replaces any
+ * earlier link. Using it signs out every existing session.
+ */
+export async function createPasswordResetLink(actor: AdminActor, userId: string, req: Request) {
+  const user = await findSupportableUser(actor, userId);
+  const token = randomToken(32);
+  const expiresAt = new Date(Date.now() + ADMIN_RESET_LINK_HOURS * 60 * 60 * 1000);
+  user.passwordResetTokenHash = sha256(token);
+  user.passwordResetExpiresAt = expiresAt;
+  user.failedLoginAttempts = 0;
+  user.lockedUntil = null;
+  await user.save();
+
+  const resetUrl = `${env.CLIENT_URL.replace(/\/$/, '')}/reset-password?token=${token}`;
+  const emailed = await sendPasswordResetEmail(user.email, user.fullName, resetUrl, `${ADMIN_RESET_LINK_HOURS} hours`);
+  await writeAudit({
+    actorId: actor.id,
+    actorName: actor.name,
+    actorRole: actor.role,
+    action: 'PASSWORD_RESET_LINK_CREATED',
+    entityType: 'User',
+    entityId: userId,
+    metadata: { emailed, expiresAt },
+    req,
+  });
+  return { resetUrl, expiresAt, emailed };
 }
 
 export async function adjustWallet(

@@ -50,6 +50,26 @@ export const setUserStatus = asyncHandler(async (req: Request, res: Response) =>
   res.json({ data });
 });
 
+export const unlockUser = asyncHandler(async (req: Request, res: Response) => {
+  const data = await adminService.unlockUser(
+    { id: req.user!.id, name: req.user!.name, role: req.user!.role },
+    req.params.id,
+    req
+  );
+  res.json({ data });
+});
+
+export const createPasswordResetLink = asyncHandler(async (req: Request, res: Response) => {
+  const data = await adminService.createPasswordResetLink(
+    { id: req.user!.id, name: req.user!.name, role: req.user!.role },
+    req.params.id,
+    req
+  );
+  // The link is a credential: keep it out of any cache.
+  res.set('Cache-Control', 'no-store');
+  res.json({ data });
+});
+
 export const adjustWallet = asyncHandler(async (req: Request, res: Response) => {
   const data = await adminService.adjustWallet(
     { id: req.user!.id, name: req.user!.name, role: req.user!.role },

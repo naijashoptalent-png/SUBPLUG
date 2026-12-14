@@ -659,7 +659,12 @@ export interface AdminUser {
 }
 
 export interface AdminUserDetail {
-  user: User & { suspensionReason?: string | null; twoFactorEnabled?: boolean };
+  user: User & {
+    suspensionReason?: string | null;
+    twoFactorEnabled?: boolean;
+    lockedUntil?: string | null;
+    failedLoginAttempts?: number;
+  };
   wallet: { balanceMinor: number; status: string; currency: string } | null;
   transactionCounts: Record<string, number>;
   recentTransactions: Array<{

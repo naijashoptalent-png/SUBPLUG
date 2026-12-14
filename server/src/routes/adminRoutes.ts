@@ -54,6 +54,8 @@ router.get('/support/tickets', validate({ query: supportQuerySchema }), controll
 
 // Mutating / sensitive actions: ADMIN only
 router.patch('/users/:id/status', requireRole('ADMIN'), validate({ params: idParamSchema, body: adminUserStatusSchema }), controller.setUserStatus);
+router.post('/users/:id/unlock', requireRole('ADMIN'), validate({ params: idParamSchema }), controller.unlockUser);
+router.post('/users/:id/password-reset-link', requireRole('ADMIN'), validate({ params: idParamSchema }), controller.createPasswordResetLink);
 router.post('/wallet/adjust', requireRole('ADMIN'), validate({ body: adminWalletAdjustSchema }), controller.adjustWallet);
 router.post('/transactions/:reference/approve', requireRole('ADMIN'), validate({ params: referenceParamSchema }), controller.approveReview);
 router.post('/transactions/:reference/reject', requireRole('ADMIN'), validate({ params: referenceParamSchema, body: adminRejectReviewSchema }), controller.rejectReview);

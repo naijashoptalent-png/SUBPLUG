@@ -35,16 +35,16 @@ interface MailInput {
   html: string;
 }
 
-async function sendMail(input: MailInput): Promise<void> {
+async function sendMail(input: MailInput): Promise<boolean> {
   if (env.EMAIL_PROVIDER === 'resend') {
     const client = getResend();
     if (!client) {
       if (!isProduction) {
         logger.info({ to: input.to, subject: input.subject, preview: input.text.slice(0, 500) }, '[DEV EMAIL] not sent - Resend is not configured');
-        return;
+        return false;
       }
       logger.error({ to: input.to, subject: input.subject }, 'Resend is not configured; email not sent');
-      return;
+      return false;
     }
 
     try {
@@ -57,30 +57,33 @@ async function sendMail(input: MailInput): Promise<void> {
       });
       if (error) {
         logger.error({ err: error, to: input.to, subject: input.subject }, 'Resend failed to send email');
-        return;
+        return false;
       }
       logger.info({ emailId: data?.id, to: input.to, subject: input.subject }, 'Email accepted by Resend');
+      return true;
     } catch (error) {
       // Email must never break a financial workflow.
       logger.error({ err: error, to: input.to, subject: input.subject }, 'Failed to send email with Resend');
+      return false;
     }
-    return;
   }
 
   const transport = getTransport();
   if (!transport) {
     if (!isProduction) {
       logger.info({ to: input.to, subject: input.subject, preview: input.text.slice(0, 500) }, '[DEV EMAIL] not sent — SMTP not configured');
-      return;
+      return false;
     }
     logger.error({ to: input.to, subject: input.subject }, 'SMTP is not configured; email not sent');
-    return;
+    return false;
   }
   try {
     await transport.sendMail({ from: env.EMAIL_FROM, ...input });
+    return true;
   } catch (error) {
     // Email must never break a financial workflow.
     logger.error({ err: error, to: input.to, subject: input.subject }, 'Failed to send email');
+    return false;
   }
 }
 
@@ -105,12 +108,12 @@ export async function sendVerificationEmail(to: string, fullName: string, verifi
   });
 }
 
-export async function sendPasswordResetEmail(to: string, fullName: string, resetUrl: string) {
-  await sendMail({
+export async function sendPasswordResetEmail(to: string, fullName: string, resetUrl: string, validFor = 'one hour') {
+  return sendMail({
     to,
     subject: 'Reset your SubPlug password',
-    text: `Hi ${fullName}, reset your password: ${resetUrl} (expires in 1 hour). If this wasn't you, ignore this email.`,
-    html: layout('Reset your password', `<p>Hi ${fullName},</p><p>Use the button below to choose a new password. The link expires in one hour.</p>
+    text: `Hi ${fullName}, reset your password: ${resetUrl} (expires in ${validFor}). If this wasn't you, ignore this email.`,
+    html: layout('Reset your password', `<p>Hi ${fullName},</p><p>Use the button below to choose a new password. The link expires in ${validFor}.</p>
       <p><a href="${resetUrl}" style="background:#0f766e;color:white;padding:12px 18px;border-radius:8px;text-decoration:none;display:inline-block">Reset password</a></p>`),
   });
 }

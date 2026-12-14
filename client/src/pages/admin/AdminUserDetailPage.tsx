@@ -7,6 +7,10 @@ import {
   CheckCircle2,
   ChevronRight,
   CircleDollarSign,
+  Copy,
+  KeyRound,
+  LockOpen,
+  MessageCircle,
   Phone,
   ShieldCheck,
   UserRound,
@@ -23,12 +27,148 @@ import { DescriptionList } from '@/components/ui/DescriptionList';
 import { MoneyInput } from '@/components/ui/MoneyInput';
 import { Input, Select, Textarea } from '@/components/ui/Field';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
-import { useAdminUser, useAdjustWallet, useSetUserStatus } from '@/hooks/useAdmin';
+import {
+  useAdminUser,
+  useAdjustWallet,
+  useCreatePasswordResetLink,
+  useSetUserStatus,
+  useUnlockUser,
+} from '@/hooks/useAdmin';
 import { useAuth } from '@/hooks/useAuth';
 import { formatDate, formatDateTime, formatNaira, formatRelative } from '@/lib/format';
 import { parseNairaToMinor } from '@/lib/format';
 import { getErrorMessage } from '@/lib/errors';
 import { newIdempotencyKey } from '@/lib/utils';
+
+interface SignInHelpCardProps {
+  userId: string;
+  fullName: string;
+  phone: string;
+  status: string;
+  lockedUntil: string | null;
+  failedLoginAttempts: number;
+  lastLoginAt: string | null;
+  canHelp: boolean;
+}
+
+/** Why someone may not be able to sign in, and the two ways support can get them back in. */
+function SignInHelpCard({
+  userId,
+  fullName,
+  phone,
+  status,
+  lockedUntil,
+  failedLoginAttempts,
+  lastLoginAt,
+  canHelp,
+}: SignInHelpCardProps) {
+  const unlock = useUnlockUser();
+  const createLink = useCreatePasswordResetLink();
+  const [link, setLink] = useState<{ resetUrl: string; expiresAt: string; emailed: boolean } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const firstName = fullName.split(' ')[0] || fullName;
+
+  const diagnosis =
+    status === 'SUSPENDED'
+      ? { tone: 'danger' as const, text: 'Suspended. They cannot sign in until you reactivate the account.' }
+      : status === 'CLOSED'
+        ? { tone: 'danger' as const, text: 'This account is closed.' }
+        : lockedUntil
+          ? { tone: 'warning' as const, text: `Locked after 5 wrong passwords, until ${formatDateTime(lockedUntil)}.` }
+          : failedLoginAttempts > 0
+            ? {
+                tone: 'warning' as const,
+                text: `${failedLoginAttempts} wrong password${failedLoginAttempts === 1 ? '' : 's'} since their last sign-in. The account locks for 15 minutes at 5.`,
+              }
+            : { tone: 'success' as const, text: 'Nothing is blocking sign-in. If they still cannot get in, they may be using a different email or the wrong password.' };
+
+  const handleUnlock = async () => {
+    setError(null);
+    try {
+      await unlock.mutateAsync(userId);
+      toast.success('Account unlocked. They can sign in again now.');
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  };
+
+  const handleCreateLink = async () => {
+    setError(null);
+    try {
+      setLink(await createLink.mutateAsync(userId));
+    } catch (err) {
+      setError(getErrorMessage(err));
+    }
+  };
+
+  const copyLink = async () => {
+    if (!link) return;
+    try {
+      await navigator.clipboard.writeText(link.resetUrl);
+      toast.success('Link copied');
+    } catch {
+      toast.error('Could not copy. Select the link and copy it by hand.');
+    }
+  };
+
+  const message = link
+    ? `Hi ${firstName}, here is your SubPlug password reset link. Open it to choose a new password, then sign in with your email. It works once and expires ${formatDateTime(link.expiresAt)}.\n\n${link.resetUrl}`
+    : '';
+  const whatsappNumber = phone.replace(/\D/g, '');
+
+  return (
+    <Card>
+      <CardHeader title="Sign-in help" description="Why they might not get in, and how to help" />
+      <div className="space-y-4 p-5">
+        <Alert variant={diagnosis.tone}>{diagnosis.text}</Alert>
+        <p className="text-xs text-muted">Last successful sign-in: {lastLoginAt ? formatDateTime(lastLoginAt) : 'never'}</p>
+
+        {error ? <Alert variant="danger">{error}</Alert> : null}
+
+        {canHelp && status === 'ACTIVE' ? (
+          <div className="flex flex-wrap gap-2">
+            {lockedUntil || failedLoginAttempts > 0 ? (
+              <Button variant="outline" size="sm" onClick={() => void handleUnlock()} isLoading={unlock.isPending} leftIcon={<LockOpen className="h-3.5 w-3.5" />}>
+                Unlock now
+              </Button>
+            ) : null}
+            <Button variant="primary" size="sm" onClick={() => void handleCreateLink()} isLoading={createLink.isPending} leftIcon={<KeyRound className="h-3.5 w-3.5" />}>
+              {link ? 'Make a new link' : 'Create reset link'}
+            </Button>
+          </div>
+        ) : null}
+
+        {link ? (
+          <div className="space-y-3 rounded-[14px] border border-dashed border-ink/20 bg-sunken/60 p-4">
+            <p className="text-xs leading-5 text-muted">
+              {link.emailed
+                ? 'We also emailed this link to them. If it is not in their inbox or spam, send it yourself.'
+                : 'The email could not be sent, so send this link to them yourself.'}{' '}
+              Only send it to the account owner. Anyone with the link can set a new password until {formatDateTime(link.expiresAt)}.
+            </p>
+            <Input label="Reset link" value={link.resetUrl} readOnly onFocus={(event) => event.currentTarget.select()} className="font-mono text-xs" />
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" onClick={() => void copyLink()} leftIcon={<Copy className="h-3.5 w-3.5" />}>
+                Copy link
+              </Button>
+              {whatsappNumber ? (
+                <a
+                  href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonStyles('secondary', 'sm')}
+                >
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  Send on WhatsApp
+                </a>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
+      </div>
+    </Card>
+  );
+}
 
 export function AdminUserDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -352,6 +492,17 @@ export function AdminUserDetailPage() {
               </div>
             </div>
           </Card>
+
+          <SignInHelpCard
+            userId={data.user.id}
+            fullName={data.user.fullName}
+            phone={data.user.phone}
+            status={data.user.status}
+            lockedUntil={data.user.lockedUntil ?? null}
+            failedLoginAttempts={data.user.failedLoginAttempts ?? 0}
+            lastLoginAt={data.user.lastLoginAt ?? null}
+            canHelp={canManage && data.user.role !== 'ADMIN'}
+          />
 
           <Card className="p-5">
             <div className="flex items-start gap-2.5">

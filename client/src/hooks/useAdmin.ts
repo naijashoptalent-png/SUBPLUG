@@ -222,6 +222,27 @@ export function useSetUserStatus() {
   });
 }
 
+export function useUnlockUser() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => postData<{ id: string; unlocked: boolean }>(`/admin/users/${id}/unlock`),
+    onSuccess: (_data, id) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.adminUser(id) });
+    },
+  });
+}
+
+export function useCreatePasswordResetLink() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) =>
+      postData<{ resetUrl: string; expiresAt: string; emailed: boolean }>(`/admin/users/${id}/password-reset-link`),
+    onSuccess: (_data, id) => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.adminUser(id) });
+    },
+  });
+}
+
 export function useAdjustWallet() {
   const queryClient = useQueryClient();
   return useMutation({
