@@ -89,8 +89,8 @@ export function PublicLayout() {
                   Sign in
                 </Link>
                 <Link to="/register" className={buttonStyles('primary', 'sm', 'h-10')}>
-                  <span className="sm:hidden">Join free</span>
-                  <span className="hidden sm:inline">Open a free wallet</span>
+                  <span className="sm:hidden">Create account</span>
+                  <span className="hidden sm:inline">Create an account</span>
                 </Link>
               </>
             )}

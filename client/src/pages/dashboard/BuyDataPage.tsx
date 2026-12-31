@@ -8,7 +8,7 @@ import { toast } from 'sonner';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Card } from '@/components/ui/Card';
 import { Button, buttonStyles } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Field';
+import { Input, Select } from '@/components/ui/Field';
 import { Alert } from '@/components/ui/Alert';
 import { Dialog } from '@/components/ui/Dialog';
 import { StatusBadge } from '@/components/ui/Badge';
@@ -16,7 +16,6 @@ import { SandboxNotice } from '@/components/ui/SandboxNotice';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
 import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { CopyButton } from '@/components/ui/CopyButton';
-import { FormError } from '@/components/ui/FormError';
 import { useDataPlans } from '@/hooks/useCatalogue';
 import { usePurchaseData } from '@/hooks/usePurchases';
 import { useWallet } from '@/hooks/useWallet';
@@ -26,7 +25,7 @@ import { formatNaira } from '@/lib/format';
 import { getErrorMessage } from '@/lib/errors';
 import { newIdempotencyKey } from '@/lib/utils';
 import { CouponField } from '@/components/purchase/CouponField';
-import type { CouponPreview, Transaction } from '@/types';
+import type { CouponPreview, DataPlan, Transaction } from '@/types';
 
 const networks = [
   { code: 'MTN', label: 'MTN', accent: 'text-amber-600 dark:text-amber-400' },
@@ -35,10 +34,15 @@ const networks = [
   { code: '9MOBILE', label: '9mobile', accent: 'text-emerald-700 dark:text-emerald-400' },
 ] as const;
 
+/** "1GB Daily Plan - 1 day — ₦500.00": the plan, its validity (unless the name already says it) and the price. */
+function planOptionLabel(plan: DataPlan) {
+  const validity = plan.validity && !plan.name.toLowerCase().includes(plan.validity.toLowerCase()) ? ` - ${plan.validity}` : '';
+  return `${plan.name}${validity} — ${formatNaira(plan.priceMinor)}`;
+}
+
 export function BuyDataPage() {
   const [error, setError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<Transaction | null>(null);
-  const [activeCategory, setActiveCategory] = useState('ALL');
   const idempotencyKey = useRef(newIdempotencyKey('data'));
   const [coupon, setCoupon] = useState<CouponPreview | null>(null);
   const walletQuery = useWallet();
@@ -55,13 +59,14 @@ export function BuyDataPage() {
   const plansQuery = useDataPlans(network);
   const plans = useMemo(() => plansQuery.data ?? [], [plansQuery.data]);
   const selectedPlan = plans.find((plan) => plan.providerPlanId === selectedPlanId);
-  const categories = useMemo(() => {
+  // Plans grouped by type (SME, gifting, ...) for the dropdown, most common types first.
+  const planGroups = useMemo(() => {
     const rank = ['STANDARD', 'CORPORATE', 'GIFTING', 'COUPON', 'SHARE', 'OTHER'];
-    const grouped = new Map<string, { code: string; label: string; count: number }>();
+    const grouped = new Map<string, { code: string; label: string; plans: typeof plans }>();
     for (const plan of plans) {
       const existing = grouped.get(plan.category);
-      if (existing) existing.count += 1;
-      else grouped.set(plan.category, { code: plan.category, label: plan.categoryLabel, count: 1 });
+      if (existing) existing.plans.push(plan);
+      else grouped.set(plan.category, { code: plan.category, label: plan.categoryLabel, plans: [plan] });
     }
     return [...grouped.values()].sort((a, b) => {
       const aRank = rank.indexOf(a.code);
@@ -69,30 +74,14 @@ export function BuyDataPage() {
       return (aRank === -1 ? 99 : aRank) - (bRank === -1 ? 99 : bRank);
     });
   }, [plans]);
-  const filteredPlans = useMemo(
-    () => (activeCategory === 'ALL' ? plans : plans.filter((plan) => plan.category === activeCategory)),
-    [plans, activeCategory]
-  );
 
   useEffect(() => {
     idempotencyKey.current = newIdempotencyKey('data');
   }, [network, phone, selectedPlanId, coupon?.code]);
 
-  useEffect(() => {
-    if (activeCategory !== 'ALL' && !categories.some((category) => category.code === activeCategory)) {
-      setActiveCategory('ALL');
-    }
-  }, [categories, activeCategory]);
-
   const changeNetwork = (code: DataForm['network']) => {
-    setActiveCategory('ALL');
     form.setValue('network', code, { shouldValidate: true });
     form.setValue('providerPlanId', '');
-  };
-
-  const changeCategory = (code: string) => {
-    setActiveCategory(code);
-    if (selectedPlanId) form.setValue('providerPlanId', '', { shouldValidate: false });
   };
 
   const submit = form.handleSubmit(async (values) => {
@@ -184,51 +173,11 @@ export function BuyDataPage() {
             />
 
             <div>
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <p className="label mb-0">Data plans</p>
-                {filteredPlans.length > 0 ? <p className="text-[11px] text-subtle">{filteredPlans.length} plans</p> : null}
-              </div>
-
-              {categories.length > 1 ? (
-                <div className="mb-3 flex gap-2 overflow-x-auto pb-1" role="group" aria-label="Plan type">
-                  <button
-                    type="button"
-                    aria-pressed={activeCategory === 'ALL'}
-                    onClick={() => changeCategory('ALL')}
-                    className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                      activeCategory === 'ALL'
-                        ? 'border-ink bg-volt/25 text-ink'
-                        : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
-                    }`}
-                  >
-                    All
-                    <span className="ml-1 text-[10px] opacity-70">{plans.length}</span>
-                  </button>
-                  {categories.map((category) => (
-                    <button
-                      key={category.code}
-                      type="button"
-                      aria-pressed={activeCategory === category.code}
-                      onClick={() => changeCategory(category.code)}
-                      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                        activeCategory === category.code
-                          ? 'border-ink bg-volt/25 text-ink'
-                          : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
-                      }`}
-                    >
-                      {category.label}
-                      <span className="ml-1 text-[10px] opacity-70">{category.count}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-
               {plansQuery.isLoading ? (
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {Array.from({ length: 4 }).map((_, index) => (
-                    <Skeleton key={index} className="h-24 w-full rounded-[14px]" />
-                  ))}
-                </div>
+                <>
+                  <p className="label">Data plan</p>
+                  <Skeleton className="h-12 w-full rounded-[14px]" />
+                </>
               ) : plansQuery.isError ? (
                 <ErrorState error={plansQuery.error}
                   title="Plans could not load"
@@ -244,49 +193,50 @@ export function BuyDataPage() {
                   className="py-8"
                 />
               ) : (
-                <div className="grid gap-2 sm:grid-cols-2" role="radiogroup" aria-label="Data plan">
-                  {filteredPlans.map((plan) => {
-                    const selected = plan.providerPlanId === selectedPlanId;
-                    return (
-                      <button
-                        key={plan.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={selected}
-                        onClick={() =>
-                          form.setValue('providerPlanId', plan.providerPlanId, { shouldValidate: true })
-                        }
-                        className={`relative flex flex-col rounded-[14px] border p-4 text-left transition ${
-                          selected
-                            ? 'border-ink bg-volt/25 ring-2 ring-volt/40'
-                            : 'border-line bg-surface hover:border-ink/30'
-                        }`}
-                      >
-                        <span className="text-sm font-semibold text-ink">{plan.name}</span>
-                        <span className="mt-1 text-[11px] text-muted">
-                          {[plan.validity, activeCategory === 'ALL' ? plan.categoryLabel : ''].filter(Boolean).join(' · ') ||
-                            'Data bundle'}
-                        </span>
-                        <span className="mt-3 flex items-center justify-between gap-2">
-                          <span className="text-base font-semibold text-ink ">
-                            {formatNaira(plan.priceMinor)}
-                            {plan.standardPriceMinor && plan.standardPriceMinor > plan.priceMinor ? (
-                              <s className="ml-1.5 text-[11px] font-medium text-subtle" title="Standard price">
-                                {formatNaira(plan.standardPriceMinor)}
-                              </s>
-                            ) : null}
-                          </span>
-                          {plan.isSandbox ? (
-                            <span className="text-[9px] font-bold uppercase tracking-wider text-warning">Sandbox</span>
-                          ) : null}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <Select
+                  label="Data plan"
+                  hint={`${plans.length} plans for ${networks.find((item) => item.code === network)?.label ?? network}`}
+                  value={selectedPlanId}
+                  error={form.formState.errors.providerPlanId?.message}
+                  onChange={(event) => form.setValue('providerPlanId', event.target.value, { shouldValidate: true })}
+                >
+                  <option value="">— Choose data plan —</option>
+                  {planGroups.length > 1
+                    ? planGroups.map((group) => (
+                        <optgroup key={group.code} label={group.label}>
+                          {group.plans.map((plan) => (
+                            <option key={plan.id} value={plan.providerPlanId}>
+                              {planOptionLabel(plan)}
+                            </option>
+                          ))}
+                        </optgroup>
+                      ))
+                    : plans.map((plan) => (
+                        <option key={plan.id} value={plan.providerPlanId}>
+                          {planOptionLabel(plan)}
+                        </option>
+                      ))}
+                </Select>
               )}
-              {form.formState.errors.providerPlanId ? (
-                <FormError>{form.formState.errors.providerPlanId.message}</FormError>
+
+              {selectedPlan ? (
+                <div className="mt-3 flex items-start justify-between gap-3 rounded-[14px] border border-ink/15 bg-volt/15 p-4">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-ink">{selectedPlan.name}</p>
+                    <p className="mt-1 text-[11px] text-muted">
+                      {[selectedPlan.validity, selectedPlan.categoryLabel].filter(Boolean).join(' · ') || 'Data bundle'}
+                      {selectedPlan.isSandbox ? <span className="ml-2 font-bold uppercase tracking-wider text-warning">Sandbox</span> : null}
+                    </p>
+                  </div>
+                  <p className="shrink-0 text-right text-base font-semibold text-ink">
+                    {formatNaira(selectedPlan.priceMinor)}
+                    {selectedPlan.standardPriceMinor && selectedPlan.standardPriceMinor > selectedPlan.priceMinor ? (
+                      <s className="block text-[11px] font-medium text-subtle" title="Standard price">
+                        {formatNaira(selectedPlan.standardPriceMinor)}
+                      </s>
+                    ) : null}
+                  </p>
+                </div>
               ) : null}
             </div>
 

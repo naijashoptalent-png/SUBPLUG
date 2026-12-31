@@ -51,7 +51,7 @@ const services: Array<{ key: ServiceType; path: string; title: string; copy: str
 ];
 
 const steps = [
-  { title: 'Open a wallet', copy: 'Sign up with your email and phone number. It’s free and takes about a minute.' },
+  { title: 'Create an account', copy: 'Sign up with your email and phone number. It’s free and takes about a minute.' },
   { title: 'Top it up', copy: 'Pay in by card or bank transfer. Your balance updates once the payment is confirmed.' },
   { title: 'Pay for anything', copy: 'Pick airtime, data, light or TV, check the details, and tap pay. Receipt included.' },
 ];
@@ -113,7 +113,7 @@ export function HomePage() {
       ];
   const dashboardHref = user?.role === 'CUSTOMER' ? '/dashboard' : '/admin';
   const startHref = isAuthenticated ? dashboardHref : '/register';
-  const startLabel = isAuthenticated ? 'Go to my wallet' : 'Open a free wallet';
+  const startLabel = isAuthenticated ? 'Go to my wallet' : 'Create an account';
 
   return (
     <>
