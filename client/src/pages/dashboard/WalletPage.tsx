@@ -26,6 +26,7 @@ import { useFundings, useLedger, useWallet } from '@/hooks/useWallet';
 import { formatNaira, formatPaymentGateway, formatRelative, LEDGER_LABELS } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { isNativeApp, openCheckout } from '@/lib/native';
+import { BillstackAccountCard } from '@/components/wallet/BillstackAccountCard';
 import type { LedgerType } from '@/types';
 
 const ledgerTypes: Array<{ value: '' | LedgerType; label: string }> = [
@@ -79,6 +80,8 @@ export function WalletPage() {
       />
 
       <SandboxNotice className="mt-5" />
+
+      <BillstackAccountCard className="mt-6" />
 
       {walletQuery.isError ? (
         <Card className="mt-6">

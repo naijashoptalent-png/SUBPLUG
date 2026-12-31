@@ -170,6 +170,7 @@ export const DEFAULT_SETTINGS = {
     // Blocking stops new payments only; money already paid is still credited.
     blockedGateways: [] as string[],
     virtualAccountEnabled: true as boolean,
+    billstackEnabled: true as boolean,
   },
   agentPricing: {
     // Master switch: when off, approved agents pay standard prices.

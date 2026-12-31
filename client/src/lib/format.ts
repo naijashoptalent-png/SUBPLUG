@@ -122,6 +122,7 @@ export const PAYMENT_GATEWAY_LABELS: Record<string, string> = {
   paystack: 'Paystack',
   flutterwave: 'Flutterwave',
   manual: 'Bank transfer',
+  billstack: 'Account number (BillStack)',
 };
 
 export function formatPaymentGateway(key: string | null | undefined) {

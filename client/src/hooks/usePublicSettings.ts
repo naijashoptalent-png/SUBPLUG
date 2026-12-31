@@ -32,6 +32,8 @@ export const FALLBACK_SETTINGS: PublicSettings = {
     paymentGateway: 'unconfigured',
     paymentMethods: [],
     virtualAccountEnabled: false,
+    billstackEnabled: false,
+    billstackNeedsNin: false,
   },
 };
 

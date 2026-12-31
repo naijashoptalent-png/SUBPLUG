@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { asyncHandler } from '../utils/asyncHandler';
 import { handlePaymentWebhook } from '../services/fundingService';
+import { handleBillstackWebhook, RetryableWebhookError } from '../services/billstackService';
 import { AppError } from '../utils/AppError';
 import { logger } from '../config/logger';
 import type { PaymentGatewayKey } from '../config/paymentGateways';
@@ -18,6 +19,29 @@ function paymentWebhook(gateway: PaymentGatewayKey, signatureHeader: string) {
 
 export const paystackWebhook = paymentWebhook('paystack', 'x-paystack-signature');
 export const flutterwaveWebhook = paymentWebhook('flutterwave', 'verif-hash');
+
+/**
+ * BillStack expects HTTP 200 with {"status": true, "message": "successful"}
+ * and retries anything else. Only problems a retry can fix (e.g. a database
+ * outage) answer 5xx; bad signatures answer 401 and are not credited.
+ */
+export const billstackWebhook = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.rawBody) throw AppError.badRequest('Raw body unavailable for signature verification', 'RAW_BODY_MISSING');
+  try {
+    await handleBillstackWebhook(req.rawBody, {
+      signature256: req.get('x-wiaxy-signature-256'),
+      timestamp: req.get('x-wiaxy-timestamp'),
+      legacySignature: req.get('x-wiaxy-signature'),
+    });
+  } catch (error) {
+    if (error instanceof RetryableWebhookError) {
+      res.status(503).json({ status: false, message: 'retry' });
+      return;
+    }
+    throw error;
+  }
+  res.status(200).json({ status: true, message: 'successful' });
+});
 
 export const markSandboxPayment = asyncHandler(async (req: Request, _res: Response) => {
   // Sandbox helper is not a webhook; handled via authenticated dev routes.

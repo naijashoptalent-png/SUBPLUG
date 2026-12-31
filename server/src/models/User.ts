@@ -35,6 +35,17 @@ export interface IUser extends Document {
     providerReference?: string;
     createdAt?: Date;
   } | null;
+  /** BillStack reserved account, separate from the Flutterwave one above. */
+  billstackAccount?: {
+    status: 'ACTIVE' | 'PENDING';
+    accountNumber?: string;
+    accountName?: string;
+    bankName?: string;
+    bankId?: string;
+    reference?: string;
+    providerReference?: string;
+    createdAt?: Date;
+  } | null;
   agent?: {
     status: AgentStatus;
     businessName?: string;
@@ -92,6 +103,22 @@ const userSchema = new Schema<IUser>(
       ),
       default: undefined,
     },
+    billstackAccount: {
+      type: new Schema(
+        {
+          status: { type: String, enum: ['ACTIVE', 'PENDING'], required: true },
+          accountNumber: { type: String, trim: true },
+          accountName: { type: String, trim: true },
+          bankName: { type: String, trim: true },
+          bankId: { type: String, trim: true },
+          reference: { type: String, trim: true },
+          providerReference: { type: String, trim: true },
+          createdAt: { type: Date },
+        },
+        { _id: false }
+      ),
+      default: undefined,
+    },
     // Reseller agent tier. Absent on most accounts, which means NONE.
     agent: {
       type: new Schema(
@@ -117,6 +144,9 @@ const userSchema = new Schema<IUser>(
 );
 
 userSchema.index({ status: 1, createdAt: -1 });
+// BillStack payment notifications are matched to a customer by account number.
+userSchema.index({ 'billstackAccount.accountNumber': 1 }, { sparse: true });
+userSchema.index({ 'billstackAccount.reference': 1 }, { sparse: true });
 userSchema.index({ 'agent.status': 1, 'agent.appliedAt': -1 }, { sparse: true });
 userSchema.index({ fullName: 'text', email: 'text', phone: 'text' });
 

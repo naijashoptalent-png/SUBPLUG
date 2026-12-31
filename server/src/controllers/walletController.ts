@@ -5,6 +5,7 @@ import * as fundingService from '../services/fundingService';
 import { requireIdempotencyKey } from '../middleware/validate';
 import { AppError } from '../utils/AppError';
 import * as virtualAccountService from '../services/virtualAccountService';
+import * as billstackService from '../services/billstackService';
 import { getManualFundingSettings } from '../services/settingsService';
 
 export const getWallet = asyncHandler(async (req: Request, res: Response) => {
@@ -23,6 +24,15 @@ export const getManualFundingSettingsController = asyncHandler(async (_req: Requ
 
 export const createVirtualAccount = asyncHandler(async (req: Request, res: Response) => {
   const account = await virtualAccountService.createVirtualAccount(req.user!.id, req.body.nin);
+  res.status(201).json({ data: account });
+});
+
+export const getBillstackAccount = asyncHandler(async (req: Request, res: Response) => {
+  res.json({ data: await billstackService.getBillstackAccount(req.user!.id) });
+});
+
+export const createBillstackAccount = asyncHandler(async (req: Request, res: Response) => {
+  const account = await billstackService.createBillstackAccount(req.user!.id, req.body.nin);
   res.status(201).json({ data: account });
 });
 

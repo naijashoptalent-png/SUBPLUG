@@ -59,6 +59,15 @@ const envSchema = z.object({
   // Secret hash configured on the Flutterwave dashboard webhook. Flutterwave
   // sends it in the verif-hash header; without it the webhook is rejected.
   FLUTTERWAVE_WEBHOOK_SECRET_HASH: z.string().optional().default(''),
+  // BillStack customer reserved (dedicated) accounts. Without the secret key
+  // the option is hidden. The key also verifies BillStack's webhook signatures.
+  BILLSTACK_SECRET_KEY: z.string().optional().default(''),
+  BILLSTACK_BASE_URL: z.string().url().default('https://api.billstack.co/v2'),
+  // Partner bank for new accounts. PALMPAY also needs the customer's NIN.
+  BILLSTACK_BANK: z.enum(['9PSB', 'SAFEHAVEN', 'PROVIDUS', 'PALMPAY']).default('9PSB'),
+  // Accept BillStack's old x-wiaxy-signature (a fixed md5 of the key) when the
+  // HMAC header is missing. It does not prove the body is genuine: leave off.
+  BILLSTACK_ALLOW_LEGACY_SIGNATURE: bool(false),
   ALLOW_MOCK_PAYMENTS: bool(true),
   PAYMENT_CURRENCY: z.string().default('NGN'),
 

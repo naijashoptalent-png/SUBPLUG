@@ -28,10 +28,10 @@ import { CouponField } from '@/components/purchase/CouponField';
 import type { CouponPreview, DataPlan, Transaction } from '@/types';
 
 const networks = [
-  { code: 'MTN', label: 'MTN', accent: 'text-amber-600 dark:text-amber-400' },
-  { code: 'AIRTEL', label: 'Airtel', accent: 'text-red-600 dark:text-red-400' },
-  { code: 'GLO', label: 'Glo', accent: 'text-green-700 dark:text-green-400' },
-  { code: '9MOBILE', label: '9mobile', accent: 'text-emerald-700 dark:text-emerald-400' },
+  { code: 'MTN', label: 'MTN' },
+  { code: 'AIRTEL', label: 'Airtel' },
+  { code: 'GLO', label: 'Glo' },
+  { code: '9MOBILE', label: '9mobile' },
 ] as const;
 
 /** "1GB Daily Plan - 1 day — ₦500.00": the plan, its validity (unless the name already says it) and the price. */
@@ -79,9 +79,25 @@ export function BuyDataPage() {
     idempotencyKey.current = newIdempotencyKey('data');
   }, [network, phone, selectedPlanId, coupon?.code]);
 
+  // Data type (SME, Corporate Gifting, ...) is chosen before the plan. With a
+  // single type on the network it is picked automatically.
+  const [chosenType, setChosenType] = useState('');
+  const planType = planGroups.length === 1 ? (planGroups[0]?.code ?? '') : chosenType;
+  const activeGroup = planGroups.find((group) => group.code === planType);
+
+  useEffect(() => {
+    if (chosenType && !planGroups.some((group) => group.code === chosenType)) setChosenType('');
+  }, [planGroups, chosenType]);
+
   const changeNetwork = (code: DataForm['network']) => {
+    setChosenType('');
     form.setValue('network', code, { shouldValidate: true });
     form.setValue('providerPlanId', '');
+  };
+
+  const changePlanType = (code: string) => {
+    setChosenType(code);
+    if (selectedPlanId) form.setValue('providerPlanId', '', { shouldValidate: false });
   };
 
   const submit = form.handleSubmit(async (values) => {
@@ -131,7 +147,7 @@ export function BuyDataPage() {
               <ServiceIcon service="DATA" />
               <div>
                 <h2 className="text-base font-semibold">Choose a bundle</h2>
-                <p className="text-xs text-muted">Plans are loaded from the live catalogue and grouped by type.</p>
+                <p className="text-xs text-muted">Choose the network, then the data type and plan.</p>
               </div>
             </div>
           </div>
@@ -140,27 +156,89 @@ export function BuyDataPage() {
             <SandboxNotice />
             {error ? <Alert variant="danger">{error}</Alert> : null}
 
-            <div>
-              <p className="label">Network</p>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4" role="radiogroup" aria-label="Mobile network">
-                {networks.map((item) => (
-                  <button
-                    key={item.code}
-                    type="button"
-                    role="radio"
-                    aria-checked={network === item.code}
-                    onClick={() => changeNetwork(item.code)}
-                    className={`rounded-[14px] border px-3 py-3 text-center text-sm font-semibold transition ${
-                      network === item.code
-                        ? 'border-ink bg-volt/25 text-ink ring-2 ring-volt/40'
-                        : 'border-line bg-surface text-muted hover:border-ink/30 hover:text-ink'
-                    }`}
-                  >
-                    <span className={item.accent}>{item.label}</span>
-                  </button>
-                ))}
+            <Select
+              label="Network"
+              value={network}
+              onChange={(event) => changeNetwork(event.target.value as DataForm['network'])}
+            >
+              {networks.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.label}
+                </option>
+              ))}
+            </Select>
+
+            {plansQuery.isLoading ? (
+              <div className="space-y-2">
+                <p className="label">Data type</p>
+                <Skeleton className="h-12 w-full rounded-[14px]" />
               </div>
-            </div>
+            ) : plansQuery.isError ? (
+              <ErrorState error={plansQuery.error}
+                title="Plans could not load"
+                description="Check your connection and try again."
+                onRetry={() => void plansQuery.refetch()}
+                className="py-8"
+              />
+            ) : plans.length === 0 ? (
+              <EmptyState
+                icon={Wifi}
+                title="No plans available"
+                description="This network has no enabled plans right now. Try another network or contact support."
+                className="py-8"
+              />
+            ) : (
+              <>
+                <Select
+                  label="Data type"
+                  hint="SME, Corporate Gifting and Gifting plans differ in price, speed of delivery and how they show on the line."
+                  value={planType}
+                  onChange={(event) => changePlanType(event.target.value)}
+                >
+                  <option value="">— Choose data type —</option>
+                  {planGroups.map((group) => (
+                    <option key={group.code} value={group.code}>
+                      {group.label} ({group.plans.length})
+                    </option>
+                  ))}
+                </Select>
+
+                <Select
+                  label="Data plan"
+                  value={selectedPlanId}
+                  disabled={!activeGroup}
+                  error={form.formState.errors.providerPlanId?.message}
+                  onChange={(event) => form.setValue('providerPlanId', event.target.value, { shouldValidate: true })}
+                >
+                  <option value="">{activeGroup ? '— Choose data plan —' : '— Choose a data type first —'}</option>
+                  {activeGroup?.plans.map((plan) => (
+                    <option key={plan.id} value={plan.providerPlanId}>
+                      {planOptionLabel(plan)}
+                    </option>
+                  ))}
+                </Select>
+
+                {selectedPlan ? (
+                  <div className="-mt-2 flex items-start justify-between gap-3 rounded-[14px] border border-ink/15 bg-volt/15 p-4">
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-ink">{selectedPlan.name}</p>
+                      <p className="mt-1 text-[11px] text-muted">
+                        {[selectedPlan.categoryLabel, selectedPlan.validity].filter(Boolean).join(' · ') || 'Data bundle'}
+                        {selectedPlan.isSandbox ? <span className="ml-2 font-bold uppercase tracking-wider text-warning">Sandbox</span> : null}
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-right text-base font-semibold text-ink">
+                      {formatNaira(selectedPlan.priceMinor)}
+                      {selectedPlan.standardPriceMinor && selectedPlan.standardPriceMinor > selectedPlan.priceMinor ? (
+                        <s className="block text-[11px] font-medium text-subtle" title="Standard price">
+                          {formatNaira(selectedPlan.standardPriceMinor)}
+                        </s>
+                      ) : null}
+                    </p>
+                  </div>
+                ) : null}
+              </>
+            )}
 
             <Input
               label="Phone number"
@@ -171,74 +249,6 @@ export function BuyDataPage() {
               error={form.formState.errors.phone?.message}
               {...form.register('phone')}
             />
-
-            <div>
-              {plansQuery.isLoading ? (
-                <>
-                  <p className="label">Data plan</p>
-                  <Skeleton className="h-12 w-full rounded-[14px]" />
-                </>
-              ) : plansQuery.isError ? (
-                <ErrorState error={plansQuery.error}
-                  title="Plans could not load"
-                  description="Check your connection and try again."
-                  onRetry={() => void plansQuery.refetch()}
-                  className="py-8"
-                />
-              ) : plans.length === 0 ? (
-                <EmptyState
-                  icon={Wifi}
-                  title="No plans available"
-                  description="This network has no enabled plans right now. Try another network or contact support."
-                  className="py-8"
-                />
-              ) : (
-                <Select
-                  label="Data plan"
-                  hint={`${plans.length} plans for ${networks.find((item) => item.code === network)?.label ?? network}`}
-                  value={selectedPlanId}
-                  error={form.formState.errors.providerPlanId?.message}
-                  onChange={(event) => form.setValue('providerPlanId', event.target.value, { shouldValidate: true })}
-                >
-                  <option value="">— Choose data plan —</option>
-                  {planGroups.length > 1
-                    ? planGroups.map((group) => (
-                        <optgroup key={group.code} label={group.label}>
-                          {group.plans.map((plan) => (
-                            <option key={plan.id} value={plan.providerPlanId}>
-                              {planOptionLabel(plan)}
-                            </option>
-                          ))}
-                        </optgroup>
-                      ))
-                    : plans.map((plan) => (
-                        <option key={plan.id} value={plan.providerPlanId}>
-                          {planOptionLabel(plan)}
-                        </option>
-                      ))}
-                </Select>
-              )}
-
-              {selectedPlan ? (
-                <div className="mt-3 flex items-start justify-between gap-3 rounded-[14px] border border-ink/15 bg-volt/15 p-4">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-ink">{selectedPlan.name}</p>
-                    <p className="mt-1 text-[11px] text-muted">
-                      {[selectedPlan.validity, selectedPlan.categoryLabel].filter(Boolean).join(' · ') || 'Data bundle'}
-                      {selectedPlan.isSandbox ? <span className="ml-2 font-bold uppercase tracking-wider text-warning">Sandbox</span> : null}
-                    </p>
-                  </div>
-                  <p className="shrink-0 text-right text-base font-semibold text-ink">
-                    {formatNaira(selectedPlan.priceMinor)}
-                    {selectedPlan.standardPriceMinor && selectedPlan.standardPriceMinor > selectedPlan.priceMinor ? (
-                      <s className="block text-[11px] font-medium text-subtle" title="Standard price">
-                        {formatNaira(selectedPlan.standardPriceMinor)}
-                      </s>
-                    ) : null}
-                  </p>
-                </div>
-              ) : null}
-            </div>
 
             <CouponField service="DATA" orderMinor={selectedPlan?.priceMinor ?? 0} value={coupon} onChange={setCoupon} />
 

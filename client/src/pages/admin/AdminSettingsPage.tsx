@@ -532,6 +532,25 @@ export function AdminSettingsPage() {
                   }
                 />
               </div>
+              <div className="rounded-[14px] border border-line p-4">
+                <Switch
+                  id="funding-billstack"
+                  label="BillStack account numbers"
+                  description={
+                    fundingOptionsQuery.data?.billstack?.configured
+                      ? `Each customer gets their own ${fundingOptionsQuery.data.billstack.bank} account number through BillStack. When off, the number is hidden; transfers that still arrive are credited.`
+                      : 'Not configured on the server (BILLSTACK_SECRET_KEY missing), so customers never see this option.'
+                  }
+                  checked={draft.fundingMethods.billstackEnabled !== false}
+                  disabled={!fundingOptionsQuery.data?.billstack?.configured}
+                  onCheckedChange={(checked) =>
+                    edit('fundingMethods', (current) => ({
+                      ...current,
+                      fundingMethods: { ...current.fundingMethods, billstackEnabled: checked },
+                    }))
+                  }
+                />
+              </div>
               <div className="flex items-center justify-between gap-3 rounded-[14px] border border-dashed border-line p-4 text-sm">
                 <div>
                   <p className="font-medium text-ink">Manual bank transfer</p>
@@ -546,7 +565,9 @@ export function AdminSettingsPage() {
                 const anyGateway = gateways.some((g) => !(draft.fundingMethods.blockedGateways ?? []).includes(g.key));
                 const anyVirtual =
                   fundingOptionsQuery.data?.virtualAccount.configured && draft.fundingMethods.virtualAccountEnabled !== false;
-                return !anyGateway && !anyVirtual && !draft.manualFunding.enabled ? (
+                const anyBillstack =
+                  fundingOptionsQuery.data?.billstack?.configured && draft.fundingMethods.billstackEnabled !== false;
+                return !anyGateway && !anyVirtual && !anyBillstack && !draft.manualFunding.enabled ? (
                   <Alert variant="warning" title="Customers cannot fund their wallets">
                     Every funding option is off. Turn at least one back on.
                   </Alert>

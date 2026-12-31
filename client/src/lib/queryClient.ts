@@ -32,6 +32,7 @@ export const queryKeys = {
   wallet: ['wallet'] as const,
   manualFundingSettings: ['wallet', 'manual-funding-settings'] as const,
   virtualAccount: ['wallet', 'virtual-account'] as const,
+  billstackAccount: ['wallet', 'billstack-account'] as const,
   ledger: (params: Record<string, unknown>) => ['wallet', 'ledger', params] as const,
   fundings: (page: number) => ['wallet', 'fundings', page] as const,
   funding: (reference: string) => ['wallet', 'funding', reference] as const,

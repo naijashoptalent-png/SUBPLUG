@@ -49,9 +49,9 @@ afterEach(() => {
 
 describe('data plan categories', () => {
   it('maps provider families to customer-facing categories without provider branding', () => {
-    expect(normaliseDataPlanCategory('SME')).toEqual({ code: 'STANDARD', label: 'Standard' });
+    expect(normaliseDataPlanCategory('SME')).toEqual({ code: 'STANDARD', label: 'SME' });
     expect(normaliseDataPlanCategory('SME2').code).toBe('STANDARD');
-    expect(normaliseDataPlanCategory('Corporate').label).toBe('Corporate');
+    expect(normaliseDataPlanCategory('Corporate').label).toBe('Corporate Gifting');
     expect(normaliseDataPlanCategory('Corporate2').code).toBe('CORPORATE');
     expect(normaliseDataPlanCategory('Gifting').label).toBe('Gifting');
     expect(normaliseDataPlanCategory('Coupon').label).toBe('Coupon');

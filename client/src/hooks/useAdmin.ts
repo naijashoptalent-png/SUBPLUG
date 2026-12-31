@@ -298,6 +298,7 @@ export function useCheckTransactionStatus() {
 export interface AdminFundingOptions {
   gateways: Array<{ key: string; name: string; isSandbox: boolean; blocked: boolean }>;
   virtualAccount: { configured: boolean; enabled: boolean };
+  billstack?: { configured: boolean; enabled: boolean; bank: string };
   manual: { enabled: boolean };
 }
 

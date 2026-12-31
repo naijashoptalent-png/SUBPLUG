@@ -8,6 +8,7 @@ import type {
   ManualFundingSettings,
   Pagination,
   VirtualAccount,
+  BillstackAccount,
   WalletOverview,
 } from '@/types';
 
@@ -23,6 +24,22 @@ export function useVirtualAccount() {
   return useQuery({
     queryKey: queryKeys.virtualAccount,
     queryFn: () => getData<VirtualAccount | null>('/wallet/virtual-account'),
+  });
+}
+
+export function useBillstackAccount(enabled = true) {
+  return useQuery({
+    queryKey: queryKeys.billstackAccount,
+    queryFn: () => getData<BillstackAccount | null>('/wallet/billstack-account'),
+    enabled,
+  });
+}
+
+export function useCreateBillstackAccount() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (nin?: string) => postData<BillstackAccount>('/wallet/billstack-account', nin ? { nin } : {}),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: queryKeys.billstackAccount }),
   });
 }
 

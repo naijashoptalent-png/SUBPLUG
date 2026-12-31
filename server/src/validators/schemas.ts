@@ -106,6 +106,11 @@ export const virtualAccountSchema = z.object({
   nin: z.string().trim().regex(/^[1-9]\d{10}$/, 'Enter your 11-digit NIN'),
 });
 
+export const billstackAccountSchema = z.object({
+  // Only needed when the partner bank is PalmPay. Sent to BillStack, never stored.
+  nin: z.string().trim().regex(/^[1-9]\d{10}$/, 'Enter your 11-digit NIN').optional(),
+});
+
 export const manualFundingSchema = z.object({
   amountMinor: amountMinorSchema,
   senderName: z.string().trim().min(2).max(100),
@@ -433,6 +438,7 @@ export const fundingMethodsSettingSchema = z
   .object({
     blockedGateways: z.array(z.enum(PAYMENT_GATEWAY_KEYS)).max(10),
     virtualAccountEnabled: z.boolean(),
+    billstackEnabled: z.boolean(),
   })
   .partial()
   .strict();

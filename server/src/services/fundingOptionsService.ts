@@ -27,6 +27,22 @@ export async function isVirtualAccountOffered(): Promise<boolean> {
   return settings.virtualAccountEnabled !== false;
 }
 
+/** BillStack reserved accounts: configured by BILLSTACK_SECRET_KEY, paused from admin settings. */
+export async function isBillstackOffered(): Promise<boolean> {
+  if (!env.BILLSTACK_SECRET_KEY) return false;
+  const settings = await getSetting('fundingMethods');
+  return settings.billstackEnabled !== false;
+}
+
+export async function assertBillstackOffered() {
+  if (!(await isBillstackOffered())) {
+    throw AppError.serviceUnavailable(
+      'This funding account is not available right now. Please use another funding method.',
+      'BILLSTACK_UNAVAILABLE'
+    );
+  }
+}
+
 export async function assertGatewayOffered(key: string) {
   if (!isPaymentGatewayEnabled(key)) {
     throw AppError.badRequest('That payment method is not available.', 'PAYMENT_GATEWAY_UNAVAILABLE');
@@ -65,6 +81,11 @@ export async function getAdminFundingOptions() {
     virtualAccount: {
       configured: Boolean(env.FLUTTERWAVE_SECRET_KEY),
       enabled: settings.virtualAccountEnabled !== false,
+    },
+    billstack: {
+      configured: Boolean(env.BILLSTACK_SECRET_KEY),
+      enabled: settings.billstackEnabled !== false,
+      bank: env.BILLSTACK_BANK,
     },
     manual: { enabled: manual.enabled },
   };

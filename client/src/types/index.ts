@@ -317,6 +317,15 @@ export interface VirtualAccount {
   createdAt?: string;
 }
 
+/** Customer's BillStack reserved account. */
+export interface BillstackAccount {
+  status: 'ACTIVE' | 'PENDING';
+  accountNumber?: string;
+  accountName?: string;
+  bankName?: string;
+  createdAt?: string;
+}
+
 export interface LedgerEntry {
   id: string;
   type: LedgerType;
@@ -605,6 +614,10 @@ export interface PublicSettings {
     paymentMethods: PaymentMethod[];
     /** False when not configured, or paused by an admin. */
     virtualAccountEnabled?: boolean;
+    /** BillStack reserved accounts: false when not configured, or paused by an admin. */
+    billstackEnabled?: boolean;
+    /** The partner bank asks for the customer's NIN (PalmPay). */
+    billstackNeedsNin?: boolean;
   };
 }
 
@@ -772,7 +785,7 @@ export interface SystemSettings {
   providerRouting: { airtimeProvider: string; dataProvider: string };
   referrals: { enabled: boolean; rewardMinor: number; qualifyingPurchaseMinor: number; maxReferralsPerUser: number };
   notifications: { emailOnPurchase: boolean; emailOnFunding: boolean; smsOnPurchase: boolean };
-  fundingMethods: { blockedGateways: string[]; virtualAccountEnabled: boolean };
+  fundingMethods: { blockedGateways: string[]; virtualAccountEnabled: boolean; billstackEnabled?: boolean };
   agentPricing: {
     enabled: boolean;
     applicationsOpen: boolean;

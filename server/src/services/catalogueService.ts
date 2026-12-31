@@ -52,8 +52,8 @@ export async function getNetworks() {
 export type DataPlanCategoryCode = 'STANDARD' | 'CORPORATE' | 'GIFTING' | 'COUPON' | 'SHARE' | 'OTHER';
 
 const DATA_PLAN_CATEGORY_LABELS: Record<DataPlanCategoryCode, string> = {
-  STANDARD: 'Standard',
-  CORPORATE: 'Corporate',
+  STANDARD: 'SME',
+  CORPORATE: 'Corporate Gifting',
   GIFTING: 'Gifting',
   COUPON: 'Coupon',
   SHARE: 'Share',
@@ -61,9 +61,9 @@ const DATA_PLAN_CATEGORY_LABELS: Record<DataPlanCategoryCode, string> = {
 };
 
 /**
- * Customer-facing grouping for the provider's plan families. The provider's
- * "SME" family is deliberately labelled "Standard" so the provider name is
- * never exposed in the storefront.
+ * Customer-facing grouping for the provider's plan families, using the names
+ * Nigerian customers know (SME, Corporate Gifting, Gifting). These are
+ * industry terms, not the provider's name, which is never shown.
  */
 export function normaliseDataPlanCategory(planType?: string | null): {
   code: DataPlanCategoryCode;

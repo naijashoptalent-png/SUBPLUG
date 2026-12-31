@@ -35,6 +35,7 @@ import { ServiceIcon } from '@/components/ui/ServiceIcon';
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States';
 import { SandboxNotice } from '@/components/ui/SandboxNotice';
 import { DedicatedAccountCard } from '@/components/wallet/DedicatedAccountCard';
+import { BillstackAccountCard } from '@/components/wallet/BillstackAccountCard';
 import { useOpenWalletFunding } from '@/components/wallet/WalletFundingContext';
 import { useBalanceVisibility } from '@/components/wallet/BalanceVisibilityContext';
 
@@ -76,6 +77,7 @@ export function OverviewPage() {
           </h1>
         </div>
 
+        <BillstackAccountCard />
         <DedicatedAccountCard />
 
         <SandboxNotice />
