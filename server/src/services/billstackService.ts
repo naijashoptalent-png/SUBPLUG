@@ -158,11 +158,18 @@ export class RetryableWebhookError extends Error {}
 export async function handleBillstackWebhook(rawBody: Buffer, headers: BillstackWebhookHeaders) {
   const signature = verifyBillstackSignature(rawBody, headers);
   if (!signature.valid) {
+    // Which headers arrived (never their values), so support can see why it failed.
+    const sent = {
+      signature256: Boolean(headers.signature256),
+      timestamp: headers.timestamp ?? null,
+      legacySignature: Boolean(headers.legacySignature),
+    };
+    logger.error({ reason: signature.reason, sent }, 'BillStack webhook refused');
     await writeAudit({
       action: 'WEBHOOK_SIGNATURE_INVALID',
       entityType: 'PaymentEvent',
       entityId: 'billstack',
-      metadata: { gateway: BILLSTACK_GATEWAY, reason: signature.reason },
+      metadata: { gateway: BILLSTACK_GATEWAY, reason: signature.reason, sent },
     });
     throw AppError.unauthorized('Invalid webhook signature', 'INVALID_SIGNATURE');
   }

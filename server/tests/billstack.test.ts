@@ -180,3 +180,20 @@ describe('creating a BillStack account', () => {
     }
   });
 });
+
+describe('BillStack signature edge cases', () => {
+  it('accepts a timestamp sent in milliseconds', () => {
+    const body = Buffer.from('{"a":1}');
+    const timestamp = '1767175200000';
+    const signature256 = createHmac('sha256', SECRET).update(`${timestamp}.{"a":1}`).digest('hex');
+    expect(verifyBillstackSignature(body, { signature256, timestamp }, 1767175200_000).valid).toBe(true);
+  });
+
+  it('explains when only the legacy header is sent', async () => {
+    const { createHash } = await import('crypto');
+    const legacySignature = createHash('md5').update(SECRET).digest('hex');
+    const result = verifyBillstackSignature(Buffer.from('{}'), { legacySignature });
+    expect(result).toMatchObject({ valid: false });
+    expect(!result.valid && result.reason).toMatch(/BILLSTACK_ALLOW_LEGACY_SIGNATURE=true/);
+  });
+});

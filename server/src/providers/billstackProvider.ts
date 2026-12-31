@@ -163,23 +163,36 @@ export function verifyBillstackSignature(
   if (!secret) return { valid: false, reason: 'BillStack is not configured' };
 
   if (headers.signature256) {
-    const timestamp = Number(headers.timestamp);
-    if (!Number.isFinite(timestamp)) return { valid: false, reason: 'Missing webhook timestamp' };
-    if (Math.abs(now / 1000 - timestamp) > MAX_WEBHOOK_AGE_SECONDS) {
-      return { valid: false, reason: 'Webhook timestamp outside the allowed window' };
+    const raw = Number(headers.timestamp);
+    if (!headers.timestamp || !Number.isFinite(raw)) return { valid: false, reason: 'Missing x-wiaxy-timestamp header' };
+    // Documented as Unix seconds; accept milliseconds too rather than refuse every payment.
+    const timestamp = raw > 1e12 ? raw / 1000 : raw;
+    const ageSeconds = Math.round(now / 1000 - timestamp);
+    if (Math.abs(ageSeconds) > MAX_WEBHOOK_AGE_SECONDS) {
+      return { valid: false, reason: `Webhook timestamp is ${ageSeconds}s from server time (limit ${MAX_WEBHOOK_AGE_SECONDS}s)` };
     }
     const expected = createHmac('sha256', secret).update(`${headers.timestamp}.`).update(rawBody).digest('hex');
     const given = headers.signature256.trim().toLowerCase().replace(/^sha256=/, '');
-    return safeEqual(expected, given) ? { valid: true, method: 'hmac' } : { valid: false, reason: 'Signature mismatch' };
+    return safeEqual(expected, given)
+      ? { valid: true, method: 'hmac' }
+      : { valid: false, reason: 'x-wiaxy-signature-256 does not match: BILLSTACK_SECRET_KEY is probably not the active secret key' };
   }
 
-  if (headers.legacySignature && env.BILLSTACK_ALLOW_LEGACY_SIGNATURE) {
+  if (headers.legacySignature) {
     const expected = createHash('md5').update(secret).digest('hex');
-    return safeEqual(expected, headers.legacySignature.trim().toLowerCase())
-      ? { valid: true, method: 'legacy' }
-      : { valid: false, reason: 'Signature mismatch' };
+    const matches = safeEqual(expected, headers.legacySignature.trim().toLowerCase());
+    if (!matches) {
+      return { valid: false, reason: 'x-wiaxy-signature does not match: BILLSTACK_SECRET_KEY is probably not the active secret key' };
+    }
+    if (!env.BILLSTACK_ALLOW_LEGACY_SIGNATURE) {
+      return {
+        valid: false,
+        reason: 'BillStack sent only the legacy x-wiaxy-signature header (it matches the key). Set BILLSTACK_ALLOW_LEGACY_SIGNATURE=true to accept it',
+      };
+    }
+    return { valid: true, method: 'legacy' };
   }
-  return { valid: false, reason: 'Missing signature' };
+  return { valid: false, reason: 'No BillStack signature header was sent' };
 }
 
 /** "1,500.00" / 1500 / "1500" naira → 150000 kobo. Null when it is not a positive amount. */
