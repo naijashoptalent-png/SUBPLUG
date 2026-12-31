@@ -32,6 +32,7 @@ export const billstackWebhook = asyncHandler(async (req: Request, res: Response)
       signature256: req.get('x-wiaxy-signature-256'),
       timestamp: req.get('x-wiaxy-timestamp'),
       legacySignature: req.get('x-wiaxy-signature'),
+      headerNames: Object.keys(req.headers).sort(),
     });
   } catch (error) {
     if (error instanceof RetryableWebhookError) {

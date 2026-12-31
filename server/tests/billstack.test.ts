@@ -197,3 +197,11 @@ describe('BillStack signature edge cases', () => {
     expect(!result.valid && result.reason).toMatch(/BILLSTACK_ALLOW_LEGACY_SIGNATURE=true/);
   });
 });
+
+describe('BillStack webhook address', () => {
+  it('answers a browser visit without processing anything', async () => {
+    const response = await request(app).get('/api/v1/webhooks/billstack');
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe(true);
+  });
+});

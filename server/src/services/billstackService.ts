@@ -144,6 +144,8 @@ export interface BillstackWebhookHeaders {
   signature256?: string;
   timestamp?: string;
   legacySignature?: string;
+  /** Names (not values) of every header received, for diagnosing failures. */
+  headerNames?: string[];
 }
 
 /** Thrown for problems BillStack should retry (e.g. the database is down). */
@@ -163,6 +165,7 @@ export async function handleBillstackWebhook(rawBody: Buffer, headers: Billstack
       signature256: Boolean(headers.signature256),
       timestamp: headers.timestamp ?? null,
       legacySignature: Boolean(headers.legacySignature),
+      headerNames: headers.headerNames ?? [],
     };
     logger.error({ reason: signature.reason, sent }, 'BillStack webhook refused');
     await writeAudit({
