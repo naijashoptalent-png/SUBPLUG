@@ -28,7 +28,11 @@ export function applySecurity(app: Express): void {
       referrerPolicy: { policy: 'no-referrer' },
     })
   );
-  app.use(cors(corsOptions));
+  // Payment webhooks are server-to-server calls, not browser requests. The
+  // browser origin check must never turn away a provider's notification;
+  // each webhook proves itself with its signature instead.
+  const corsMiddleware = cors(corsOptions);
+  app.use((req, res, next) => (req.path.startsWith('/api/v1/webhooks/') ? next() : corsMiddleware(req, res, next)));
   app.options('*', cors(corsOptions));
   app.use(hpp());
   app.use(compression());

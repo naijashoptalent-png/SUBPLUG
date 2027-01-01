@@ -205,3 +205,38 @@ describe('BillStack webhook address', () => {
     expect(response.body.status).toBe(true);
   });
 });
+
+describe('BillStack webhook content types', () => {
+  it('credits a signed notification even when it is not labelled application/json', async () => {
+    const user = await customerWithAccount('5012345690');
+    const body = notification('5012345690', 'WIAXY-TEXT-1', '100');
+    const response = await request(app)
+      .post('/api/v1/webhooks/billstack')
+      .set('Content-Type', 'text/plain')
+      .set(signed(body))
+      .send(body);
+    expect(response.status).toBe(200);
+    expect(await balance(user._id)).toBe(10_000);
+  });
+
+  it('logs every call in the audit trail', async () => {
+    const { AuditLog } = await import('../src/models');
+    await request(app).post('/api/v1/webhooks/billstack').set('Content-Type', 'application/json').send('{}');
+    expect(await AuditLog.exists({ action: 'BILLSTACK_WEBHOOK_RECEIVED' })).toBeTruthy();
+  });
+});
+
+describe('BillStack webhook origin', () => {
+  it('is not turned away when BillStack sends an Origin header', async () => {
+    const user = await customerWithAccount('5012345691');
+    const body = notification('5012345691', 'WIAXY-ORIGIN-1', '100');
+    const response = await request(app)
+      .post('/api/v1/webhooks/billstack')
+      .set('Origin', 'https://billstack.co')
+      .set('Content-Type', 'application/json')
+      .set(signed(body))
+      .send(body);
+    expect(response.status).toBe(200);
+    expect(await balance(user._id)).toBe(10_000);
+  });
+});

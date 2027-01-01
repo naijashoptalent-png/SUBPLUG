@@ -42,6 +42,19 @@ export function createApp() {
       },
     })
   );
+  // BillStack signs the exact bytes it sends, and its Content-Type is not
+  // guaranteed to be application/json: keep the raw body whatever the type.
+  app.use(
+    '/api/v1/webhooks/billstack',
+    express.raw({ type: () => true, limit: '1mb' }),
+    (req, _res, next) => {
+      if (Buffer.isBuffer(req.body)) {
+        (req as express.Request).rawBody = req.body;
+        req.body = {};
+      }
+      next();
+    }
+  );
   app.use(
     express.json({
       limit: '1mb',

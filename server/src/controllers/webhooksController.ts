@@ -4,6 +4,7 @@ import { handlePaymentWebhook } from '../services/fundingService';
 import { handleBillstackWebhook, RetryableWebhookError } from '../services/billstackService';
 import { AppError } from '../utils/AppError';
 import { logger } from '../config/logger';
+import { writeAudit } from '../services/auditService';
 import type { PaymentGatewayKey } from '../config/paymentGateways';
 
 function paymentWebhook(gateway: PaymentGatewayKey, signatureHeader: string) {
@@ -26,7 +27,22 @@ export const flutterwaveWebhook = paymentWebhook('flutterwave', 'verif-hash');
  * outage) answer 5xx; bad signatures answer 401 and are not credited.
  */
 export const billstackWebhook = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.rawBody) throw AppError.badRequest('Raw body unavailable for signature verification', 'RAW_BODY_MISSING');
+  // Record every call (header names and size only, never values or the body),
+  // so support can always see whether BillStack reached us at all.
+  const received = {
+    gateway: 'billstack',
+    contentType: req.get('content-type') ?? null,
+    headerNames: Object.keys(req.headers).sort(),
+    bodyBytes: req.rawBody?.length ?? 0,
+  };
+  logger.info(received, 'BillStack webhook received');
+  await writeAudit({
+    action: 'BILLSTACK_WEBHOOK_RECEIVED',
+    entityType: 'PaymentEvent',
+    entityId: 'billstack',
+    metadata: received,
+  });
+  if (!req.rawBody?.length) throw AppError.badRequest('Webhook body is empty', 'RAW_BODY_MISSING');
   try {
     await handleBillstackWebhook(req.rawBody, {
       signature256: req.get('x-wiaxy-signature-256'),
